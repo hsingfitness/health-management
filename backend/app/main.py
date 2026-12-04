@@ -55,7 +55,7 @@ app.include_router(purchase_orders.router, prefix="/api")
 app.include_router(contact.router, prefix="/api")
 
 
-@app.get("/")
+@app.api_route("/", methods=["GET", "HEAD"])
 def health_check():
     return {"status": "ok"}
 
