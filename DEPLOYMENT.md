@@ -137,3 +137,32 @@ Marketplace checkout requires `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, and 
 | `sleep-sound-machine` | `STRIPE_PRICE_SLEEP_SOUND_MACHINE` |
 | `guided-meditation-app-1yr` | `STRIPE_PRICE_GUIDED_MEDITATION_APP_1YR` |
 | `stress-relief-journal-set` | `STRIPE_PRICE_STRESS_RELIEF_JOURNAL_SET` |
+
+
+## Step 6 — Activate the Supplier CRM
+
+The Supplier CRM is part of the existing backend and admin dashboard. It uses the same Supabase database and the existing login system.
+
+1. Push the latest repository changes and let GitHub Pages deploy the updated `admin.html` and `js/admin.js`.
+2. Redeploy the Render backend from the same `main` branch. The backend startup creates the new `suppliers` table if it does not already exist.
+3. Confirm the Render service is healthy by opening `https://YOUR-BACKEND.onrender.com/` and checking for `{"status":"ok"}`.
+4. Create your own account through the website signup page. Then, in Supabase SQL Editor, promote that account to the initial super admin. Replace the email with the exact email used to sign up:
+
+```sql
+UPDATE public.users
+SET role = 'super_admin', permissions = '{}'::json
+WHERE email = 'YOUR-LOGIN-EMAIL';
+```
+
+5. Sign out and sign back in so the new role is loaded. Open `https://hsingfitness.github.io/health-management/admin.html`.
+6. Open **Suppliers**. The super admin can preview and confirm CSV imports, add or edit supplier records, and archive records. Operator accounts need the `manage_suppliers` permission.
+7. Download the CSV template from the Suppliers panel or use the research file at `phase1/supplier-prospects-australia-v1.csv`. Preview the file first. The importer skips duplicate and invalid rows and does not mark suppliers as verified.
+
+**Before importing real leads:** take a database backup, review each source URL, and confirm that public contact channels are current. A CRM record is a research lead, not proof of manufacturing capability, licence status, product quality, or regulatory compliance.
+
+### Supplier CRM verification
+
+- Backend endpoints are under `/api/admin/suppliers` and require the `manage_suppliers` permission, except CSV import confirmation and archive actions, which require a super admin.
+- The preview endpoint is read-only. Import confirmation rechecks duplicate records on the server.
+- Imported records default to `unverified` and `researching`.
+- Do not enter customer health information or private personal contact details in this CRM.
