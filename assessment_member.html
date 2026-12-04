@@ -170,6 +170,50 @@
                 <textarea id="symptom-details" name="symptom_details" placeholder="Please describe in detail what you are feeling, when it started, and any specific concerns..."></textarea>
             </article>
 
+            <article class="assessment-form-card">
+                <div class="assessment-card-heading">
+                    <h2>Basic Information (Optional)</h2>
+                    <p>Only provide details relevant to this submission.</p>
+                </div>
+                <div class="assessment-field-group">
+                    <label for="age">Age</label>
+                    <input id="age" name="age" type="number" min="0" max="120" step="1">
+                </div>
+                <div class="assessment-field-group">
+                    <label for="height-cm">Height (cm)</label>
+                    <input id="height-cm" name="height_cm" type="number" min="1" max="300" step="0.1">
+                </div>
+                <div class="assessment-field-group">
+                    <label for="weight-kg">Weight (kg)</label>
+                    <input id="weight-kg" name="weight_kg" type="number" min="1" max="500" step="0.1">
+                </div>
+            </article>
+
+            <article class="assessment-form-card">
+                <div class="assessment-card-heading">
+                    <h2>Medical Background (Optional)</h2>
+                    <p>Include only information you want the operator to review.</p>
+                </div>
+                <div class="assessment-field-group">
+                    <label for="medical-history">Existing health conditions</label>
+                    <textarea id="medical-history" name="medical_history" maxlength="4000" placeholder="Relevant diagnosed conditions or ongoing health concerns"></textarea>
+                </div>
+                <div class="assessment-field-group">
+                    <label for="surgery-history">Previous surgery or hospital treatment</label>
+                    <textarea id="surgery-history" name="surgery_history" maxlength="2000"></textarea>
+                </div>
+                <div class="assessment-field-group">
+                    <label for="allergies">Allergies and sensitivities</label>
+                    <textarea id="allergies" name="allergies" maxlength="2000"></textarea>
+                </div>
+                <div class="assessment-field-group">
+                    <label for="medications">Current medicines and supplements</label>
+                    <textarea id="medications" name="medications" maxlength="2000"></textarea>
+                </div>
+            </article>
+
+
+
             <article class="assessment-form-card nutrition-card">
                 <div class="assessment-card-heading">
                     <h2>Daily Nutrition Log</h2>
@@ -194,10 +238,37 @@
                     <label for="sleep">Sleep &amp; Wake Time</label>
                     <input id="sleep" name="sleep" type="text" placeholder="e.g. Sleep 11pm — Wake 7am">
                 </div>
+                <div class="assessment-field-group">
+                    <label for="exercise">Exercise and physical activity</label>
+                    <textarea id="exercise" name="exercise" maxlength="1000" placeholder="Type, frequency and duration"></textarea>
+                </div>
+                <div class="assessment-field-group">
+                    <label for="stress">Stress, work and daily routine</label>
+                    <textarea id="stress" name="stress" maxlength="1000"></textarea>
+                </div>
             </article>
 
 
 
+            <article class="assessment-form-card">
+                <div class="assessment-card-heading">
+                    <h2>Measurements (Optional)</h2>
+                    <p>Enter recent measurements if available, including units and dates.</p>
+                </div>
+                <div class="assessment-field-group">
+                    <label for="measurements">Blood pressure, heart rate, temperature, glucose or other results</label>
+                    <textarea id="measurements" name="measurements" maxlength="1500"></textarea>
+                </div>
+            </article>
+            <article class="assessment-form-card">
+                <div class="assessment-card-heading">
+                    <h2>Health Goals (Optional)</h2>
+                </div>
+                <div class="assessment-field-group">
+                    <label for="health-goals">What would you like to improve or understand?</label>
+                    <textarea id="health-goals" name="health_goals" maxlength="1000"></textarea>
+                </div>
+            </article>
             <article class="assessment-form-card">
                 <div class="assessment-card-heading">
                     <h2>Submission and consent</h2>
