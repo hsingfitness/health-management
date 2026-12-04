@@ -8,6 +8,7 @@
 window.I18N = {
     zh: {
                 "account.note": "您的账户用于登录和订单相关功能。健康信息会在每次一次性请求中单独提交，不会作为健康档案保存在网站账户中。",
+                "brand.name": "Health Management",
         "nav.home": "首页",
         "nav.assessment": "健康评估",
         "nav.marketplace": "商城",
@@ -287,6 +288,7 @@ window.I18N = {
 
     ja: {
                 "account.note": "アカウントはログインと注文関連の機能に使用します。健康情報は一回ごとの依頼で別途送信され、ウェブサイトのアカウントに健康履歴として保存されません。",
+                "brand.name": "Health Management",
         "nav.home": "ホーム",
         "nav.assessment": "健康評価",
         "nav.marketplace": "マーケットプレイス",
@@ -566,6 +568,7 @@ window.I18N = {
 
     ko: {
                 "account.note": "계정은 로그인 및 주문 관련 기능에 사용됩니다. 건강 정보는 일회성 요청마다 별도로 제출되며 웹사이트 계정에 건강 이력으로 저장되지 않습니다.",
+                "brand.name": "Health Management",
         "nav.home": "홈",
         "nav.assessment": "건강 평가",
         "nav.marketplace": "마켓플레이스",
