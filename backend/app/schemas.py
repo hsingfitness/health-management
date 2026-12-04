@@ -143,7 +143,7 @@ class ProductCreate(BaseModel):
     badges: list[str] = Field(default_factory=list)
     stripe_payment_link: str | None = None
     stripe_price_id: str | None = None
-    is_active: bool = True
+    is_active: bool = False
     sort_order: int = 0
     content_type: str = Field(default="physical", pattern=r"^(physical|digital_text)$")
     digital_content: str | None = Field(default=None, max_length=20000)
