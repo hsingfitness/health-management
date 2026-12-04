@@ -218,3 +218,22 @@ footer a:hover { color: #fff; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+.marketplace-hero-art {
+  position: absolute;
+  z-index: 0;
+  width: min(30vw,320px);
+  height: auto;
+  right: max(4vw,calc((100vw - 1200px)/2));
+  top: 50%;
+  transform: translateY(-50%);
+  opacity: .96;
+  filter: drop-shadow(0 18px 28px rgba(23,50,77,.12));
+  pointer-events: none;
+}
+.marketplace-hero__inner { position: relative; z-index: 1; }
+.marketplace-hero__row { padding-right: min(31vw,350px); }
+@media (max-width:760px) {
+  .marketplace-hero-art { width: 155px; right: 8px; bottom: 0; top: auto; transform: none; opacity: .23; }
+  .marketplace-hero__row { padding-right: 0; }
+}
