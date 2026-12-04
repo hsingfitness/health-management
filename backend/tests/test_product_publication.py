@@ -212,7 +212,7 @@ def test_physical_product_requires_verified_supplier_and_product_review_before_a
     assert activated.json()["is_active"] is True
 
 
-def test_stripe_price_sync_creates_aud_price_and_keeps_product_hidden(monkeypatch):
+def test_stripe_price_sync_skips_unreviewed_physical_products(monkeypatch):
     Base.metadata.drop_all(bind=engine)
     Base.metadata.create_all(bind=engine)
     headers = create_admin_headers()
@@ -233,8 +233,11 @@ def test_stripe_price_sync_creates_aud_price_and_keeps_product_hidden(monkeypatc
     assert created.status_code == 201
 
     fake_price = {"id": "price_test_created", "active": True, "type": "one_time", "currency": "aud", "unit_amount": 1234}
+    def unexpected_price_create(**kwargs):
+        raise AssertionError("Unreviewed catalogue products must not create Stripe Prices.")
+
     monkeypatch.setattr(stripe.Price, "list", lambda **kwargs: SimpleNamespace(data=[]))
-    monkeypatch.setattr(stripe.Price, "create", lambda **kwargs: type("FakePrice", (dict,), {"id": property(lambda self: self["id"])})(fake_price))
+    monkeypatch.setattr(stripe.Price, "create", unexpected_price_create)
 
     preview = client.get("/api/admin/products/stripe-prices/preview", headers=headers)
     assert preview.status_code == 200
@@ -252,11 +255,13 @@ def test_stripe_price_sync_creates_aud_price_and_keeps_product_hidden(monkeypatc
         json={"confirm_catalogue_prices_are_aud": True},
     )
     assert response.status_code == 200
-    assert response.json()["created"] == 1
-    assert response.json()["errors"] == []
+    assert response.json()["created"] == 0
+    assert response.json()["reused"] == 0
+    assert len(response.json()["errors"]) == 1
+    assert "verified supplier" in response.json()["errors"][0]["reason"]
 
     with SessionLocal() as db:
         product = db.query(Product).filter(Product.id == "stripe-sync-item").first()
-        assert product.stripe_price_id == "price_test_created"
+        assert product.stripe_price_id is None
         assert product.is_active is False
     assert client.get("/api/products").json() == []
