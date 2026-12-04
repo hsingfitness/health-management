@@ -43,8 +43,9 @@ def send_contact_message(payload: ContactRequest):
         with smtplib.SMTP_SSL("smtp.gmail.com", 465, timeout=15) as server:
             server.login(settings.GMAIL_ADDRESS, settings.GMAIL_APP_PASSWORD)
             server.sendmail(settings.GMAIL_ADDRESS, [settings.GMAIL_ADDRESS], msg.as_string())
-    except Exception as e:
+    except Exception:
+        # Keep SMTP internals out of public API error responses.
         raise HTTPException(
             status_code=status.HTTP_502_BAD_GATEWAY,
-            detail=f"Couldn't send the message right now: {e}",
+            detail="Couldn't send the message right now. Please try again later.",
         )
