@@ -116,3 +116,25 @@ def test_health_submission_requires_explicit_consent():
         json={"symptom_details": "A personal symptom description"},
     )
     assert response.status_code == 422
+
+def test_only_super_admin_can_connect_local_receiver():
+    with engine.begin() as connection:
+        connection.execute(text("DROP TABLE IF EXISTS reports"))
+    Base.metadata.drop_all(bind=engine)
+    Base.metadata.create_all(bind=engine)
+    with SessionLocal() as db:
+        admin = User(
+            name="Local Receiver Admin",
+            email="local-receiver-admin@example.com",
+            password_hash=hash_password("password123"),
+            role="super_admin",
+        )
+        db.add(admin)
+        db.commit()
+        db.refresh(admin)
+        token = create_access_token(admin.id)
+
+    with client.websocket_connect("/api/reports/local-receiver", subprotocols=["health-intake"]) as websocket:
+        websocket.send_json({"token": token})
+        message = websocket.receive_json()
+        assert message == {"type": "receiver_connected"}
