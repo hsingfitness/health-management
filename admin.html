@@ -388,6 +388,48 @@
                         </div>
                         <div class="admin-form__actions"><button type="button" class="button button-outline" id="supplier-search-btn">Filter</button></div>
                     </div>
+                    <section class="admin-form" id="supplier-catalogue-panel">
+                        <h2>Supplier product catalogue & wholesale offers</h2>
+                        <p>Keep supplier catalogue items separate from public marketplace products. Wholesale prices and minimum orders are supplier-specific offers and remain unconfirmed until checked.</p>
+                        <div class="admin-form__grid">
+                            <div><label for="catalogue-supplier-select">Supplier</label><select id="catalogue-supplier-select"><option value="">Select a supplier</option></select></div>
+                            <div><label>&nbsp;</label><button type="button" class="button button-outline" id="catalogue-refresh-btn">Refresh catalogue</button></div>
+                        </div>
+                        <form id="supplier-product-form" class="admin-form" novalidate>
+                            <h3>Add supplier catalogue item</h3>
+                            <div class="admin-form__grid">
+                                <div><label for="supplier-product-name">Product name</label><input id="supplier-product-name" maxlength="240" required></div>
+                                <div><label for="supplier-product-sku">Supplier SKU</label><input id="supplier-product-sku" maxlength="120"></div>
+                                <div><label for="supplier-product-brand">Brand</label><input id="supplier-product-brand" maxlength="160"></div>
+                                <div><label for="supplier-product-category">Category</label><input id="supplier-product-category" maxlength="120"></div>
+                                <div><label for="supplier-product-pack">Pack size</label><input id="supplier-product-pack" maxlength="160" placeholder="e.g. 500 g bag"></div>
+                                <div><label for="supplier-product-type">Product type</label><select id="supplier-product-type"><option value="unclassified">Unclassified</option><option value="food">Food</option><option value="complementary_medicine">Complementary medicine</option><option value="cosmetic">Cosmetic</option><option value="medical_device">Medical device</option><option value="other">Other</option></select></div>
+                                <div class="admin-form__span2"><label for="supplier-product-url">Product URL</label><input id="supplier-product-url" type="url" maxlength="1000"></div>
+                            </div>
+                            <div class="admin-form__actions"><button type="submit" class="button button-primary">Save supplier product</button></div>
+                            <p id="supplier-product-message" role="status" aria-live="polite"></p>
+                        </form>
+                        <form id="supplier-offer-form" class="admin-form" novalidate>
+                            <h3>Add wholesale offer</h3>
+                            <div class="admin-form__grid">
+                                <div><label for="supplier-offer-product">Supplier product</label><select id="supplier-offer-product" required><option value="">Select a product</option></select></div>
+                                <div><label for="supplier-offer-price">Wholesale price (AUD)</label><input id="supplier-offer-price" type="number" min="0" step="0.0001"></div>
+                                <div><label for="supplier-offer-moq">Minimum order quantity</label><input id="supplier-offer-moq" type="number" min="0" step="0.001"></div>
+                                <div><label for="supplier-offer-unit">Order unit</label><input id="supplier-offer-unit" maxlength="80" placeholder="e.g. carton, 1 kg bag"></div>
+                                <div><label for="supplier-offer-value">Minimum order value (AUD)</label><input id="supplier-offer-value" type="number" min="0" step="0.01"></div>
+                                <div><label for="supplier-offer-delivery">Delivery method</label><input id="supplier-offer-delivery" maxlength="500" placeholder="e.g. courier, pallet freight"></div>
+                                <div><label for="supplier-offer-status">Offer status</label><select id="supplier-offer-status"><option value="unconfirmed">Unconfirmed</option><option value="confirmed">Confirmed</option></select></div>
+                            </div>
+                            <div class="admin-form__actions"><button type="submit" class="button button-primary">Save wholesale offer</button></div>
+                            <p id="supplier-offer-message" role="status" aria-live="polite"></p>
+                        </form>
+                        <div class="admin-table-wrap">
+                            <table class="admin-table">
+                                <thead><tr><th>SKU</th><th>Product</th><th>Brand / pack</th><th>Wholesale price</th><th>MOQ</th><th>Delivery</th><th>Offer status</th></tr></thead>
+                                <tbody id="supplier-catalogue-tbody"><tr><td colspan="7">Select a supplier to view its catalogue.</td></tr></tbody>
+                            </table>
+                        </div>
+                    </section>
                     <div class="admin-table-wrap">
                         <table class="admin-table" id="suppliers-table">
                             <thead><tr><th>Company</th><th>Segment</th><th>Location</th><th>Contact status</th><th>Verification</th><th>Fit</th><th></th></tr></thead>
