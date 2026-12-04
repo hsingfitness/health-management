@@ -106,3 +106,34 @@ class Report(Base):
     input = Column(JSON, nullable=False)  # {symptom_details, breakfast, lunch, dinner, sleep}
     output = Column(JSON, nullable=False)  # {summary, risk_level, recommendations, disclaimer}
     created_at = Column(DateTime, default=datetime.utcnow)
+
+
+class Supplier(Base):
+    """Internal supplier CRM record; contains public business information only."""
+    __tablename__ = "suppliers"
+
+    id = uuid_column()
+    company_name = Column(String(200), nullable=False, index=True)
+    legal_entity = Column(String(200), nullable=True)
+    website = Column(String(500), nullable=True)
+    segment = Column(String(80), nullable=False, default="brand_owner")
+    country = Column(String(80), nullable=False, default="Australia")
+    state = Column(String(40), nullable=True)
+    location = Column(String(160), nullable=True)
+    public_business_contact = Column(String(255), nullable=True)
+    source_url = Column(String(500), nullable=True)
+    source_checked_at = Column(DateTime, nullable=True)
+    product_categories = Column(JSON, nullable=False, default=list)
+    supplier_type = Column(String(80), nullable=True)
+    fit_score = Column(Integer, nullable=False, default=0)
+    regulatory_scope = Column(String(120), nullable=True)
+    verification_status = Column(String(40), nullable=False, default="unverified")
+    contact_status = Column(String(40), nullable=False, default="researching")
+    last_contacted_at = Column(DateTime, nullable=True)
+    next_follow_up_at = Column(DateTime, nullable=True)
+    objection = Column(String(1000), nullable=True)
+    partnership_interest = Column(String(80), nullable=True)
+    notes = Column(String(4000), nullable=True)
+    archived_at = Column(DateTime, nullable=True)
+    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)
