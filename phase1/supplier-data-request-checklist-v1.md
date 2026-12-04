@@ -51,17 +51,18 @@ Collect comparable supplier, product-catalogue, wholesale-pricing, fulfilment, a
 Publicly confirmed from its official website:
 - Australian B2B wholesale distributor of natural, free-from, organic, plant-based, sports nutrition, supplement and eco-friendly products.
 - Retailer page describes access to 4,200+ products and 230+ brands.
-- Retailer account is required to order; the retailer page advertises no minimums and free delivery options.
+- Retailer signup offers prepaid or credit account routes. The retailer page advertises no order minimum and free-delivery options; the official FAQ clarifies that delivery costs may apply.
+- Credit account eligibility is described as average spend of $500+ per month plus three current trade references; prepaid is the alternative for applicants who do not meet that credit threshold.
 - Public contact: 1800 787 904; contact page: https://www.uhp.com.au/contact
 - Retailer signup: https://www.uhp.com.au/retailer/
 - Head office shown as 8 Hancock Way, Baringa QLD 4551; ABN 49 107 611 272.
-- The site mentions downloadable product lists and marketing assets for business users, but the exact file format and API/CSV feed access are not confirmed.
+- The official website says the full product list and marketing assets can be downloaded through Business Support; exact file format, whether wholesale prices are included, and API/CSV feed access remain unconfirmed.
 
 Ask Unique to provide:
 1. Current complete retailer product catalogue with SKU, barcode, brand, pack size and category.
 2. Current retailer wholesale price list, GST treatment and price-break rules.
-3. Confirmation of standard MOQ, delivery fees/regions and free-delivery thresholds for a new prepay account.
-4. Sample catalogue export and whether recurring CSV/XLSX feed or API integration is available.
+3. Confirmation of delivery fees/regions and free-delivery thresholds for a new prepay account, plus any SKU-level carton multiples (the FAQ states no order minimum and delivery costs may apply).
+4. Sample downloadable product list, file format, whether it includes SKU-level wholesale prices, and whether recurring CSV/XLSX feed or API integration is available.
 5. Product data fields, images, marketing asset permissions and update frequency.
 6. Product-specific regulatory/quality documents and recall/returns processes.
 7. Marketplace listing and drop-shipping/direct fulfilment partnership policy.
@@ -70,23 +71,31 @@ Ask Unique to provide:
 
 Publicly confirmed from its official website:
 - Online wholesale supplier of food ingredients, herbs, superfoods, nutraceuticals and supplement ingredients.
-- Website advertises 700+ ingredients and product-category catalogue.
-- Wholesale pricing requires a membership/account.
+- Current wholesale-enquiries page advertises access to 1,000+ products; the homepage describes 700+ ingredients in a separate catalogue statement.
+- Wholesale pricing requires a membership/account; free membership is advertised.
 - Homepage advertises COAs/supporting documentation and third-party purity testing; these claims are not independently verified.
 - Public phones: (07) 2000 5784 and (07) 5502 1418; advertised customer-service hours Monday–Friday, 7:00 am–2:00 pm.
 - Public email shown on website: orders@wholesalehealthfood.com.au.
-- Homepage promotion mentions a $400 minimum order in connection with a membership offer; do not assume this is the standard MOQ without confirmation.
+- Current wholesale-enquiries page explicitly advertises no monthly minimum spend and a $400 minimum per order. Confirm whether the minimum is calculated before/after freight and GST and whether any exceptions apply.
 - Website advertises Australia-wide and international shipping; exact freight rates and service levels require confirmation.
 
 Ask Wholesale Health Food to provide:
 1. Complete current catalogue export with SKU, barcode, brand, pack size, category and product specifications.
 2. Wholesale price list by SKU, GST treatment, membership pricing and volume breaks.
-3. Standard MOQ per SKU and minimum order value; clarify whether the advertised $400 threshold is promotional or standard.
+3. MOQ per SKU, carton multiples and how the advertised $400 minimum per order is calculated (before/after freight and GST).
 4. Freight methods, costs, free-freight thresholds, delivery regions and dispatch lead times.
 5. Sample CSV/XLSX file and confirmation of scheduled feeds or API access.
 6. COAs, third-party testing scope, product classification and relevant regulatory evidence for each product.
 7. Returns, recalls, traceability and product-liability responsibilities.
 8. Marketplace resale, drop-shipping and direct-to-customer fulfilment policy.
+
+## Official source links checked 2026-12-04
+
+- Unique retailer signup: https://www.uhp.com.au/retailer/
+- Unique FAQ: https://www.uhp.com.au/faqs
+- Unique downloadable product list information: https://www.uhp.com.au/industry-insights/uniques-new-website
+- Wholesale Health Food account terms: https://wholesalehealthfood.com.au/wholesale-enquiries/
+- Wholesale Health Food contact: https://wholesalehealthfood.com.au/contacts/
 
 ## Data quality rules
 
