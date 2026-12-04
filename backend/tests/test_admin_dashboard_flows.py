@@ -681,7 +681,15 @@ def test_stripe_webhook_only_marks_settled_payments_as_paid(monkeypatch):
 
     event_holder["event"] = {
         "type": "checkout.session.async_payment_succeeded",
-        "data": {"object": {"id": "cs_test_paid", "payment_status": "paid"}},
+        "data": {"object": {
+            "id": "cs_test_paid",
+            "payment_status": "paid",
+            "shipping_details": {
+                "name": "Test Recipient",
+                "address": {"line1": "1 Test Street", "city": "Sydney", "state": "NSW", "postal_code": "2000", "country": "AU"},
+            },
+            "customer_details": {"phone": "+61400000000"},
+        }},
     }
     paid_response = client.post(
         "/api/payments/webhook",
@@ -691,7 +699,11 @@ def test_stripe_webhook_only_marks_settled_payments_as_paid(monkeypatch):
     assert paid_response.status_code == 200
 
     with SessionLocal() as db:
-        assert db.query(Order).filter(Order.id == paid_id).one().status == "paid"
+        paid = db.query(Order).filter(Order.id == paid_id).one()
+        assert paid.status == "paid"
+        assert paid.shipping_details["name"] == "Test Recipient"
+        assert paid.shipping_details["address"]["city"] == "Sydney"
+        assert paid.shipping_details["phone"] == "+61400000000"
 
 
 
@@ -727,11 +739,11 @@ def test_marketplace_checkout_records_aud_and_uses_matching_stripe_price(monkeyp
             "unit_amount": 1250,
         },
     )
-    monkeypatch.setattr(
-        payments_router.stripe.checkout.Session,
-        "create",
-        lambda **kwargs: SimpleNamespace(id="cs_test_aud", url="https://checkout.stripe.com/test"),
-    )
+    checkout_args = {}
+    def fake_checkout_create(**kwargs):
+        checkout_args.update(kwargs)
+        return SimpleNamespace(id="cs_test_aud", url="https://checkout.stripe.com/test")
+    monkeypatch.setattr(payments_router.stripe.checkout.Session, "create", fake_checkout_create)
 
     response = client.post(
         "/api/payments/create-checkout-session",
@@ -741,6 +753,8 @@ def test_marketplace_checkout_records_aud_and_uses_matching_stripe_price(monkeyp
         },
     )
     assert response.status_code == 200
+    assert checkout_args["shipping_address_collection"] == {"allowed_countries": ["AU"]}
+    assert checkout_args["phone_number_collection"] == {"enabled": True}
 
     with SessionLocal() as db:
         order = db.query(Order).filter(Order.stripe_session_id == "cs_test_aud").first()
