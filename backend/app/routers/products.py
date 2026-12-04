@@ -5,7 +5,7 @@ from sqlalchemy.orm import Session
 from ..config import settings
 from ..database import get_db
 from ..deps import get_current_user, require_permission, require_role
-from ..models import Order, Product, User
+from ..models import Order, Product, Supplier, SupplierProduct, User
 from ..schemas import AdminProductOut, ProductCreate, ProductOut, ProductUpdate
 
 router = APIRouter(tags=["products"])
@@ -26,6 +26,29 @@ def _validate_product_activation(is_active: bool, stripe_price_id: str | None) -
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Configure the Stripe secret key and webhook secret before activating this product.",
+        )
+
+
+def _validate_supplier_readiness(db: Session, product_id: str, content_type: str, is_active: bool) -> None:
+    """Physical marketplace listings require a verified supplier and completed product review."""
+    if not is_active or content_type == "digital_text":
+        return
+    approved_source = (
+        db.query(SupplierProduct)
+        .join(Supplier, Supplier.id == SupplierProduct.supplier_id)
+        .filter(
+            SupplierProduct.marketplace_product_id == product_id,
+            SupplierProduct.is_available.is_(True),
+            SupplierProduct.regulatory_status.in_(["verified_for_scope", "not_applicable"]),
+            Supplier.verification_status == "verified",
+            Supplier.archived_at.is_(None),
+        )
+        .first()
+    )
+    if approved_source is None:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Before activating a physical product, map it to an available product from a verified supplier and complete its product review.",
         )
 
 
@@ -132,6 +155,7 @@ def create_product(
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="A product with this ID already exists.")
 
     _validate_product_activation(payload.is_active, payload.stripe_price_id)
+    _validate_supplier_readiness(db, payload.id, payload.content_type, payload.is_active)
 
     data = payload.model_dump()
     # Keep the legacy plain-text columns populated too (English, for
@@ -160,7 +184,9 @@ def update_product(
     updates = payload.model_dump(exclude_unset=True)
     next_is_active = updates.get("is_active", product.is_active)
     next_stripe_price_id = updates.get("stripe_price_id", product.stripe_price_id)
+    next_content_type = updates.get("content_type", product.content_type)
     _validate_product_activation(next_is_active, next_stripe_price_id)
+    _validate_supplier_readiness(db, product.id, next_content_type, next_is_active)
 
     if "name_i18n" in updates:
         product.name = updates["name_i18n"].get("en") or product.name
