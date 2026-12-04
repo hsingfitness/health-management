@@ -44,7 +44,7 @@ def _catalogue_csv_preview(payload: SupplierCatalogueCSVImportRequest, db: Sessi
     if supplier is None:
         raise HTTPException(status_code=404, detail="Supplier not found.")
     try:
-        reader = csv.DictReader(io.StringIO(payload.csv_text.lstrip("\\ufeff")))
+        reader = csv.DictReader(io.StringIO(payload.csv_text.lstrip("\ufeff")))
         headers = [str(h or "").strip().lower() for h in (reader.fieldnames or [])]
         if not headers or "product_name" not in headers:
             raise HTTPException(status_code=422, detail="CSV must contain a product_name column.")
