@@ -978,6 +978,12 @@
                     .map((i) => `${escapeHtml(i.name)} ×${i.qty}`)
                     .join(", ");
 
+                const ship = o.shipping_details || {};
+                const addr = ship.address || {};
+                const shippingSummary = o.shipping_details
+                    ? [ship.name, addr.line1, addr.line2, addr.city, addr.state, addr.postal_code, addr.country, ship.phone]
+                        .filter(Boolean).map(escapeHtml).join("<br>")
+                    : "Address pending";
                 const options = DELIVERY_OPTIONS.map(
                     (opt) => `<option value="${opt}" ${o.delivery_status === opt ? "selected" : ""}>${opt}</option>`
                 ).join("");
@@ -985,7 +991,7 @@
                 return `
                 <tr data-id="${escapeHtml(o.id)}">
                     <td><span class="admin-muted">#${escapeHtml(o.id.slice(0, 8))}</span></td>
-                    <td>${escapeHtml(o.customer_name || o.customer_email || "Guest")}</td>
+                    <td>${escapeHtml(o.customer_name || o.customer_email || "Guest")}<br><small class="admin-muted">${shippingSummary}</small></td>
                     <td>${itemsSummary || "—"}</td>
                     <td>${money(o.amount_total)}</td>
                     <td>
