@@ -79,10 +79,34 @@ def create_purchase_order(
     if len(by_id) != len(product_ids):
         raise HTTPException(status_code=422, detail="Every line must reference an available product belonging to the selected supplier.")
 
+    customer_quantities = {}
+    for order_item in (order.items or []):
+        marketplace_id = order_item.get("product_id") or order_item.get("id")
+        quantity = order_item.get("quantity", order_item.get("qty", 0))
+        if marketplace_id:
+            customer_quantities[marketplace_id] = customer_quantities.get(marketplace_id, 0) + float(quantity or 0)
+
+    already_allocated = {}
+    prior_pos = db.query(SupplierPurchaseOrder).filter(
+        SupplierPurchaseOrder.order_id == order.id
+    ).all()
+    for prior_po in prior_pos:
+        for prior_item in (prior_po.items or []):
+            marketplace_id = prior_item.get("marketplace_product_id")
+            if marketplace_id and prior_po.status != "cancelled":
+                already_allocated[marketplace_id] = already_allocated.get(marketplace_id, 0) + float(prior_item.get("quantity", 0))
+
     items = []
     total = 0.0
     for line in payload.lines:
         product = by_id[line.supplier_product_id]
+        marketplace_id = product.marketplace_product_id
+        if not marketplace_id or marketplace_id not in customer_quantities:
+            raise HTTPException(status_code=409, detail=f"{product.name} is not mapped to a product in this paid customer order.")
+        remaining_quantity = customer_quantities[marketplace_id] - already_allocated.get(marketplace_id, 0)
+        if line.quantity > remaining_quantity:
+            raise HTTPException(status_code=422, detail=f"Requested quantity for {product.name} exceeds the unallocated customer order quantity ({max(remaining_quantity, 0):g}).")
+        already_allocated[marketplace_id] = already_allocated.get(marketplace_id, 0) + line.quantity
         offer = (
             db.query(SupplierOffer)
             .filter(
@@ -108,6 +132,7 @@ def create_purchase_order(
             raise HTTPException(status_code=422, detail=f"Line value is below the supplier minimum order value for {product.name}.")
         items.append({
             "supplier_product_id": product.id,
+            "marketplace_product_id": marketplace_id,
             "supplier_sku": product.supplier_sku,
             "name": product.name,
             "brand": product.brand,
