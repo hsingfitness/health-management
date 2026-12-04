@@ -850,6 +850,49 @@ def test_marketplace_checkout_rejects_stripe_amount_mismatch(monkeypatch):
     assert "does not match the AUD catalogue" in response.json()["detail"]
 
 
+def test_manual_supplier_product_rejects_non_http_or_credentialed_urls():
+    reset_db()
+    with SessionLocal() as db:
+        admin = create_admin(db, email="supplier-manual-url-validation@example.com")
+        supplier = Supplier(
+            company_name="Manual URL Validation Supplier",
+            segment="wholesaler",
+            country="Australia",
+            product_categories=["food"],
+        )
+        db.add(supplier)
+        db.commit()
+        db.refresh(supplier)
+        headers = auth_headers(admin.id)
+        supplier_id = supplier.id
+
+    base = {
+        "supplier_id": supplier_id,
+        "name": "Example Supplier Product",
+        "product_type": "food",
+    }
+    unsafe = client.post(
+        "/api/admin/supplier-catalogue/products",
+        headers=headers,
+        json={**base, "product_url": "javascript:alert(1)"},
+    )
+    assert unsafe.status_code == 422
+
+    credentialed = client.post(
+        "/api/admin/supplier-catalogue/products",
+        headers=headers,
+        json={**base, "product_url": "https://user:password@supplier.example/product"},
+    )
+    assert credentialed.status_code == 422
+
+    valid = client.post(
+        "/api/admin/supplier-catalogue/products",
+        headers=headers,
+        json={**base, "product_url": "https://supplier.example/products/item"},
+    )
+    assert valid.status_code == 201
+
+
 def test_supplier_catalogue_product_and_offer_workflow():
     reset_db()
     with SessionLocal() as db:
@@ -899,6 +942,20 @@ def test_supplier_catalogue_product_and_offer_workflow():
     assert offer_response.status_code == 201
     assert offer_response.json()["wholesale_price"] == 18.5
     assert offer_response.json()["minimum_order_quantity"] == 5
+
+    confirmed_offer = client.post(
+        "/api/admin/supplier-catalogue/offers",
+        headers=headers,
+        json={
+            "supplier_product_id": supplier_product_id,
+            "currency": "AUD",
+            "wholesale_price": 18.5,
+            "status": "confirmed",
+            "last_confirmed_at": "2099-01-01T00:00:00",
+        },
+    )
+    assert confirmed_offer.status_code == 201
+    assert "2099" not in confirmed_offer.json()["last_confirmed_at"]
 
     listed_products = client.get(
         "/api/admin/supplier-catalogue/products?supplier_id=" + supplier_id,
