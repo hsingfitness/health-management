@@ -12,8 +12,8 @@
 
     const PLAN_PRICES = { member: 200, vip: 100 };
     const PLAN_NAMES = {
-        member: "Member Health Dashboard — One-off unlock",
-        vip: "VIP Personalized Risk Model — Upgrade"
+        member: "Member One-off Wellness Review",
+        vip: "VIP Expanded Wellness Review"
     };
     const PLAN_RANK = { free: 0, member: 1, vip: 2 };
 
