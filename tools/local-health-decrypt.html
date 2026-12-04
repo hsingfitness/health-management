@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="referrer" content="no-referrer">
+  <title>Local Health Submission Decryptor</title>
+  <style>
+    :root { color-scheme: light; font-family: system-ui, sans-serif; }
+    body { max-width: 760px; margin: 36px auto; padding: 0 18px; color: #1f2937; line-height: 1.55; }
+    h1 { font-size: 1.7rem; }
+    .notice { background: #f3f4f6; padding: 14px; border-radius: 10px; }
+    label { display: block; margin: 18px 0 6px; font-weight: 600; }
+    input { width: 100%; box-sizing: border-box; padding: 12px; border: 1px solid #9ca3af; border-radius: 8px; }
+    button { margin: 16px 8px 16px 0; padding: 11px 16px; border: 0; border-radius: 8px; background: #126b58; color: white; font-weight: 600; }
+    button:disabled { opacity: .5; }
+    #status { min-height: 1.5em; }
+    pre { white-space: pre-wrap; overflow-wrap: anywhere; background: #f8fafc; border: 1px solid #e5e7eb; padding: 14px; border-radius: 8px; max-height: 55vh; overflow: auto; }
+  </style>
+</head>
+<body>
+  <h1>Local Health Submission Decryptor</h1>
+  <p class="notice"><strong>Offline processing:</strong> This page decrypts the selected file in your browser. The file contents and passphrase are not uploaded to the website. Keep the encrypted original and store any decrypted copy only on a protected, encrypted device.</p>
+
+  <label for="file">Encrypted health submission file</label>
+  <input id="file" type="file" accept=".json,application/json">
+
+  <label for="passphrase">Passphrase</label>
+  <input id="passphrase" type="password" autocomplete="off" placeholder="Enter the passphrase used when saving">
+
+  <button id="decrypt" type="button">Decrypt locally</button>
+  <button id="download" type="button" disabled>Download decrypted JSON</button>
+  <p id="status" role="status" aria-live="polite"></p>
+  <pre id="preview" hidden></pre>
+
+  <script>
+    (function () {
+      "use strict";
+      const fileInput = document.getElementById("file");
+      const passphraseInput = document.getElementById("passphrase");
+      const decryptButton = document.getElementById("decrypt");
+      const downloadButton = document.getElementById("download");
+      const status = document.getElementById("status");
+      const preview = document.getElementById("preview");
+      let decryptedText = null;
+
+      function fromBase64(value) {
+        const binary = atob(value);
+        return Uint8Array.from(binary, (char) => char.charCodeAt(0));
+      }
+
+      decryptButton.addEventListener("click", async function () {
+        decryptedText = null;
+        downloadButton.disabled = true;
+        preview.hidden = true;
+        status.textContent = "";
+        const selected = fileInput.files && fileInput.files[0];
+        const passphrase = passphraseInput.value;
+        if (!selected || !passphrase) {
+          status.textContent = "Choose an encrypted file and enter its passphrase.";
+          return;
+        }
+        if (!window.crypto || !window.crypto.subtle) {
+          status.textContent = "Secure browser cryptography is not available in this browser.";
+          return;
+        }
+
+        decryptButton.disabled = true;
+        status.textContent = "Decrypting locally…";
+        try {
+          const envelope = JSON.parse(await selected.text());
+          if (envelope.format !== "HM-ENCRYPTED-HEALTH-SUBMISSION" ||
+              envelope.version !== 1 ||
+              envelope.cipher !== "AES-256-GCM" ||
+              envelope.kdf !== "PBKDF2-SHA256" ||
+              envelope.iterations !== 310000) {
+            throw new Error("This file format is not supported.");
+          }
+          const salt = fromBase64(envelope.salt);
+          const iv = fromBase64(envelope.iv);
+          const ciphertext = fromBase64(envelope.ciphertext);
+          const encoder = new TextEncoder();
+          const material = await crypto.subtle.importKey(
+            "raw", encoder.encode(passphrase), "PBKDF2", false, ["deriveKey"]
+          );
+          const key = await crypto.subtle.deriveKey(
+            { name: "PBKDF2", salt, iterations: envelope.iterations, hash: "SHA-256" },
+            material,
+            { name: "AES-GCM", length: 256 },
+            false,
+            ["decrypt"]
+          );
+          const clear = await crypto.subtle.decrypt({ name: "AES-GCM", iv }, key, ciphertext);
+          decryptedText = new TextDecoder().decode(clear);
+          const parsed = JSON.parse(decryptedText);
+          preview.textContent = JSON.stringify(parsed, null, 2);
+          preview.hidden = false;
+          downloadButton.disabled = false;
+          status.textContent = "Decryption successful. The content is displayed only in this browser tab.";
+        } catch (error) {
+          status.textContent = "Could not decrypt the file. Check the passphrase and file integrity.";
+        } finally {
+          decryptButton.disabled = false;
+        }
+      });
+
+      downloadButton.addEventListener("click", function () {
+        if (!decryptedText) return;
+        const blob = new Blob([decryptedText], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = "health-submission-decrypted.json";
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      });
+
+      window.addEventListener("pagehide", function () {
+        decryptedText = null;
+        preview.textContent = "";
+      });
+    })();
+  </script>
+</body>
+</html>
