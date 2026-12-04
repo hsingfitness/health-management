@@ -115,7 +115,7 @@ after a while can take 30–60 seconds to wake up. That's expected.
 
 ## Marketplace Stripe Price IDs
 
-Marketplace checkout requires `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, and `STRIPE_PRICE_<PRODUCT_ID_WITH_UNDERSCORES_IN_UPPERCASE>` for each product (for example `STRIPE_PRICE_OMEGA_3_FISH_OIL`). The frontend never sends prices or Stripe Price IDs.
+Marketplace checkout requires `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, and `STRIPE_PRICE_<PRODUCT_ID_WITH_UNDERSCORES_IN_UPPERCASE>` for each product (for example `STRIPE_PRICE_OMEGA_3_FISH_OIL`). New and seeded products are hidden by default. An administrator must explicitly activate a product after supplier/product review and Stripe configuration. The frontend never sends prices or Stripe Price IDs.
 
 
 ### Default marketplace product → Stripe Price ID mapping
