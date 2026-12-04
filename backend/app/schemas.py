@@ -1,5 +1,7 @@
 from datetime import datetime
-from pydantic import BaseModel, EmailStr, Field
+from urllib.parse import urlsplit
+
+from pydantic import BaseModel, EmailStr, Field, field_validator
 
 
 class SignupRequest(BaseModel):
@@ -378,6 +380,26 @@ class SupplierProductCreate(BaseModel):
     is_available: bool = True
     marketplace_product_id: str | None = Field(default=None, max_length=80)
     notes: str | None = Field(default=None, max_length=2000)
+
+    @field_validator("product_url", "image_url")
+    @classmethod
+    def validate_http_urls(cls, value: str | None) -> str | None:
+        if value is None or value == "":
+            return value
+        if any(ch.isspace() or ord(ch) < 32 for ch in value):
+            raise ValueError("URL must not contain whitespace or control characters.")
+        try:
+            parsed = urlsplit(value)
+        except ValueError as exc:
+            raise ValueError("URL must be a valid HTTP or HTTPS URL.") from exc
+        if (
+            parsed.scheme.lower() not in {"http", "https"}
+            or not parsed.hostname
+            or parsed.username is not None
+            or parsed.password is not None
+        ):
+            raise ValueError("URL must be an absolute HTTP or HTTPS URL without embedded credentials.")
+        return value
 
 
 class SupplierProductMappingUpdate(BaseModel):
