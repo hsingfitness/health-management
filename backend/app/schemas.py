@@ -78,6 +78,7 @@ class ReportRequest(BaseModel):
     lunch: str = Field(default="", max_length=300)
     dinner: str = Field(default="", max_length=300)
     sleep: str = Field(default="", max_length=300)
+    consent: bool = False
 
 
 class ReportOut(BaseModel):
