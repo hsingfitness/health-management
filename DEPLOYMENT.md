@@ -10,21 +10,21 @@ must still be checked independently.
 |---------------------------------|------------------------------------------------------------------|
 | Frontend (this repo, root)      | ✅ **Already live** via GitHub Pages: `https://hsingfitness.github.io/health-management/` |
 | Backend API (`backend/`)        | ✅ Code and deployment instructions ready. Live service status must be confirmed in Render. |
-| Database                        | ⬜ Supabase project not confirmed; previous setup notes say it had not yet been created. Check the account before creating anything. |
-| Stripe (combined checkout)      | ⬜ No Stripe keys set. (Note: the site's cart *already* works today via a separate, simpler method — per-product Stripe Payment Links in `js/stripe-links.js`. This backend's combined-cart checkout is an upgrade path, not a blocker.) |
+| Database                        | ✅ Existing Supabase project restored; six application tables inspected, RLS enabled, and direct browser-role table access revoked. Render connection still unverified. |
+| Stripe (combined checkout)      | ⬜ Credentials and live checkout not verified. (The site's per-product Payment Links are separate from the backend's combined-cart checkout.) |
 | Assessment reports               | ✅ Rule-based report generation is built in; no Gemini key needed. |
 
 The Supabase database project has been restored and inspected. The remaining production work is to connect and verify the existing Render backend. Reuse existing resources; do not create duplicates.
 
 ## Step 1 — Supabase (database)
 
-1. Open the [Supabase dashboard](https://supabase.com/dashboard) and inspect the existing organisation/project list first.
-2. If the Health Management database project already exists, reuse it — do not create a duplicate. If no suitable project exists, create one (the free tier is sufficient for initial testing).
-3. Open **Project Settings → Database → Connection string → URI**. Copy the **Session pooler** URI for Render. Use the exact URI Supabase provides; the session pooler commonly uses a `pooler.supabase.com` host and port `5432`.
-4. Replace the password placeholder with the database password. If it contains reserved URL characters, use the URL-encoded form.
+1. Reuse the existing `health-management` project (`fcmjcwiqsgffkuuobamd`, region `ap-northeast-1`); it has been restored and reports `ACTIVE_HEALTHY`. Do not create another project.
+2. The six application tables (`users`, `products`, `categories`, `orders`, `reports`, `suppliers`) exist and match the backend models. The supplier table and security migration have been applied.
+3. Direct table privileges for browser roles `anon` and `authenticated` have been revoked. The application uses FastAPI Bearer-token authentication and a private PostgreSQL connection; it does not currently use Supabase Auth. Do not create permissive browser policies or expose a privileged key.
+4. When configuring Render, obtain the exact **Session pooler** URI from **Project Settings → Database → Connection string → URI**. Use the provider's current connection details.
 5. Keep the URI private. Add it directly to Render's environment variables; never paste it into GitHub, source code, or this chat.
 
-(You do not need to run `backend/schema.sql` manually for initial table creation — the backend creates its tables on startup. Production Row Level Security still requires a separate deliberate review and setup.)
+The six tables have RLS enabled. There are no direct browser-role policies because direct browser table access is intentionally disabled; FastAPI performs application authentication and authorization. Do not run `backend/schema.sql` manually.
 ## Step 2 — Render (backend API)
 
 **First inspect the existing Render account/service. Do not create a second
@@ -48,9 +48,7 @@ currently points to `https://health-management-llck.onrender.com/api`.
    - `STRIPE_SECRET_KEY` / `STRIPE_WEBHOOK_SECRET` — see Step 3 (optional; skip for now if you just want login/reports working first)
 5. Deploy or redeploy the intended service. Keep its existing URL if it is
    already the one used by the frontend.
-6. Visit the service root URL (for the currently configured service:
-   `https://health-management-llck.onrender.com/`) — it should return
-   `{"status": "ok"}`.
+6. Visit `https://health-management-llck.onrender.com/api/health` — it should return `{"status":"ok","database":"connected"}`. This verifies the API can query PostgreSQL, not just that the process is running.
 
 Render's free tier spins down after inactivity — the first request after a
 while can take 30–60 seconds. Normal, not a bug.
@@ -75,8 +73,7 @@ const API_BASE = "https://health-management-llck.onrender.com/api";
 ```
 
 Do not replace this with the example URL above. First confirm that this is
-the Render service you intend to use and that its root health endpoint
-returns `{"status":"ok"}`. If Render gives you a different service URL,
+the Render service you intend to use and that `/api/health` returns `{"status":"ok","database":"connected"}`. If Render gives you a different service URL,
 update `API_BASE` to that service's `/api` address, then commit and push.
 GitHub Pages will publish the frontend change automatically.
 
@@ -150,8 +147,8 @@ Marketplace checkout requires `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, and 
 The Supplier CRM is part of the existing backend and admin dashboard. It uses the same Supabase database and the existing login system.
 
 1. Push the latest repository changes and let GitHub Pages deploy the updated `admin.html` and `js/admin.js`.
-2. Redeploy the Render backend from the same `main` branch. The `suppliers` table is already created in Supabase and also matches the backend model. Production startup refuses to run with SQLite, a default/short JWT secret, or wildcard CORS.
-3. Confirm the Render service is healthy by opening `https://YOUR-BACKEND.onrender.com/` and checking for `{"status":"ok"}`.
+2. Redeploy the Render backend from the same `main` branch. The `suppliers` table is already created in Supabase and matches the backend model. Production startup refuses to run with SQLite, a default/short JWT secret, or wildcard CORS. The Render blueprint now specifies `/api/health` as its database-aware health check.
+3. Confirm the Render service is healthy by opening `https://YOUR-BACKEND.onrender.com/api/health` and checking for `{"status":"ok","database":"connected"}`.
 4. Create your own account through the website signup page. Then, in Supabase SQL Editor, promote that account to the initial super admin. Replace the email with the exact email used to sign up:
 
 ```sql
