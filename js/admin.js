@@ -284,9 +284,106 @@
         });
         document.getElementById("supplier-csv-preview-btn").addEventListener("click", previewSupplierCsv);
         document.getElementById("supplier-csv-import-btn").addEventListener("click", confirmSupplierCsvImport);
+        document.getElementById("catalogue-supplier-select").addEventListener("change", loadSupplierCatalogue);
+        document.getElementById("catalogue-refresh-btn").addEventListener("click", loadSupplierCatalogue);
+        document.getElementById("supplier-product-form").addEventListener("submit", onSupplierProductSubmit);
+        document.getElementById("supplier-offer-form").addEventListener("submit", onSupplierOfferSubmit);
+        populateSupplierCatalogueSelect();
         if (supplierAdminUser.role !== "super_admin") {
             document.getElementById("supplier-csv-import-btn").hidden = true;
         }
+    }
+
+    function populateSupplierCatalogueSelect() {
+        const select = document.getElementById("catalogue-supplier-select");
+        const current = select.value;
+        select.innerHTML = '<option value="">Select a supplier</option>' +
+            cachedSuppliers.map((s) => '<option value="' + escapeHtml(s.id) + '">' + escapeHtml(s.company_name) + '</option>').join("");
+        if (current && cachedSuppliers.some((s) => s.id === current)) select.value = current;
+        else if (cachedSuppliers.length === 1) select.value = cachedSuppliers[0].id;
+        if (select.value) loadSupplierCatalogue();
+    }
+
+    async function loadSupplierCatalogue() {
+        const supplierId = document.getElementById("catalogue-supplier-select").value;
+        const tbody = document.getElementById("supplier-catalogue-tbody");
+        const productSelect = document.getElementById("supplier-offer-product");
+        if (!supplierId) {
+            tbody.innerHTML = '<tr><td colspan="7">Select a supplier to view its catalogue.</td></tr>';
+            productSelect.innerHTML = '<option value="">Select a product</option>';
+            return;
+        }
+        try {
+            const products = await authedRequest("/admin/supplier-catalogue/products?supplier_id=" + encodeURIComponent(supplierId));
+            const offers = await authedRequest("/admin/supplier-catalogue/offers");
+            productSelect.innerHTML = '<option value="">Select a product</option>' +
+                products.map((p) => '<option value="' + escapeHtml(p.id) + '">' + escapeHtml(p.name) + '</option>').join("");
+            if (!products.length) {
+                tbody.innerHTML = '<tr><td colspan="7">No catalogue items recorded for this supplier yet.</td></tr>';
+                return;
+            }
+            tbody.innerHTML = products.map((p) => {
+                const offer = offers.find((o) => o.supplier_product_id === p.id);
+                return '<tr><td>' + escapeHtml(p.supplier_sku || "—") + '</td><td>' + escapeHtml(p.name) +
+                    '</td><td>' + escapeHtml([p.brand, p.pack_size].filter(Boolean).join(" / ") || "—") +
+                    '</td><td>' + (offer && offer.wholesale_price != null ? escapeHtml(offer.currency + " " + offer.wholesale_price) : "Not recorded") +
+                    '</td><td>' + (offer && offer.minimum_order_quantity != null ? escapeHtml(String(offer.minimum_order_quantity) + " " + (offer.order_unit || "")) : "Not recorded") +
+                    '</td><td>' + escapeHtml(offer?.delivery_method || "Not recorded") +
+                    '</td><td>' + escapeHtml(offer?.status || "No offer") + '</td></tr>';
+            }).join("");
+        } catch (err) {
+            tbody.innerHTML = '<tr><td colspan="7">Could not load catalogue: ' + escapeHtml(err.message) + '</td></tr>';
+        }
+    }
+
+    async function onSupplierProductSubmit(e) {
+        e.preventDefault();
+        const supplierId = document.getElementById("catalogue-supplier-select").value;
+        const message = document.getElementById("supplier-product-message");
+        const name = document.getElementById("supplier-product-name").value.trim();
+        if (!supplierId || !name) { message.textContent = "Select a supplier and enter a product name."; return; }
+        const payload = {
+            supplier_id: supplierId,
+            name,
+            supplier_sku: document.getElementById("supplier-product-sku").value.trim() || null,
+            brand: document.getElementById("supplier-product-brand").value.trim() || null,
+            category: document.getElementById("supplier-product-category").value.trim() || null,
+            pack_size: document.getElementById("supplier-product-pack").value.trim() || null,
+            product_type: document.getElementById("supplier-product-type").value,
+            product_url: document.getElementById("supplier-product-url").value.trim() || null
+        };
+        try {
+            await authedRequest("/admin/supplier-catalogue/products", {method:"POST", body:JSON.stringify(payload)});
+            message.textContent = "Supplier product saved.";
+            e.target.reset();
+            await loadSupplierCatalogue();
+        } catch (err) { message.textContent = "Save failed: " + err.message; }
+    }
+
+    async function onSupplierOfferSubmit(e) {
+        e.preventDefault();
+        const message = document.getElementById("supplier-offer-message");
+        const productId = document.getElementById("supplier-offer-product").value;
+        if (!productId) { message.textContent = "Select a supplier product."; return; }
+        const price = document.getElementById("supplier-offer-price").value;
+        const moq = document.getElementById("supplier-offer-moq").value;
+        const minValue = document.getElementById("supplier-offer-value").value;
+        const payload = {
+            supplier_product_id: productId,
+            currency: "AUD",
+            wholesale_price: price === "" ? null : Number(price),
+            minimum_order_quantity: moq === "" ? null : Number(moq),
+            minimum_order_value: minValue === "" ? null : Number(minValue),
+            order_unit: document.getElementById("supplier-offer-unit").value.trim() || null,
+            delivery_method: document.getElementById("supplier-offer-delivery").value.trim() || null,
+            status: document.getElementById("supplier-offer-status").value
+        };
+        try {
+            await authedRequest("/admin/supplier-catalogue/offers", {method:"POST", body:JSON.stringify(payload)});
+            message.textContent = "Wholesale offer saved.";
+            e.target.reset();
+            await loadSupplierCatalogue();
+        } catch (err) { message.textContent = "Save failed: " + err.message; }
     }
 
     async function previewSupplierCsv() {
@@ -367,6 +464,7 @@
         const suppliers = await authedRequest("/admin/suppliers" + suffix);
         cachedSuppliers = suppliers;
         renderSuppliersTable(suppliers);
+        populateSupplierCatalogueSelect();
     }
 
     function renderSuppliersTable(suppliers) {
