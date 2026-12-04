@@ -71,6 +71,7 @@
             <div class="admin-tabs" role="tablist">
                 <button type="button" class="admin-tab is-active" data-tab="products" role="tab">Products</button>
                 <button type="button" class="admin-tab" data-tab="categories" role="tab">Categories</button>
+                <button type="button" class="admin-tab" data-tab="suppliers" role="tab" id="suppliers-tab-btn" hidden>Suppliers</button>
                 <button type="button" class="admin-tab" data-tab="orders" role="tab" id="orders-tab-btn" hidden>Orders</button>
                 <button type="button" class="admin-tab" data-tab="reports" role="tab" id="reports-tab-btn" hidden>Reports</button>
                 <button type="button" class="admin-tab" data-tab="operators" role="tab" id="operators-tab-btn" hidden>Operators</button>
@@ -287,6 +288,76 @@
 
                 </div>
             </section>
+
+            <!-- ============ SUPPLIERS TAB (manage_suppliers permission) ============ -->
+            <section id="tab-suppliers" class="admin-panel" hidden>
+                <div id="suppliers-denied" class="admin-denied" hidden>
+                    You don't have permission to manage suppliers. Ask a super admin to grant
+                    <strong>Manage Suppliers</strong>.
+                </div>
+                <div id="suppliers-manager" hidden>
+                    <form id="supplier-form" class="admin-form" novalidate>
+                        <h2 id="supplier-form-title">Add a Supplier</h2>
+                        <p class="form-error" hidden></p>
+                        <input type="hidden" id="supplier-edit-id" value="">
+                        <div class="admin-form__grid">
+                            <div><label for="supplier-company">Company name</label><input id="supplier-company" maxlength="200" required></div>
+                            <div><label for="supplier-website">Website</label><input id="supplier-website" type="url" maxlength="500" placeholder="https://example.com"></div>
+                            <div><label for="supplier-segment">Supplier segment</label>
+                                <select id="supplier-segment">
+                                    <option value="brand_owner">Brand owner</option>
+                                    <option value="manufacturer">Manufacturer</option>
+                                    <option value="importer_distributor">Importer / distributor</option>
+                                    <option value="wholesaler">Wholesaler</option>
+                                    <option value="retailer">Retailer</option>
+                                    <option value="service_provider">Service provider</option>
+                                </select>
+                            </div>
+                            <div><label for="supplier-state">State / territory</label>
+                                <select id="supplier-state">
+                                    <option value="">Not recorded</option><option>NSW</option><option>VIC</option><option>QLD</option>
+                                    <option>SA</option><option>WA</option><option>TAS</option><option>ACT</option><option>NT</option>
+                                </select>
+                            </div>
+                            <div><label for="supplier-location">City / location</label><input id="supplier-location" maxlength="160"></div>
+                            <div><label for="supplier-contact">Public business contact</label><input id="supplier-contact" maxlength="255" placeholder="Public email or contact page"></div>
+                            <div class="admin-form__span2"><label for="supplier-source">Source URL</label><input id="supplier-source" type="url" maxlength="500"></div>
+                            <div><label for="supplier-categories">Product categories</label><input id="supplier-categories" placeholder="vitamins, minerals, skincare"></div>
+                            <div><label for="supplier-fit">Fit score (0–100)</label><input id="supplier-fit" type="number" min="0" max="100" value="0"></div>
+                            <div><label for="supplier-verification">Verification status</label>
+                                <select id="supplier-verification"><option value="unverified">Unverified</option><option value="in_review">In review</option><option value="verified">Verified</option><option value="rejected">Rejected</option></select>
+                            </div>
+                            <div><label for="supplier-contact-status">Contact status</label>
+                                <select id="supplier-contact-status">
+                                    <option value="researching">Researching</option><option value="ready_to_contact">Ready to contact</option>
+                                    <option value="contacted">Contacted</option><option value="replied">Replied</option>
+                                    <option value="meeting">Meeting</option><option value="pilot_discussion">Pilot discussion</option>
+                                    <option value="onboarded">Onboarded</option><option value="declined">Declined</option><option value="dormant">Dormant</option>
+                                </select>
+                            </div>
+                            <div class="admin-form__span2"><label for="supplier-notes">Research notes</label><textarea id="supplier-notes" rows="3" maxlength="4000"></textarea></div>
+                        </div>
+                        <div class="admin-form__actions">
+                            <button type="submit" class="button button-primary" id="supplier-submit-btn">Add Supplier</button>
+                            <button type="button" class="button button-outline" id="supplier-cancel-edit" hidden>Cancel</button>
+                        </div>
+                    </form>
+                    <div class="admin-form__grid" style="margin: 1.5rem 0;">
+                        <div><label for="supplier-search">Search company</label><input id="supplier-search" placeholder="Company name"></div>
+                        <div><label for="supplier-filter-status">Contact status</label>
+                            <select id="supplier-filter-status"><option value="">All statuses</option><option value="researching">Researching</option><option value="ready_to_contact">Ready to contact</option><option value="contacted">Contacted</option><option value="replied">Replied</option><option value="meeting">Meeting</option><option value="pilot_discussion">Pilot discussion</option><option value="onboarded">Onboarded</option><option value="declined">Declined</option><option value="dormant">Dormant</option></select>
+                        </div>
+                        <div class="admin-form__actions"><button type="button" class="button button-outline" id="supplier-search-btn">Filter</button></div>
+                    </div>
+                    <div class="admin-table-wrap">
+                        <table class="admin-table" id="suppliers-table">
+                            <thead><tr><th>Company</th><th>Segment</th><th>Location</th><th>Contact status</th><th>Verification</th><th>Fit</th><th></th></tr></thead>
+                            <tbody id="suppliers-tbody"><tr><td colspan="7" class="admin-table__loading">Loading suppliers…</td></tr></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
             <section id="tab-orders" class="admin-panel" hidden>
                 <div class="admin-table-wrap">
                     <table class="admin-table" id="orders-table">
@@ -362,6 +433,12 @@
                             <label>
                                 <input type="checkbox" id="operator-perm-manage-reports">
                                 Can review, modify and release assessment reports
+                            </label>
+                        </div>
+                        <div class="admin-form__checkbox">
+                            <label>
+                                <input type="checkbox" id="operator-perm-manage-suppliers">
+                                Can manage supplier CRM records
                             </label>
                         </div>
                     </div>
