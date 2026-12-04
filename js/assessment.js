@@ -54,7 +54,7 @@ function initAssessmentForm() {
 
         const symptomDetails = form.symptom_details.value.trim();
         if (!symptomDetails) {
-            showAssessmentError("Please describe what you're feeling before requesting an analysis.");
+            showAssessmentError("Please describe the information you want reviewed before requesting a wellness summary.");
             return;
         }
 
@@ -79,7 +79,7 @@ function initAssessmentForm() {
             }
         }
 
-        btn.textContent = "Analyzing…";
+        btn.textContent = "Preparing summary…";
 
         try {
             // Fail closed if the backend has not yet deployed the full structured intake schema.
@@ -127,14 +127,14 @@ function initAssessmentForm() {
             }
 
             if (!response.ok) {
-                throw new Error((data && data.detail) || "Something went wrong generating your analysis.");
+                throw new Error((data && data.detail) || "We could not prepare the wellness summary. Please try again later.");
             }
 
             renderAssessmentResult(data);
         } catch (err) {
             const message =
                 err.message === "Failed to fetch"
-                    ? "Can't reach the analysis server right now. The backend may not be deployed yet — please try again later."
+                    ? "Can't reach the submission service right now. Please try again later."
                     : err.message;
             showAssessmentError(message);
         } finally {
