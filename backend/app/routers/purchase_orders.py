@@ -188,15 +188,52 @@ def update_purchase_order_status(
         raise HTTPException(status_code=409, detail=f"Invalid purchase-order transition: {po.status} to {payload.status}.")
     if payload.status != po.status:
         if payload.status == "submitted":
-            supplier = db.query(Supplier).filter(Supplier.id == po.supplier_id).first()
+            supplier = db.query(Supplier).filter(
+                Supplier.id == po.supplier_id,
+                Supplier.archived_at.is_(None),
+            ).first()
             if not supplier or supplier.verification_status != "verified":
-                raise HTTPException(status_code=409, detail="Supplier verification must be completed before submitting a purchase order.")
+                raise HTTPException(status_code=409, detail="An active, verified supplier is required before submitting a purchase order.")
+
+            now = datetime.utcnow()
+            recalculated_total = 0.0
+            minimum_order_values = []
             for item in (po.items or []):
                 offer = db.query(SupplierOffer).filter(SupplierOffer.id == item.get("offer_id")).first()
-                if not offer or offer.status != "confirmed" or offer.currency != "AUD":
-                    raise HTTPException(status_code=409, detail="Every purchase-order line must still have a confirmed AUD offer.")
-                if offer.valid_until and offer.valid_until < datetime.utcnow():
-                    raise HTTPException(status_code=409, detail="A supplier offer has expired; refresh the purchase order before submitting.")
+                product = db.query(SupplierProduct).filter(
+                    SupplierProduct.id == item.get("supplier_product_id"),
+                    SupplierProduct.supplier_id == po.supplier_id,
+                    SupplierProduct.is_available.is_(True),
+                ).first()
+                if not product or product.marketplace_product_id != item.get("marketplace_product_id"):
+                    raise HTTPException(status_code=409, detail="A purchase-order product is no longer available or its marketplace mapping has changed.")
+                if (
+                    not offer
+                    or offer.supplier_product_id != product.id
+                    or offer.status != "confirmed"
+                    or offer.currency != "AUD"
+                    or offer.wholesale_price is None
+                    or offer.last_confirmed_at is None
+                ):
+                    raise HTTPException(status_code=409, detail="Every purchase-order line must still have a recently confirmed AUD wholesale offer.")
+                if (offer.valid_from and offer.valid_from > now) or (offer.valid_until and offer.valid_until < now):
+                    raise HTTPException(status_code=409, detail="A supplier offer is outside its validity period; refresh the purchase order before submitting.")
+                if offer.minimum_order_quantity and float(item.get("quantity", 0)) < float(offer.minimum_order_quantity):
+                    raise HTTPException(status_code=409, detail="A supplier minimum order quantity has changed; refresh the purchase order before submitting.")
+                if float(offer.wholesale_price) != float(item.get("unit_price", -1)):
+                    raise HTTPException(status_code=409, detail="A supplier wholesale price has changed; refresh the purchase order before submitting.")
+                if offer.order_unit != item.get("order_unit") or offer.price_includes_gst != item.get("price_includes_gst"):
+                    raise HTTPException(status_code=409, detail="Supplier order-unit or GST terms have changed; refresh the purchase order before submitting.")
+                quantity = float(item.get("quantity", 0))
+                recalculated_total += float(offer.wholesale_price) * quantity
+                if offer.minimum_order_value:
+                    minimum_order_values.append(float(offer.minimum_order_value))
+
+            required_minimum = max(minimum_order_values, default=0)
+            if recalculated_total < required_minimum:
+                raise HTTPException(status_code=409, detail="The supplier minimum order value has changed; refresh the purchase order before submitting.")
+            if round(recalculated_total, 4) != round(float(po.amount_total), 4):
+                raise HTTPException(status_code=409, detail="The purchase-order total no longer matches current supplier terms; refresh it before submitting.")
         now = datetime.utcnow()
         po.status = payload.status
         if payload.status == "submitted":
