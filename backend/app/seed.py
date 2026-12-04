@@ -381,7 +381,10 @@ def seed_products(db: Session) -> None:
         product = existing.get(data["id"])
 
         if product is None:
-            db.add(Product(**data))
+            # Seed catalogue entries are research placeholders, not approved
+            # live offers. Keep them hidden until an admin verifies the
+            # supplier/product, reviews claims and configures checkout.
+            db.add(Product(**{**data, "is_active": False}))
             changed = True
             continue
 
