@@ -1,10 +1,8 @@
 /* =========================================================
    Health Management — Marketplace
-   Loads products from the backend (in the current language) so
-   admin/operator edits made in the Admin Dashboard actually show
-   up here, and re-fetches/re-renders live when the language
-   changes. If the backend isn't reachable, the static English
-   cards already in the HTML stay put.
+   Loads only approved active products from the backend. Static
+   sample products are never shown as a fallback, and an empty or
+   unavailable catalogue is clearly reported to visitors.
 ========================================================= */
 
 (function () {
@@ -34,6 +32,20 @@
 
     const ADD_TO_CART_TEXT = { zh: "加入购物车", ja: "カートに追加", ko: "장바구니에 담기" };
     const ITEM_UNIT = { zh: "件", ja: "件", ko: "개" };
+    const CATALOGUE_MESSAGES = {
+        empty: {
+            en: "No approved products are available yet. Please check back soon.",
+            zh: "目前没有已审核上架的商品，请稍后再来查看。",
+            ja: "現在、審査済みの商品はありません。後ほどご確認ください。",
+            ko: "현재 승인된 상품이 없습니다. 나중에 다시 확인해 주세요."
+        },
+        unavailable: {
+            en: "The marketplace is temporarily unavailable. Please try again later.",
+            zh: "商城暂时无法连接，请稍后再试。",
+            ja: "マーケットプレイスに一時的に接続できません。後でもう一度お試しください。",
+            ko: "마켓플레이스에 일시적으로 연결할 수 없습니다. 나중에 다시 시도해 주세요."
+        }
+    };
 
     function currentLang() {
         try {
@@ -285,24 +297,46 @@
         }
     }
 
+    function showCatalogueMessage(grid, kind) {
+        const lang = currentLang();
+        const message = CATALOGUE_MESSAGES[kind][lang] || CATALOGUE_MESSAGES[kind].en;
+        grid.innerHTML = '<p class="marketplace-empty-state" role="status" style="grid-column:1/-1;text-align:center;padding:2rem 1rem;">' + escapeHtml(message) + '</p>';
+        updateItemCount(0);
+    }
+
     async function loadProducts() {
+        const grid = document.querySelector(".product-grid");
+        if (!grid) return;
+
+        // Clear any previous render immediately; never leave stale sample cards visible.
+        grid.innerHTML = "";
+        updateItemCount(0);
         wireCategoryFilters();
         await loadCategories();
         wireCategoryFilters();
 
-        const grid = document.querySelector(".product-grid");
-        if (!grid || typeof API_BASE === "undefined") return;
+        if (typeof API_BASE === "undefined") {
+            showCatalogueMessage(grid, "unavailable");
+            return;
+        }
 
         let products;
         try {
             const response = await fetch(API_BASE + "/products?lang=" + encodeURIComponent(currentLang()));
-            if (!response.ok) return;
+            if (!response.ok) {
+                showCatalogueMessage(grid, "unavailable");
+                return;
+            }
             products = await response.json();
         } catch (err) {
-            return; // backend unreachable — keep the static fallback cards
+            showCatalogueMessage(grid, "unavailable");
+            return;
         }
 
-        if (!Array.isArray(products) || products.length === 0) return;
+        if (!Array.isArray(products) || products.length === 0) {
+            showCatalogueMessage(grid, "empty");
+            return;
+        }
 
         grid.innerHTML = products.map(renderCard).join("");
         wireCategoryFilters();
