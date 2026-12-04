@@ -10,6 +10,9 @@
 (function () {
     "use strict";
 
+    // Clear any one-off assessment answers left by the previous browser-storage flow.
+    try { sessionStorage.removeItem("hm_pending_assessment"); } catch (_) {}
+
     const PLAN_PRICES = { member: 200, vip: 100 };
     const PLAN_NAMES = {
         member: "Member One-off Wellness Review",
