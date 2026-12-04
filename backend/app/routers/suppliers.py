@@ -169,7 +169,7 @@ def _map_supplier_csv(csv_text: str, db: Session) -> dict:
             notes_parts.append("Public contact route: " + contact_route)
         if row.get("notes"):
             notes_parts.append(row["notes"])
-        notes = "\\n".join(notes_parts)[:4000] or None
+        notes = "\n".join(notes_parts)[:4000] or None
 
         payload = {
             "company_name": company,
