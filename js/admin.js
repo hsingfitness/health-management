@@ -85,7 +85,7 @@
         }
 
         await initCategories();
-        await initProducts();
+        await initProducts(me);
         await initSuppliers(me);
         initOrders();
         initReports();
@@ -500,7 +500,7 @@
 
     let editingProductId = null;
 
-    async function initProducts() {
+    async function initProducts(me) {
         try {
             await loadProducts();
             document.getElementById("products-manager").hidden = false;
@@ -510,9 +510,52 @@
         }
 
         document.getElementById("product-form").addEventListener("submit", onProductFormSubmit);
+        const stripeSyncButton = document.getElementById("stripe-price-sync-btn");
+        if (stripeSyncButton && me.role === "super_admin") {
+            stripeSyncButton.hidden = false;
+            stripeSyncButton.addEventListener("click", onStripePriceSync);
+        }
         document.getElementById("product-cancel-edit").addEventListener("click", resetProductForm);
         document.getElementById("product-content-type").addEventListener("change", updateDigitalContentVisibility);
         initProductLangTabs();
+    }
+
+    async function onStripePriceSync() {
+        const button = document.getElementById("stripe-price-sync-btn");
+        const message = document.getElementById("stripe-price-sync-message");
+        button.disabled = true;
+        message.textContent = "Checking Stripe configuration…";
+        try {
+            const preview = await authedRequest("/admin/products/stripe-prices/preview");
+            if (preview.missing_price_ids === 0) {
+                message.textContent = "All catalogue products already have verified Stripe Price IDs.";
+                return;
+            }
+            const approved = confirm(
+                "Create " + preview.missing_price_ids + " one-time AUD Stripe Prices in " +
+                preview.mode.toUpperCase() + " mode?\n\n" +
+                "This uses the Stripe account configured on the backend. Products will remain hidden. " +
+                "No customer payments will be taken."
+            );
+            if (!approved) {
+                message.textContent = "No Stripe changes were made.";
+                return;
+            }
+            message.textContent = "Creating and verifying Stripe Prices…";
+            const result = await authedRequest("/admin/products/stripe-prices/sync", { method: "POST" });
+            message.textContent =
+                "Stripe " + result.mode.toUpperCase() + " mode: " + result.created +
+                " created, " + result.reused + " reused, " + result.errors.length + " errors. " +
+                "Products remain hidden.";
+            if (result.errors.length) {
+                message.textContent += " Review errors: " + result.errors.map((e) => e.product_id + " — " + e.reason).join(" | ");
+            }
+            await loadProducts();
+        } catch (err) {
+            message.textContent = "Stripe setup failed: " + err.message;
+        } finally {
+            button.disabled = false;
+        }
     }
 
     function updateDigitalContentVisibility() {
@@ -630,7 +673,7 @@
         document.getElementById("product-form-title").textContent = "Add a Product";
         document.getElementById("product-submit-btn").textContent = "Add Product";
         document.getElementById("product-cancel-edit").hidden = true;
-        document.getElementById("product-active").checked = true;
+        document.getElementById("product-active").checked = false;
         setSelectedBadges([]);
         document.getElementById("product-content-type").value = "physical";
         document.getElementById("product-digital-content").value = "";
