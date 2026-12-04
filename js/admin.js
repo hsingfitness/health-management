@@ -264,6 +264,7 @@
 
     let editingSupplierId = null;
     let cachedSuppliers = [];
+    let cachedMarketplaceProducts = [];
     let supplierAdminUser = null;
     let pendingSupplierCsvText = null;
 
@@ -274,9 +275,9 @@
             document.getElementById("supplier-offer-form").hidden = true;
         } else {
             try {
-                const marketplaceProducts = await authedRequest("/admin/products");
+                cachedMarketplaceProducts = await authedRequest("/admin/products");
                 const mappingSelect = document.getElementById("supplier-product-marketplace");
-                mappingSelect.innerHTML = '<option value="">Not mapped yet</option>' + marketplaceProducts.map((p) =>
+                mappingSelect.innerHTML = '<option value="">Not mapped yet</option>' + cachedMarketplaceProducts.map((p) =>
                     '<option value="' + escapeHtml(p.id) + '">' + escapeHtml(p.name) + (p.is_active ? " (active)" : " (inactive)") + '</option>'
                 ).join("");
             } catch (err) {
@@ -376,7 +377,7 @@
         const tbody = document.getElementById("supplier-catalogue-tbody");
         const productSelect = document.getElementById("supplier-offer-product");
         if (!supplierId) {
-            tbody.innerHTML = '<tr><td colspan="7">Select a supplier to view its catalogue.</td></tr>';
+            tbody.innerHTML = '<tr><td colspan="8">Select a supplier to view its catalogue.</td></tr>';
             productSelect.innerHTML = '<option value="">Select a product</option>';
             return;
         }
@@ -386,7 +387,7 @@
             productSelect.innerHTML = '<option value="">Select a product</option>' +
                 products.map((p) => '<option value="' + escapeHtml(p.id) + '">' + escapeHtml(p.name) + '</option>').join("");
             if (!products.length) {
-                tbody.innerHTML = '<tr><td colspan="7">No catalogue items recorded for this supplier yet.</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="8">No catalogue items recorded for this supplier yet.</td></tr>';
                 return;
             }
             tbody.innerHTML = products.map((p) => {
@@ -396,10 +397,29 @@
                     '</td><td>' + (offer && offer.wholesale_price != null ? escapeHtml(offer.currency + " " + offer.wholesale_price) : "Not recorded") +
                     '</td><td>' + (offer && offer.minimum_order_quantity != null ? escapeHtml(String(offer.minimum_order_quantity) + " " + (offer.order_unit || "")) : "Not recorded") +
                     '</td><td>' + escapeHtml(offer?.delivery_method || "Not recorded") +
-                    '</td><td>' + escapeHtml(offer?.status || "No offer") + '</td></tr>';
+                    '</td><td>' + escapeHtml(offer?.status || "No offer") + '</td><td>' +
+                    (supplierAdminUser?.role === "super_admin"
+                        ? '<select class="supplier-product-mapping" aria-label="Marketplace product mapping" data-product-id="' + escapeHtml(p.id) + '">' +
+                            '<option value="">Not mapped</option>' + cachedMarketplaceProducts.map((mp) =>
+                                '<option value="' + escapeHtml(mp.id) + '"' + (p.marketplace_product_id === mp.id ? ' selected' : '') + '>' + escapeHtml(mp.name) + '</option>'
+                            ).join("") + '</select> <button type="button" class="button button-outline supplier-product-mapping-save" data-product-id="' + escapeHtml(p.id) + '">Save</button>'
+                        : escapeHtml(p.marketplace_product_id ? "Mapped" : "Not mapped")) + '</td></tr>';
             }).join("");
+            tbody.querySelectorAll(".supplier-product-mapping-save").forEach((button) => {
+                button.addEventListener("click", async () => {
+                    const productId = button.dataset.productId;
+                    const select = tbody.querySelector('.supplier-product-mapping[data-product-id="' + CSS.escape(productId) + '"]');
+                    try {
+                        await authedRequest("/admin/supplier-catalogue/products/" + encodeURIComponent(productId) + "/mapping", {
+                            method: "PATCH", body: JSON.stringify({ marketplace_product_id: select.value || null })
+                        });
+                        button.textContent = "Saved";
+                        await loadSupplierCatalogue();
+                    } catch (err) { alert(err.message); }
+                });
+            });
         } catch (err) {
-            tbody.innerHTML = '<tr><td colspan="7">Could not load catalogue: ' + escapeHtml(err.message) + '</td></tr>';
+            tbody.innerHTML = '<tr><td colspan="8">Could not load catalogue: ' + escapeHtml(err.message) + '</td></tr>';
         }
     }
 
