@@ -737,7 +737,13 @@
                 message.textContent = "All catalogue products already have verified Stripe Price IDs.";
                 return;
             }
+            const priceList = (preview.products || []).map((p) =>
+                p.id + " — " + p.name + " — AUD " + Number(p.price).toFixed(2)
+            ).join("\n");
             const approved = confirm(
+                "Before continuing, verify that every amount below is genuinely intended to be AUD. " +
+                "The database does not currently store an independent currency field.\n\n" +
+                priceList + "\n\n" +
                 "Create " + preview.missing_price_ids + " one-time AUD Stripe Prices in " +
                 preview.mode.toUpperCase() + " mode for " +
                 (preview.account_name || "Stripe account") + " (" + preview.account_id + ")?\n\n" +
@@ -749,7 +755,7 @@
                 return;
             }
             message.textContent = "Creating and verifying Stripe Prices…";
-            const result = await authedRequest("/admin/products/stripe-prices/sync", { method: "POST" });
+            const result = await authedRequest("/admin/products/stripe-prices/sync", { method: "POST", body: JSON.stringify({ confirm_catalogue_prices_are_aud: true }) });
             message.textContent =
                 "Stripe " + result.mode.toUpperCase() + " mode: " + result.created +
                 " created, " + result.reused + " reused, " + result.errors.length + " errors. " +
