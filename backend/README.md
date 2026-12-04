@@ -48,16 +48,14 @@ useful for testing signup/login without touching the frontend at all.
 
 ## Setting up Supabase (Postgres)
 
-1. Create a project at supabase.com (free tier is fine to start).
+1. Reuse the existing `health-management` Supabase project; it is already restored and healthy. Do not create a duplicate.
 2. Go to **Project Settings → Database → Connection string → URI**. Copy it —
    this is your `DATABASE_URL`. Use the **Session pooler** connection string
    if deploying to Render (Render's free tier works better with pooled
    connections than a direct connection).
-3. Either:
-   - Let the backend create the `users` table automatically on first startup
-     (it calls `Base.metadata.create_all` in `main.py`), **or**
-   - Paste `schema.sql` into the Supabase SQL Editor and run it yourself.
-4. Set `DATABASE_URL` as an environment variable wherever you deploy.
+3. The existing application schema has been inspected and the `suppliers` table is now present. The applied schema/security migration is tracked in `migrations/`.
+4. The app uses FastAPI's own signed Bearer tokens, not Supabase Auth. Browser roles `anon` and `authenticated` have no direct table privileges; the browser must call FastAPI, which connects through a private PostgreSQL Session Pooler URI and performs authorization checks. Never expose `DATABASE_URL` or a privileged database key.
+5. Set `DATABASE_URL` as a private environment variable on the Render backend.
 
 ## Setting up Stripe
 
@@ -149,7 +147,7 @@ Marketplace checkout requires `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, and 
 
 ## Supplier CRM
 
-The supplier CRM is an internal business-development tool, not a public marketplace endpoint. It stores public business contact channels, source URLs, supplier segment, product categories, verification status, contact status, follow-up notes, and a prioritisation score.
+The supplier CRM is an internal business-development tool, not a public marketplace endpoint. Its table exists in the current Supabase project and RLS is enabled. Direct table access is revoked for browser roles; the FastAPI backend is the only intended application data path. It stores public business contact channels, source URLs, supplier segment, product categories, verification status, contact status, follow-up notes, and a prioritisation score.
 
 Operators must be explicitly granted `manage_suppliers` by a super admin. Only a super admin can archive records. Archived records remain in the database and are excluded from the normal list by default.
 
