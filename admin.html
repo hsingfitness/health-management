@@ -395,6 +395,14 @@
                             <div><label for="catalogue-supplier-select">Supplier</label><select id="catalogue-supplier-select"><option value="">Select a supplier</option></select></div>
                             <div><label>&nbsp;</label><button type="button" class="button button-outline" id="catalogue-refresh-btn">Refresh catalogue</button></div>
                         </div>
+                        <section class="admin-form" id="supplier-catalogue-csv-import">
+                            <h3>Import product catalogue from CSV</h3>
+                            <p>Maximum 1 MB and 200 rows. Required column: product_name. Optional columns include supplier_sku, brand, category, pack_size, product_type, wholesale_price, minimum_order_quantity, order_unit, minimum_order_value and delivery_method. Imported prices remain unconfirmed.</p>
+                            <div class="admin-form__grid"><div class="admin-form__span2"><label for="supplier-catalogue-csv-file">Catalogue CSV</label><input id="supplier-catalogue-csv-file" type="file" accept=".csv,text/csv"></div></div>
+                            <div class="admin-form__actions"><button type="button" class="button button-outline" id="supplier-catalogue-csv-preview-btn">Preview catalogue CSV</button><button type="button" class="button button-primary" id="supplier-catalogue-csv-import-btn" hidden>Import catalogue rows</button></div>
+                            <p id="supplier-catalogue-csv-message" role="status" aria-live="polite"></p>
+                            <div id="supplier-catalogue-csv-preview" class="admin-table-wrap" hidden></div>
+                        </section>
                         <form id="supplier-product-form" class="admin-form" novalidate>
                             <h3>Add supplier catalogue item</h3>
                             <div class="admin-form__grid">
