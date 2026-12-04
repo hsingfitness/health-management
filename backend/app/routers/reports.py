@@ -1,11 +1,15 @@
+import asyncio
 import uuid
 from datetime import datetime
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, WebSocket, WebSocketDisconnect, status
 
+from ..config import settings
+from ..database import SessionLocal
 from ..deps import get_current_user_optional
 from ..models import User
 from ..schemas import ReportOut, ReportRequest
+from ..security import decode_access_token
 
 router = APIRouter(prefix="/reports", tags=["reports"])
 
@@ -22,6 +26,11 @@ MODERATE_TERMS = (
     "fever", "dizzy", "dizziness", "vomit", "vomiting", "diarrhea",
     "migraine", "persistent", "worse", "worsening", "pain",
 )
+
+# In-memory relay only. There is deliberately no database queue or disk spool.
+_active_receiver: WebSocket | None = None
+_pending_submissions: dict[str, asyncio.Future] = {}
+_receiver_lock = asyncio.Lock()
 
 
 def _contains_any(text: str, terms: tuple[str, ...]) -> bool:
@@ -104,13 +113,106 @@ def _build_recommendations(payload: ReportRequest, risk_level: str, tier: str) -
     return recommendations[:8]
 
 
+async def _deliver_to_local_receiver(submission_id: str, payload: ReportRequest, tier: str) -> None:
+    async with _receiver_lock:
+        receiver = _active_receiver
+        if receiver is None:
+            raise HTTPException(
+                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                detail="The local Health Management receiver is offline. Please try again when the operator dashboard is connected.",
+            )
+        future = asyncio.get_running_loop().create_future()
+        _pending_submissions[submission_id] = future
+    try:
+        await receiver.send_json({
+            "type": "health_submission",
+            "submission_id": submission_id,
+            "received_at": datetime.utcnow().isoformat() + "Z",
+            "tier": tier,
+            "data": payload.model_dump(exclude={"consent"}),
+        })
+        await asyncio.wait_for(future, timeout=60)
+    except asyncio.TimeoutError:
+        raise HTTPException(
+            status_code=status.HTTP_504_GATEWAY_TIMEOUT,
+            detail="The local receiver did not confirm saving the submission. No health-history record was created.",
+        )
+    except HTTPException:
+        raise
+    except Exception:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="The local receiver disconnected before confirming the submission.",
+        )
+    finally:
+        _pending_submissions.pop(submission_id, None)
+
+
+@router.websocket("/local-receiver")
+async def local_receiver(websocket: WebSocket):
+    global _active_receiver
+    origin = websocket.headers.get("origin", "")
+    allowed_origins = [item.strip() for item in settings.FRONTEND_ORIGINS.split(",") if item.strip()]
+    if "*" not in allowed_origins and origin not in allowed_origins:
+        await websocket.close(code=1008)
+        return
+
+    await websocket.accept(subprotocol="health-intake")
+    try:
+        auth_message = await asyncio.wait_for(websocket.receive_json(), timeout=10)
+        token = auth_message.get("token") if isinstance(auth_message, dict) else None
+        user_id = decode_access_token(token or "")
+        if not user_id:
+            await websocket.close(code=1008)
+            return
+        with SessionLocal() as db:
+            user = db.query(User).filter(User.id == user_id).first()
+            if user is None or user.role != "super_admin":
+                await websocket.close(code=1008)
+                return
+
+        async with _receiver_lock:
+            previous = _active_receiver
+            _active_receiver = websocket
+        if previous is not None and previous is not websocket:
+            try:
+                await previous.close(code=1012)
+            except Exception:
+                pass
+
+        await websocket.send_json({"type": "receiver_connected"})
+        while True:
+            message = await websocket.receive_json()
+            if not isinstance(message, dict):
+                continue
+            if message.get("type") == "ack":
+                submission_id = message.get("submission_id")
+                future = _pending_submissions.get(submission_id)
+                if future is not None and not future.done():
+                    future.set_result(True)
+    except (WebSocketDisconnect, asyncio.TimeoutError):
+        pass
+    finally:
+        async with _receiver_lock:
+            if _active_receiver is websocket:
+                _active_receiver = None
+
+
 @router.post("/generate", response_model=ReportOut, status_code=status.HTTP_200_OK)
-def generate_report(
+async def generate_report(
     payload: ReportRequest,
     current_user: User | None = Depends(get_current_user_optional),
 ):
-    """Generate a one-off response; submitted health details are never written to a database."""
+    """Relay a one-off health submission to the operator's connected local browser; never persist it."""
+    if not payload.consent:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail="Please confirm that you agree to send this information to the Health Management operator.",
+        )
     tier = "customized" if (current_user and current_user.plan in ("member", "vip")) else "free"
+    submission_id = str(uuid.uuid4())
+    await _deliver_to_local_receiver(submission_id, payload, tier)
+
     risk_level = _risk_level(payload.symptom_details)
     output = {
         "summary": _build_summary(payload, risk_level, tier),
@@ -119,7 +221,7 @@ def generate_report(
         "disclaimer": DISCLAIMER,
         "tier": tier,
     }
-    return ReportOut(id=str(uuid.uuid4()), created_at=datetime.utcnow(), **output)
+    return ReportOut(id=submission_id, created_at=datetime.utcnow(), **output)
 
 
 @router.get("", response_model=list[ReportOut])
