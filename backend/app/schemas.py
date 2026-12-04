@@ -73,11 +73,23 @@ class OrderOut(BaseModel):
 
 
 class ReportRequest(BaseModel):
+    # Optional structured context is relayed to the operator's local browser only.
+    age: int | None = Field(default=None, ge=0, le=120)
+    height_cm: float | None = Field(default=None, gt=0, le=300)
+    weight_kg: float | None = Field(default=None, gt=0, le=500)
     symptom_details: str = Field(min_length=1, max_length=4000)
+    medical_history: str = Field(default="", max_length=4000)
+    surgery_history: str = Field(default="", max_length=2000)
+    allergies: str = Field(default="", max_length=2000)
+    medications: str = Field(default="", max_length=2000)
     breakfast: str = Field(default="", max_length=300)
     lunch: str = Field(default="", max_length=300)
     dinner: str = Field(default="", max_length=300)
     sleep: str = Field(default="", max_length=300)
+    exercise: str = Field(default="", max_length=1000)
+    stress: str = Field(default="", max_length=1000)
+    measurements: str = Field(default="", max_length=1500)
+    health_goals: str = Field(default="", max_length=1000)
     consent: bool = False
 
 
