@@ -364,3 +364,32 @@ def test_supplier_csv_import_rejects_missing_required_header_and_oversized_input
         json={"csv_text": "x" * 1_000_001},
     )
     assert oversized.status_code == 422
+
+
+def test_manual_supplier_create_rejects_duplicate_company_or_website():
+    reset_db()
+    with SessionLocal() as db:
+        admin = create_admin(db, email="supplier-duplicate-admin@example.com")
+        headers = auth_headers(admin.id)
+
+    payload = {
+        "company_name": "Example Health Pty Ltd",
+        "website": "https://www.example-health.com.au",
+        "segment": "brand_owner",
+    }
+    first = client.post("/api/admin/suppliers", headers=headers, json=payload)
+    assert first.status_code == 201
+
+    same_name = client.post(
+        "/api/admin/suppliers",
+        headers=headers,
+        json={**payload, "company_name": "  EXAMPLE Health Pty Ltd  ", "website": "https://another-domain.com"},
+    )
+    assert same_name.status_code == 409
+
+    same_domain = client.post(
+        "/api/admin/suppliers",
+        headers=headers,
+        json={**payload, "company_name": "Different Trading Name", "website": "https://example-health.com.au/contact"},
+    )
+    assert same_domain.status_code == 409
