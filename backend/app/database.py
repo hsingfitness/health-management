@@ -43,6 +43,7 @@ COLUMN_MIGRATIONS = {
         ("tracking_url", "VARCHAR(1000)"),
         ("shipped_at", "TIMESTAMP"),
         ("delivered_at", "TIMESTAMP"),
+        ("shipping_details", "JSON"),
     ],
     "products": [
         ("name_i18n", "JSON NOT NULL DEFAULT '{}'"),
