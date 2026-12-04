@@ -288,6 +288,7 @@ class SupplierCreate(BaseModel):
 
 
 class SupplierUpdate(BaseModel):
+    company_name: str | None = Field(default=None, min_length=1, max_length=200)
     legal_entity: str | None = Field(default=None, max_length=200)
     website: str | None = Field(default=None, max_length=500)
     segment: str | None = Field(default=None, max_length=80)
