@@ -14,7 +14,7 @@ from fastapi.testclient import TestClient
 
 from app.database import Base, SessionLocal, engine
 from app.main import app
-from app.models import Order, Product, Report, Supplier, User
+from app.models import Order, Product, Report, Supplier, SupplierProduct, SupplierOffer, User
 from app.security import create_access_token, hash_password
 
 client = TestClient(app)
@@ -763,3 +763,81 @@ def test_marketplace_checkout_rejects_stripe_amount_mismatch(monkeypatch):
     )
     assert response.status_code == 503
     assert "does not match the AUD catalogue" in response.json()["detail"]
+
+
+def test_supplier_catalogue_product_and_offer_workflow():
+    reset_db()
+    with SessionLocal() as db:
+        admin = create_admin(db)
+        supplier = Supplier(
+            company_name="Catalogue Test Supplier",
+            website="https://supplier.example",
+            segment="wholesaler",
+            country="Australia",
+            product_categories=["food"],
+            verification_status="unverified",
+            contact_status="researching",
+        )
+        db.add(supplier)
+        db.commit()
+        db.refresh(supplier)
+        headers = auth_headers(admin.id)
+        supplier_id = supplier.id
+
+    product_response = client.post(
+        "/api/admin/supplier-catalogue/products",
+        headers=headers,
+        json={
+            "supplier_id": supplier_id,
+            "supplier_sku": "TEST-001",
+            "name": "Organic Oat Powder",
+            "category": "food ingredients",
+            "product_type": "food",
+        },
+    )
+    assert product_response.status_code == 201
+    supplier_product_id = product_response.json()["id"]
+
+    offer_response = client.post(
+        "/api/admin/supplier-catalogue/offers",
+        headers=headers,
+        json={
+            "supplier_product_id": supplier_product_id,
+            "currency": "AUD",
+            "wholesale_price": 18.5,
+            "minimum_order_quantity": 5,
+            "order_unit": "1 kg bag",
+            "delivery_method": "Courier",
+            "status": "unconfirmed",
+        },
+    )
+    assert offer_response.status_code == 201
+    assert offer_response.json()["wholesale_price"] == 18.5
+    assert offer_response.json()["minimum_order_quantity"] == 5
+
+    listed_products = client.get(
+        "/api/admin/supplier-catalogue/products?supplier_id=" + supplier_id,
+        headers=headers,
+    )
+    assert listed_products.status_code == 200
+    assert len(listed_products.json()) == 1
+
+    listed_offers = client.get(
+        "/api/admin/supplier-catalogue/offers?supplier_product_id=" + supplier_product_id,
+        headers=headers,
+    )
+    assert listed_offers.status_code == 200
+    assert len(listed_offers.json()) == 1
+
+
+def test_supplier_catalogue_creation_requires_super_admin():
+    reset_db()
+    with SessionLocal() as db:
+        operator = create_admin(db, email="operator@example.com", role="operator", permissions={"manage_suppliers": True})
+        headers = auth_headers(operator.id)
+    response = client.post(
+        "/api/admin/supplier-catalogue/products",
+        headers=headers,
+        json={"supplier_id": "00000000-0000-0000-0000-000000000000", "name": "Blocked Item"},
+    )
+    assert response.status_code == 403
