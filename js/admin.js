@@ -264,6 +264,7 @@
     let editingSupplierId = null;
     let cachedSuppliers = [];
     let supplierAdminUser = null;
+    let pendingSupplierCsvText = null;
 
     async function initSuppliers(me) {
         supplierAdminUser = me;
@@ -281,6 +282,79 @@
         document.getElementById("supplier-search").addEventListener("keydown", (e) => {
             if (e.key === "Enter") { e.preventDefault(); loadSuppliers(); }
         });
+        document.getElementById("supplier-csv-preview-btn").addEventListener("click", previewSupplierCsv);
+        document.getElementById("supplier-csv-import-btn").addEventListener("click", confirmSupplierCsvImport);
+        if (supplierAdminUser.role !== "super_admin") {
+            document.getElementById("supplier-csv-import-btn").hidden = true;
+        }
+    }
+
+    async function previewSupplierCsv() {
+        const fileInput = document.getElementById("supplier-csv-file");
+        const message = document.getElementById("supplier-csv-message");
+        const preview = document.getElementById("supplier-csv-preview");
+        const importButton = document.getElementById("supplier-csv-import-btn");
+        const file = fileInput.files && fileInput.files[0];
+        pendingSupplierCsvText = null;
+        importButton.hidden = true;
+        preview.hidden = true;
+        preview.innerHTML = "";
+        if (!file) { message.textContent = "Choose a CSV file first."; return; }
+        if (file.size > 1000000) { message.textContent = "The file exceeds the 1 MB limit."; return; }
+        try {
+            const csvText = await file.text();
+            const result = await authedRequest("/admin/suppliers/import/preview", {
+                method: "POST",
+                body: JSON.stringify({ csv_text: csvText })
+            });
+            pendingSupplierCsvText = csvText;
+            message.textContent = `Preview: ${result.total_rows} rows; ${result.ready_count} ready; ${result.duplicate_count} duplicates; ${result.error_count} with errors.`;
+            preview.innerHTML = `
+                <table class="admin-table">
+                    <thead><tr><th>CSV row</th><th>Company</th><th>Decision</th><th>Notes</th></tr></thead>
+                    <tbody>${result.rows.map((row) => {
+                        const issues = [...(row.errors || []), ...(row.warnings || [])];
+                        if (row.duplicate_of) issues.push("Possible duplicate of " + row.duplicate_of);
+                        const decision = row.errors.length ? "Invalid" : row.duplicate_of ? "Skip duplicate" : "Ready";
+                        return `<tr>
+                            <td>${row.row_number}</td>
+                            <td>${escapeHtml(row.company_name || "(missing company name)")}</td>
+                            <td>${escapeHtml(decision)}</td>
+                            <td>${escapeHtml(issues.join(" "))}</td>
+                        </tr>`;
+                    }).join("")}</tbody>
+                </table>`;
+            preview.hidden = false;
+            if (supplierAdminUser.role === "super_admin" && result.ready_count > 0) {
+                importButton.hidden = false;
+                importButton.disabled = false;
+            }
+        } catch (err) {
+            message.textContent = "Preview failed: " + err.message;
+        }
+    }
+
+    async function confirmSupplierCsvImport() {
+        if (!pendingSupplierCsvText || supplierAdminUser.role !== "super_admin") return;
+        const ready = document.getElementById("supplier-csv-message").textContent;
+        if (!confirm("Import the eligible supplier rows now? Duplicate and invalid rows will be skipped. " + ready)) return;
+        const button = document.getElementById("supplier-csv-import-btn");
+        const message = document.getElementById("supplier-csv-message");
+        button.disabled = true;
+        try {
+            const result = await authedRequest("/admin/suppliers/import", {
+                method: "POST",
+                body: JSON.stringify({ csv_text: pendingSupplierCsvText })
+            });
+            message.textContent = `Import complete: ${result.imported_count} added; ${result.skipped_count} skipped.`;
+            pendingSupplierCsvText = null;
+            button.hidden = true;
+            document.getElementById("supplier-csv-file").value = "";
+            await loadSuppliers();
+        } catch (err) {
+            message.textContent = "Import failed: " + err.message;
+            button.disabled = false;
+        }
     }
 
     async function loadSuppliers() {
