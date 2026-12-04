@@ -82,6 +82,16 @@ function initAssessmentForm() {
         btn.textContent = "Analyzing…";
 
         try {
+            // Fail closed if the backend has not yet deployed the full structured intake schema.
+            const capabilityResponse = await fetch(API_BASE + "/reports/intake-version");
+            if (!capabilityResponse.ok) {
+                throw new Error("The secure health intake service is still being updated. No information was submitted. Please try again later.");
+            }
+            const capability = await capabilityResponse.json();
+            if (capability.version !== 2 || capability.delivery !== "ephemeral-local-relay") {
+                throw new Error("The secure health intake service is not ready for this form version. No information was submitted.");
+            }
+
             const response = await fetch(API_BASE + "/reports/generate", {
                 method: "POST",
                 headers: {
