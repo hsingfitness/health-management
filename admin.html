@@ -457,9 +457,16 @@
                         <div class="admin-form__grid">
                             <div><label for="po-customer-order">Paid customer order</label><select id="po-customer-order" required><option value="">Loading paid orders…</option></select></div>
                             <div><label for="po-supplier">Supplier</label><select id="po-supplier" required><option value="">Select supplier</option></select></div>
-                            <div><label for="po-product">Supplier catalogue product</label><select id="po-product" required disabled><option value="">Select supplier first</option></select></div>
-                            <div><label for="po-quantity">Quantity</label><input id="po-quantity" type="number" min="0.001" max="100000" step="0.001" value="1" required></div>
-                            <div class="admin-form__span2"><p id="po-offer-summary" role="status">Choose a supplier product to check its confirmed offer.</p></div>
+                            <div class="admin-form__span2">
+                                <div id="po-lines">
+                                    <div class="po-line admin-form__grid">
+                                        <div><label>Supplier catalogue product</label><select class="po-product-select" required disabled><option value="">Select supplier first</option></select></div>
+                                        <div><label>Quantity</label><input class="po-quantity-input" type="number" min="0.001" max="100000" step="0.001" value="1" required></div>
+                                        <div class="admin-form__span2"><p class="po-line-offer-summary" role="status">Choose a supplier product to check its confirmed offer.</p></div>
+                                    </div>
+                                </div>
+                                <button type="button" class="button button-outline" id="po-add-line">Add another product line</button>
+                            </div>
                             <div class="admin-form__span2"><label for="po-notes">Internal notes</label><textarea id="po-notes" rows="2" maxlength="2000"></textarea></div>
                         </div>
                         <div class="admin-form__actions"><button type="submit" class="button button-primary">Create draft purchase order</button></div>
