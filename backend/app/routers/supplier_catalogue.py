@@ -8,8 +8,8 @@ from sqlalchemy.orm import Session
 
 from ..database import get_db
 from ..deps import require_permission, require_role
-from ..models import Supplier, SupplierProduct, SupplierOffer, User
-from ..schemas import SupplierProductCreate, SupplierProductOut, SupplierOfferCreate, SupplierOfferOut, SupplierCatalogueCSVImportRequest
+from ..models import Product, Supplier, SupplierProduct, SupplierOffer, User
+from ..schemas import SupplierProductCreate, SupplierProductMappingUpdate, SupplierProductOut, SupplierOfferCreate, SupplierOfferOut, SupplierCatalogueCSVImportRequest
 
 router = APIRouter(prefix="/admin/supplier-catalogue", tags=["admin-supplier-catalogue"])
 
@@ -261,6 +261,26 @@ def list_supplier_offers(
     if status_filter:
         query = query.filter(SupplierOffer.status == status_filter)
     return query.order_by(SupplierOffer.created_at.desc()).offset(offset).limit(limit).all()
+
+
+@router.patch("/products/{supplier_product_id}/mapping", response_model=SupplierProductOut)
+def update_supplier_product_mapping(
+    supplier_product_id: str,
+    payload: SupplierProductMappingUpdate,
+    db: Session = Depends(get_db),
+    _user: User = Depends(require_role("super_admin")),
+):
+    product = db.query(SupplierProduct).filter(SupplierProduct.id == supplier_product_id).first()
+    if product is None:
+        raise HTTPException(status_code=404, detail="Supplier catalogue product not found.")
+    if payload.marketplace_product_id:
+        marketplace_product = db.query(Product).filter(Product.id == payload.marketplace_product_id).first()
+        if marketplace_product is None:
+            raise HTTPException(status_code=404, detail="Marketplace product not found.")
+    product.marketplace_product_id = payload.marketplace_product_id
+    db.commit()
+    db.refresh(product)
+    return product
 
 
 @router.post("/offers", response_model=SupplierOfferOut, status_code=status.HTTP_201_CREATED)
