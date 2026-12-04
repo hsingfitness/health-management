@@ -48,6 +48,7 @@ def _validate_supplier_readiness(db: Session, product_id: str, content_type: str
             SupplierOffer.status == "confirmed",
             SupplierOffer.currency == "AUD",
             SupplierOffer.wholesale_price.is_not(None),
+            SupplierOffer.last_confirmed_at.is_not(None),
             or_(SupplierOffer.valid_from.is_(None), SupplierOffer.valid_from <= datetime.utcnow()),
             or_(SupplierOffer.valid_until.is_(None), SupplierOffer.valid_until >= datetime.utcnow()),
         )
