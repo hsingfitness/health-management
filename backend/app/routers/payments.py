@@ -19,6 +19,30 @@ PLAN_NAMES = {
     "plan-vip": "VIP Wellness Review — Upgrade",
 }
 MAX_MARKETPLACE_QUANTITY = 99
+MARKETPLACE_CURRENCY = "aud"
+
+
+def _verify_marketplace_price(product: Product) -> None:
+    """Require a live one-time Stripe Price that matches the local AUD catalogue."""
+    try:
+        stripe_price = stripe.Price.retrieve(product.stripe_price_id)
+    except stripe.error.StripeError:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail=f"Stripe Price ID could not be verified for product: {product.id}",
+        )
+
+    expected_amount = round(float(product.price) * 100)
+    if (
+        not stripe_price.get("active")
+        or stripe_price.get("type") != "one_time"
+        or stripe_price.get("currency") != MARKETPLACE_CURRENCY
+        or stripe_price.get("unit_amount") != expected_amount
+    ):
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail=f"Stripe Price configuration does not match the AUD catalogue for product: {product.id}",
+        )
 
 
 def _frontend_base_url() -> str:
@@ -93,6 +117,7 @@ def _marketplace_checkout(payload: CheckoutRequest, db: Session):
             raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=f"Product is not active: {product_id}")
         if not product.stripe_price_id:
             raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail=f"Stripe Price ID is not configured for product: {product_id}")
+        _verify_marketplace_price(product)
         unit_price = float(product.price)
         order_items.append({
             "id": product.id,
@@ -111,7 +136,7 @@ def _marketplace_checkout(payload: CheckoutRequest, db: Session):
         "order_items": order_items,
         "line_items": line_items,
         "amount_total": amount_total,
-        "currency": "usd",
+        "currency": MARKETPLACE_CURRENCY,
     }
 
 
@@ -124,6 +149,8 @@ def create_checkout_session(
     if not settings.STRIPE_SECRET_KEY:
         raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail="Payments aren't configured yet. Set STRIPE_SECRET_KEY on the server.")
 
+    stripe.api_key = settings.STRIPE_SECRET_KEY
+
     purchase_type = (payload.type or "").lower()
     has_plan_item = any((item.product_id or item.id) in PLAN_PRODUCT_IDS for item in payload.items)
     if purchase_type in ("member", "vip", "plan") or has_plan_item:
@@ -133,7 +160,6 @@ def create_checkout_session(
     else:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Unsupported checkout type.")
 
-    stripe.api_key = settings.STRIPE_SECRET_KEY
     base_url = _frontend_base_url()
     order = Order(
         user_id=str(current_user.id) if current_user else None,
