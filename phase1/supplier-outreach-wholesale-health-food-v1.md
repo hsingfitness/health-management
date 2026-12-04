@@ -18,8 +18,8 @@ Health Management is developing an Australia-focused health and wellness marketp
 Could you please advise whether you support marketplace retailers or third-party resale, and whether you can provide the following information?
 
 1. **Complete catalogue export:** CSV or XLSX with product name, SKU, barcode/GTIN where available, brand, category, pack size, product specification, ingredients and product URL.
-2. **Wholesale pricing:** current wholesale price by SKU, currency, GST treatment, membership-specific pricing, price breaks and the date the prices were last updated.
-3. **Minimums and account terms:** membership requirements, account approval process, MOQ per SKU, minimum order value and carton/pack multiples. We noticed a published promotion referring to a $400 minimum; could you clarify whether this is promotional, membership-specific or your standard minimum order value?
+2. **Wholesale pricing:** current wholesale price by SKU, currency, GST treatment, membership-specific pricing, price breaks and the date the prices were last updated. Please confirm whether the account price export includes all variants and pack sizes.
+3. **Minimums and account terms:** your wholesale-enquiries page currently advertises no monthly minimum spend and a $400 minimum per order. Please confirm that this applies to all new wholesale accounts, whether it is before or after freight/GST, and whether there are additional MOQ or carton multiples per SKU.
 4. **Freight and dispatch:** delivery regions, freight charges, free-freight thresholds, dispatch lead times and how stock availability is communicated.
 5. **Catalogue updates:** whether recurring CSV/XLSX exports, scheduled feeds or API access are available, including update frequency and field definitions.
 6. **Quality and product evidence:** sample COA, testing scope and issuer information, product specifications, traceability details, and any product-specific regulatory documentation relevant to the categories supplied.
@@ -41,10 +41,15 @@ Health Management
 [Business contact email]  
 [Business phone]
 
+## Official information checked
+
+- [Wholesale enquiries](https://wholesalehealthfood.com.au/wholesale-enquiries/): wholesale account; 1,000+ products; no monthly minimum spend; $400 minimum per order.
+- [Homepage](https://wholesalehealthfood.com.au/): free membership and wholesale pricing are advertised; COAs/supporting documentation and third-party testing are supplier claims pending document review.
+
 ## Internal handling notes
 
 - Treat any published COA/testing statement as a supplier claim until sample documents and their scope are reviewed.
-- Confirm the $400 minimum directly; do not store it as a standard term based only on a promotion.
+- Confirm whether the $400 minimum is calculated before/after freight and GST, and whether exceptions apply.
 - Record every price list with received date, validity date, currency and GST treatment.
 - Keep confidential price lists and certificates in restricted storage, not in the public GitHub repository.
 - Do not mark the supplier or individual products as verified merely because a catalogue or COA has been received.
