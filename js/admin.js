@@ -86,6 +86,7 @@
 
         await initCategories();
         await initProducts();
+        await initSuppliers(me);
         initOrders();
         initReports();
     }
@@ -251,6 +252,155 @@
 
             resetCategoryForm();
             await loadCategories();
+        } catch (err) {
+            showFormError(form, err.message);
+        }
+    }
+
+    /* ============================================================
+       SUPPLIER CRM
+    ============================================================ */
+
+    let editingSupplierId = null;
+    let cachedSuppliers = [];
+    let supplierAdminUser = null;
+
+    async function initSuppliers(me) {
+        supplierAdminUser = me;
+        try {
+            await loadSuppliers();
+            document.getElementById("suppliers-tab-btn").hidden = false;
+            document.getElementById("suppliers-manager").hidden = false;
+        } catch (err) {
+            document.getElementById("suppliers-denied").hidden = false;
+            return;
+        }
+        document.getElementById("supplier-form").addEventListener("submit", onSupplierFormSubmit);
+        document.getElementById("supplier-cancel-edit").addEventListener("click", resetSupplierForm);
+        document.getElementById("supplier-search-btn").addEventListener("click", loadSuppliers);
+        document.getElementById("supplier-search").addEventListener("keydown", (e) => {
+            if (e.key === "Enter") { e.preventDefault(); loadSuppliers(); }
+        });
+    }
+
+    async function loadSuppliers() {
+        const params = new URLSearchParams();
+        const search = document.getElementById("supplier-search").value.trim();
+        const contactStatus = document.getElementById("supplier-filter-status").value;
+        if (search) params.set("search", search);
+        if (contactStatus) params.set("contact_status", contactStatus);
+        const suffix = params.toString() ? "?" + params.toString() : "";
+        const suppliers = await authedRequest("/admin/suppliers" + suffix);
+        cachedSuppliers = suppliers;
+        renderSuppliersTable(suppliers);
+    }
+
+    function renderSuppliersTable(suppliers) {
+        const tbody = document.getElementById("suppliers-tbody");
+        if (!suppliers.length) {
+            tbody.innerHTML = '<tr><td colspan="7" class="admin-table__loading">No supplier records found.</td></tr>';
+            return;
+        }
+        tbody.innerHTML = suppliers.map((s) => `
+            <tr data-id="${escapeHtml(s.id)}">
+                <td><strong>${escapeHtml(s.company_name)}</strong><br><span class="admin-muted">${escapeHtml(s.website || "")}</span></td>
+                <td>${escapeHtml(String(s.segment).replaceAll("_", " "))}</td>
+                <td>${escapeHtml([s.location, s.state, s.country].filter(Boolean).join(", "))}</td>
+                <td>${escapeHtml(String(s.contact_status).replaceAll("_", " "))}</td>
+                <td>${escapeHtml(String(s.verification_status).replaceAll("_", " "))}</td>
+                <td>${Number(s.fit_score)}/100</td>
+                <td class="admin-table__actions">
+                    <button type="button" class="button button-outline admin-supplier-edit-btn">Edit</button>
+                    ${supplierAdminUser && supplierAdminUser.role === "super_admin" ? '<button type="button" class="button admin-supplier-archive-btn admin-delete-btn--danger">Archive</button>' : ""}
+                </td>
+            </tr>`).join("");
+
+        tbody.querySelectorAll(".admin-supplier-edit-btn").forEach((btn) => {
+            btn.addEventListener("click", (e) => {
+                const id = e.target.closest("tr").dataset.id;
+                const supplier = cachedSuppliers.find((item) => item.id === id);
+                if (supplier) fillSupplierForm(supplier);
+            });
+        });
+        tbody.querySelectorAll(".admin-supplier-archive-btn").forEach((btn) => {
+            btn.addEventListener("click", async (e) => {
+                const id = e.target.closest("tr").dataset.id;
+                if (!confirm("Archive this supplier record? It will be retained and can be audited.")) return;
+                try {
+                    await authedRequest("/admin/suppliers/" + encodeURIComponent(id) + "/archive", { method: "POST" });
+                    await loadSuppliers();
+                } catch (err) { alert(err.message); }
+            });
+        });
+    }
+
+    function fillSupplierForm(s) {
+        editingSupplierId = s.id;
+        document.getElementById("supplier-form-title").textContent = "Edit Supplier";
+        document.getElementById("supplier-submit-btn").textContent = "Save Changes";
+        document.getElementById("supplier-cancel-edit").hidden = false;
+        document.getElementById("supplier-company").value = s.company_name || "";
+        document.getElementById("supplier-website").value = s.website || "";
+        document.getElementById("supplier-segment").value = s.segment || "brand_owner";
+        document.getElementById("supplier-state").value = s.state || "";
+        document.getElementById("supplier-location").value = s.location || "";
+        document.getElementById("supplier-contact").value = s.public_business_contact || "";
+        document.getElementById("supplier-source").value = s.source_url || "";
+        document.getElementById("supplier-categories").value = (s.product_categories || []).join(", ");
+        document.getElementById("supplier-fit").value = s.fit_score || 0;
+        document.getElementById("supplier-verification").value = s.verification_status || "unverified";
+        document.getElementById("supplier-contact-status").value = s.contact_status || "researching";
+        document.getElementById("supplier-notes").value = s.notes || "";
+        document.getElementById("supplier-form").scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    function resetSupplierForm() {
+        editingSupplierId = null;
+        const form = document.getElementById("supplier-form");
+        form.reset();
+        document.getElementById("supplier-form-title").textContent = "Add a Supplier";
+        document.getElementById("supplier-submit-btn").textContent = "Add Supplier";
+        document.getElementById("supplier-cancel-edit").hidden = true;
+        document.getElementById("supplier-fit").value = 0;
+        clearFormError(form);
+    }
+
+    async function onSupplierFormSubmit(e) {
+        e.preventDefault();
+        const form = e.target;
+        clearFormError(form);
+        const companyName = document.getElementById("supplier-company").value.trim();
+        if (!companyName) {
+            showFormError(form, "Company name is required.");
+            return;
+        }
+        const payload = {
+            company_name: companyName,
+            website: document.getElementById("supplier-website").value.trim() || null,
+            segment: document.getElementById("supplier-segment").value,
+            country: "Australia",
+            state: document.getElementById("supplier-state").value || null,
+            location: document.getElementById("supplier-location").value.trim() || null,
+            public_business_contact: document.getElementById("supplier-contact").value.trim() || null,
+            source_url: document.getElementById("supplier-source").value.trim() || null,
+            product_categories: document.getElementById("supplier-categories").value.split(",").map((v) => v.trim()).filter(Boolean),
+            fit_score: Math.max(0, Math.min(100, parseInt(document.getElementById("supplier-fit").value || "0", 10))),
+            verification_status: document.getElementById("supplier-verification").value,
+            contact_status: document.getElementById("supplier-contact-status").value,
+            notes: document.getElementById("supplier-notes").value.trim() || null
+        };
+        try {
+            if (editingSupplierId) {
+                await authedRequest("/admin/suppliers/" + encodeURIComponent(editingSupplierId), {
+                    method: "PATCH", body: JSON.stringify(payload)
+                });
+            } else {
+                await authedRequest("/admin/suppliers", {
+                    method: "POST", body: JSON.stringify(payload)
+                });
+            }
+            resetSupplierForm();
+            await loadSuppliers();
         } catch (err) {
             showFormError(form, err.message);
         }
@@ -663,7 +813,8 @@
 
         const PERMISSION_LABELS = {
             manage_products: "Products",
-            manage_reports: "Reports & Delivery"
+            manage_reports: "Reports & Delivery",
+            manage_suppliers: "Supplier CRM"
         };
 
         tbody.innerHTML = operators
@@ -751,7 +902,8 @@
             password: document.getElementById("operator-password").value,
             permissions: {
                 manage_products: document.getElementById("operator-perm-manage-products").checked,
-                manage_reports: document.getElementById("operator-perm-manage-reports").checked
+                manage_reports: document.getElementById("operator-perm-manage-reports").checked,
+                manage_suppliers: document.getElementById("operator-perm-manage-suppliers").checked
             }
         };
 
