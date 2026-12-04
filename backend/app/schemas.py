@@ -431,6 +431,7 @@ class SupplierPurchaseOrderLineInput(BaseModel):
 
 
 class SupplierPurchaseOrderCreate(BaseModel):
+    order_id: str = Field(min_length=36, max_length=36)
     supplier_id: str = Field(min_length=36, max_length=36)
     lines: list[SupplierPurchaseOrderLineInput] = Field(min_length=1, max_length=100)
     notes: str | None = Field(default=None, max_length=2000)
