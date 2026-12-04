@@ -443,3 +443,35 @@ def test_database_health_endpoint_checks_live_database():
     response = client.get("/api/health")
     assert response.status_code == 200
     assert response.json() == {"status": "ok", "database": "connected"}
+
+
+
+def test_integration_status_is_super_admin_only_and_does_not_disclose_secret_details():
+    reset_db()
+    with SessionLocal() as db:
+        admin = create_admin(db, email="status-admin@example.com")
+        user = User(
+            name="Regular User",
+            email="status-user@example.com",
+            password_hash=hash_password("password123"),
+        )
+        db.add(user)
+        db.commit()
+        db.refresh(user)
+        admin_headers = auth_headers(admin.id)
+        user_headers = auth_headers(user.id)
+
+    assert client.get("/api/status").status_code == 401
+    assert client.get("/api/status", headers=user_headers).status_code == 403
+
+    response = client.get("/api/status", headers=admin_headers)
+    assert response.status_code == 200
+    payload = response.json()
+    assert set(payload) == {
+        "database",
+        "stripe_configured",
+        "stripe_webhook_configured",
+        "gmail_configured",
+    }
+    assert "gmail_address_value_preview" not in payload
+    assert "gmail_app_password_length" not in payload
