@@ -11,9 +11,11 @@ os.environ.setdefault("JWT_SECRET", "test-secret")
 
 from fastapi.testclient import TestClient
 
+from sqlalchemy import inspect, text
+
 from app.database import Base, SessionLocal, engine
 from app.main import app
-from app.models import Report, User
+from app.models import User
 from app.routers.reports import (
     DISCLAIMER,
     _build_recommendations,
@@ -48,43 +50,44 @@ def test_not_assessed_report_explains_the_limit_and_does_not_reassure():
 
 
 
-def test_guest_assessment_is_not_persisted():
+def _reset_test_db_without_health_history_table():
+    with engine.begin() as connection:
+        connection.execute(text("DROP TABLE IF EXISTS reports"))
     Base.metadata.drop_all(bind=engine)
     Base.metadata.create_all(bind=engine)
 
+
+def test_guest_assessment_is_one_off_and_not_persisted():
+    _reset_test_db_without_health_history_table()
     response = client.post(
         "/api/reports/generate",
         json={"symptom_details": "A personal symptom description"},
     )
-    assert response.status_code == 201
+    assert response.status_code == 200
     assert response.json()["id"]
-    with SessionLocal() as db:
-        assert db.query(Report).count() == 0
+    assert not inspect(engine).has_table("reports")
+    assert client.get("/api/reports").status_code == 410
 
 
-def test_authenticated_assessment_is_saved_to_the_owners_history():
-    Base.metadata.drop_all(bind=engine)
-    Base.metadata.create_all(bind=engine)
-
+def test_authenticated_assessment_is_one_off_and_not_persisted():
+    _reset_test_db_without_health_history_table()
     with SessionLocal() as db:
         user = User(
-            name="Report Owner",
-            email="report-owner@example.com",
+            name="Assessment User",
+            email="assessment-user@example.com",
             password_hash=hash_password("password123"),
         )
         db.add(user)
         db.commit()
         db.refresh(user)
         headers = {"Authorization": f"Bearer {create_access_token(user.id)}"}
-        user_id = str(user.id)
 
     response = client.post(
         "/api/reports/generate",
         headers=headers,
         json={"symptom_details": "A personal symptom description"},
     )
-    assert response.status_code == 201
-    with SessionLocal() as db:
-        report = db.query(Report).one()
-        assert report.user_id == user_id
-        assert report.input["symptom_details"] == "A personal symptom description"
+    assert response.status_code == 200
+    assert response.json()["id"]
+    assert not inspect(engine).has_table("reports")
+    assert client.get("/api/reports", headers=headers).status_code == 410
