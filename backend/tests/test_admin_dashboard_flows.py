@@ -695,6 +695,19 @@ def test_stripe_webhook_only_marks_settled_payments_as_paid(monkeypatch):
             "customer_details": {"phone": "+61400000000"},
         }},
     }
+    # A signed event with the wrong amount must not settle the order.
+    event_holder["event"]["data"]["object"]["amount_total"] = 1
+    mismatched_response = client.post(
+        "/api/payments/webhook",
+        content=b"{}",
+        headers={"stripe-signature": "test-signature"},
+    )
+    assert mismatched_response.status_code == 200
+    with SessionLocal() as db:
+        assert db.query(Order).filter(Order.id == paid_id).one().status == "pending"
+
+    # The matching amount, currency and order metadata may then settle it.
+    event_holder["event"]["data"]["object"]["amount_total"] = 1250
     paid_response = client.post(
         "/api/payments/webhook",
         content=b"{}",
