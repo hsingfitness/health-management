@@ -269,6 +269,9 @@ def create_supplier_product(
     ).first()
     if supplier is None:
         raise HTTPException(status_code=404, detail="Supplier not found.")
+    for candidate_url in (payload.product_url, payload.image_url):
+        if candidate_url and not _valid_product_url(candidate_url):
+            raise HTTPException(status_code=422, detail="Product and image URLs must be absolute HTTP or HTTPS URLs without embedded credentials.")
     if payload.supplier_sku:
         duplicate = db.query(SupplierProduct).filter(
             SupplierProduct.supplier_id == payload.supplier_id,
