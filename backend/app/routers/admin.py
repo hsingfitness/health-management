@@ -127,6 +127,7 @@ def list_all_orders(
             tracking_url=o.tracking_url,
             shipped_at=o.shipped_at,
             delivered_at=o.delivered_at,
+            shipping_details=o.shipping_details,
             created_at=o.created_at,
         )
         for o in orders
@@ -188,6 +189,7 @@ def update_delivery_status(
         tracking_url=order.tracking_url,
         shipped_at=order.shipped_at,
         delivered_at=order.delivered_at,
+        shipping_details=order.shipping_details,
         created_at=order.created_at,
     )
 
