@@ -1,3 +1,4 @@
+import asyncio
 import os
 import sys
 from pathlib import Path
@@ -138,3 +139,32 @@ def test_only_super_admin_can_connect_local_receiver():
         websocket.send_json({"token": token})
         message = websocket.receive_json()
         assert message == {"type": "receiver_connected"}
+
+def test_submission_is_relayed_to_local_receiver_and_waits_for_ack(monkeypatch):
+    class FakeReceiver:
+        def __init__(self):
+            self.messages = []
+
+        async def send_json(self, message):
+            self.messages.append(message)
+            future = reports_router._pending_submissions[message["submission_id"]]
+            future.set_result(True)
+
+    receiver = FakeReceiver()
+    monkeypatch.setattr(reports_router, "_active_receiver", receiver)
+    payload = ReportRequest(symptom_details="Private symptom details", consent=True)
+    asyncio.run(reports_router._deliver_to_local_receiver("submission-test", payload, "free"))
+
+    assert receiver.messages[0]["data"]["symptom_details"] == "Private symptom details"
+    assert "consent" not in receiver.messages[0]["data"]
+    assert "submission-test" not in reports_router._pending_submissions
+
+
+def test_submission_fails_closed_when_local_receiver_is_offline(monkeypatch):
+    monkeypatch.setattr(reports_router, "_active_receiver", None)
+    response = client.post(
+        "/api/reports/generate",
+        json={"symptom_details": "Private symptom details", "consent": True},
+    )
+    assert response.status_code == 503
+    assert "receiver is offline" in response.json()["detail"]
