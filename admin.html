@@ -72,6 +72,10 @@
                 <h2>Local Health Submission Receiver</h2>
                 <p>Keep this admin dashboard open to receive one-off health submissions. Submissions are held in memory only until you download them to this computer; they are not queued in the website database.</p>
                 <p><strong>Receiver status:</strong> <span id="local-health-receiver-status">Connecting…</span></p>
+                <label for="local-health-passphrase">Local file encryption passphrase (12+ characters)</label>
+                <input id="local-health-passphrase" type="password" minlength="12" autocomplete="off" spellcheck="false" placeholder="Enter a strong passphrase">
+                <p class="admin-muted">The passphrase stays in this browser memory only. It is not sent to the server or saved by the website. Keep it safe; without it, encrypted files cannot be opened.</p>
+                <p><a href="tools/local-health-decrypt.html" target="_blank" rel="noopener">Open the offline health-file decryptor</a></p>
                 <div id="local-health-inbox" aria-live="polite">
                     <p class="admin-muted">No pending submissions.</p>
                 </div>
