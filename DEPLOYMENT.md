@@ -172,3 +172,8 @@ WHERE email = 'YOUR-LOGIN-EMAIL';
 - The preview endpoint is read-only. Import confirmation rechecks duplicate records on the server.
 - Imported records default to `unverified` and `researching`.
 - Do not enter customer health information or private personal contact details in this CRM.
+
+
+### Health checks
+
+Render is configured to use `/api/health` as its health-check path. This endpoint executes `SELECT 1` against PostgreSQL and returns `{"status":"ok","database":"connected"}` only when the database connection is working. The root `/` endpoint remains a lightweight process check.
