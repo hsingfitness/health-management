@@ -970,6 +970,7 @@
             const supplierSelect = document.getElementById("po-supplier");
             supplierSelect.innerHTML = '<option value="">Select supplier</option>' +
                 suppliers.map((s) => '<option value="' + escapeHtml(s.id) + '">' + escapeHtml(s.company_name) + '</option>').join("");
+            orderSelect.addEventListener("change", () => { if (supplierSelect.value) supplierSelect.dispatchEvent(new Event("change")); });
             supplierSelect.addEventListener("change", async () => {
                 const productSelect = document.getElementById("po-product");
                 productSelect.disabled = true;
@@ -981,8 +982,10 @@
                 }
                 try {
                     const products = await authedRequest("/admin/supplier-catalogue/products?supplier_id=" + encodeURIComponent(supplierSelect.value) + "&limit=500");
-                    productSelect.innerHTML = '<option value="">Select product</option>' +
-                        products.filter((p) => p.is_available).map((p) => '<option value="' + escapeHtml(p.id) + '">' +
+                    const selectedOrder = paidOrders.find((o) => o.id === orderSelect.value);
+                    const orderedProductIds = new Set((selectedOrder?.items || []).map((item) => item.product_id || item.id).filter(Boolean));
+                    productSelect.innerHTML = '<option value="">Select mapped supplier product</option>' +
+                        products.filter((p) => p.is_available && p.marketplace_product_id && orderedProductIds.has(p.marketplace_product_id)).map((p) => '<option value="' + escapeHtml(p.id) + '">' +
                             escapeHtml(p.name) + (p.supplier_sku ? ' — ' + escapeHtml(p.supplier_sku) : '') + '</option>').join("");
                     productSelect.disabled = false;
                 } catch (err) {
