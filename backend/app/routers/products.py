@@ -1,6 +1,7 @@
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.orm import Session
 
+from ..config import settings
 from ..database import get_db
 from ..deps import get_current_user, require_permission
 from ..models import Order, Product, User
@@ -9,6 +10,22 @@ from ..schemas import AdminProductOut, ProductCreate, ProductOut, ProductUpdate
 router = APIRouter(tags=["products"])
 
 SUPPORTED_LANGUAGES = ("en", "zh", "ja", "ko")
+
+
+def _validate_product_activation(is_active: bool, stripe_price_id: str | None) -> None:
+    """Prevent public listings that cannot complete the configured payment flow."""
+    if not is_active:
+        return
+    if not stripe_price_id or not stripe_price_id.strip():
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Set a Stripe Price ID before activating this product.",
+        )
+    if not settings.STRIPE_SECRET_KEY or not settings.STRIPE_WEBHOOK_SECRET:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Configure the Stripe secret key and webhook secret before activating this product.",
+        )
 
 
 def resolve_text(i18n: dict, lang: str) -> str:
@@ -113,6 +130,8 @@ def create_product(
     if db.query(Product).filter(Product.id == payload.id).first():
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="A product with this ID already exists.")
 
+    _validate_product_activation(payload.is_active, payload.stripe_price_id)
+
     data = payload.model_dump()
     # Keep the legacy plain-text columns populated too (English, for
     # backward compatibility / anything not yet using name_i18n).
@@ -138,6 +157,9 @@ def update_product(
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Product not found.")
 
     updates = payload.model_dump(exclude_unset=True)
+    next_is_active = updates.get("is_active", product.is_active)
+    next_stripe_price_id = updates.get("stripe_price_id", product.stripe_price_id)
+    _validate_product_activation(next_is_active, next_stripe_price_id)
 
     if "name_i18n" in updates:
         product.name = updates["name_i18n"].get("en") or product.name
