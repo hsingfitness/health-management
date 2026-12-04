@@ -31,19 +31,32 @@ you want Row Level Security locked down for production.)
 
 ## Step 2 — Render (backend API)
 
-1. Go to [render.com](https://render.com) → **New → Web Service** → connect
-   this GitHub repo.
-2. Set **Root Directory** to `backend`.
-3. Build command: `pip install -r requirements.txt`
-4. Start command: `uvicorn app.main:app --host 0.0.0.0 --port $PORT`
-5. Add these environment variables:
-   - `DATABASE_URL` — the Supabase connection string from Step 1
-   - `JWT_SECRET` — run `openssl rand -hex 32` locally and paste the output
-   - `FRONTEND_ORIGINS` — `https://hsingfitness.github.io` (the API uses Bearer-token authentication, not cross-site cookies)
-   - `STRIPE_SECRET_KEY` / `STRIPE_WEBHOOK_SECRET` — see Step 3 (optional — skip for now if you just want login/reports working first)
-6. Deploy. You'll get a URL like `https://health-management-api.onrender.com`.
-7. Visit `https://health-management-api.onrender.com/` — you should see
-   `{"status": "ok"}`. If so, the backend is live.
+**First inspect the existing Render account/service. Do not create a second
+backend service unless the existing one is confirmed absent.** The frontend
+currently points to `https://health-management-llck.onrender.com/api`.
+
+1. Open [Render](https://render.com) and find the service whose URL is
+   `https://health-management-llck.onrender.com`.
+2. If it exists, open that service and check its **Root Directory** is
+   `backend`, its build command is `pip install -r requirements.txt`, and
+   its start command is `uvicorn app.main:app --host 0.0.0.0 --port $PORT`.
+3. If that service does not exist, create the web service from this repo
+   using the settings above. The included `backend/render.yaml` is a
+   reference for the service configuration; do not deploy it as a second
+   service if the existing API is already the intended one.
+4. Add or confirm these environment variables on the intended service:
+   - `DATABASE_URL` — the Supabase PostgreSQL connection string from Step 1
+   - `JWT_SECRET` — a long random value generated locally (for example,
+     `openssl rand -hex 32`)
+   - `FRONTEND_ORIGINS` — `https://hsingfitness.github.io` (the API uses
+     Bearer-token authentication, not cross-site cookies)
+   - `STRIPE_SECRET_KEY` / `STRIPE_WEBHOOK_SECRET` — see Step 3 (optional;
+     skip for now if you just want login/reports working first)
+5. Deploy or redeploy the intended service. Keep its existing URL if it is
+   already the one used by the frontend.
+6. Visit the service root URL (for the currently configured service:
+   `https://health-management-llck.onrender.com/`) — it should return
+   `{"status": "ok"}`.
 
 Render's free tier spins down after inactivity — the first request after a
 while can take 30–60 seconds. Normal, not a bug.
@@ -87,19 +100,24 @@ On the live site:
 If anything fails, check the Render service's **Logs** tab first — most
 issues at this stage are a missing/mistyped environment variable.
 
-## That's it
+## Deployment completion status
 
-Once Step 4 is pushed and Step 5 passes, every item from the original
-roadmap is live:
+Do not mark the whole platform as live merely because the frontend is
+published. Confirm each component independently:
 
-1. ✅ 前端页面 — GitHub Pages
-2. ✅ GitHub保存
-3. ✅ 后端API — Render
-4. ✅ Database — Supabase
-5. ✅ 用户登录系统
-6. ✅ Stripe付款
-7. ✅ 规则生成健康报告
-8. ✅ 正式部署
+1. ✅ Frontend pages — GitHub Pages deployment succeeds.
+2. ✅ Source code — saved in GitHub.
+3. ⬜ Backend API — code and Render configuration exist; confirm the
+   intended Render service is healthy.
+4. ⬜ Production database — create or identify the Supabase project, set
+   `DATABASE_URL` on the intended Render service, and verify connectivity.
+5. ⬜ Login and supplier CRM — test against the production database after
+   the backend and database are connected.
+6. ⬜ Combined-cart Stripe payments — optional until Stripe secrets and
+   webhook are configured; existing per-product Payment Links are separate.
+7. ✅ Rule-based health report generation — implemented in the application.
+8. ⬜ End-to-end production deployment — mark complete only after the
+   production checks in Step 5 pass.
 
 
 ## Marketplace Stripe Price IDs
