@@ -1,7 +1,7 @@
 import stripe
 from datetime import datetime
 from fastapi import APIRouter, Depends, HTTPException, Query, status
-from sqlalchemy import or_
+from sqlalchemy import and_, or_
 from sqlalchemy.orm import Session
 
 from ..config import settings
@@ -32,7 +32,7 @@ def _validate_product_activation(is_active: bool, stripe_price_id: str | None) -
 
 
 def _validate_supplier_readiness(db: Session, product_id: str, content_type: str, is_active: bool) -> None:
-    """Physical marketplace listings require a verified supplier and completed product review."""
+    """Physical listings require a verified supplier and type-appropriate regulatory evidence."""
     if not is_active or content_type == "digital_text":
         return
     approved_source = (
@@ -43,6 +43,14 @@ def _validate_supplier_readiness(db: Session, product_id: str, content_type: str
             SupplierProduct.marketplace_product_id == product_id,
             SupplierProduct.is_available.is_(True),
             SupplierProduct.regulatory_status.in_(["verified_for_scope", "not_applicable"]),
+            or_(
+                SupplierProduct.product_type != "complementary_medicine",
+                and_(
+                    SupplierProduct.regulatory_status == "verified_for_scope",
+                    SupplierProduct.regulatory_identifier.is_not(None),
+                    SupplierProduct.regulatory_identifier != "",
+                ),
+            ),
             Supplier.verification_status == "verified",
             Supplier.archived_at.is_(None),
             SupplierOffer.status == "confirmed",
