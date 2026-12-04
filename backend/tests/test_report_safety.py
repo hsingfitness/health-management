@@ -168,3 +168,8 @@ def test_submission_fails_closed_when_local_receiver_is_offline(monkeypatch):
     )
     assert response.status_code == 503
     assert "receiver is offline" in response.json()["detail"]
+
+def test_intake_version_advertises_structured_ephemeral_relay():
+    response = client.get("/api/reports/intake-version")
+    assert response.status_code == 200
+    assert response.json() == {"version": 2, "delivery": "ephemeral-local-relay"}
