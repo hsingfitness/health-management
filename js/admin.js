@@ -344,6 +344,13 @@
         document.getElementById("supplier-segment").value = s.segment || "brand_owner";
         document.getElementById("supplier-state").value = s.state || "";
         document.getElementById("supplier-location").value = s.location || "";
+        document.getElementById("supplier-legal-entity").value = s.legal_entity || "";
+        document.getElementById("supplier-type").value = s.supplier_type || "";
+        document.getElementById("supplier-regulatory-scope").value = s.regulatory_scope || "";
+        document.getElementById("supplier-partnership-interest").value = s.partnership_interest || "";
+        document.getElementById("supplier-last-contacted").value = s.last_contacted_at ? s.last_contacted_at.slice(0, 10) : "";
+        document.getElementById("supplier-next-follow-up").value = s.next_follow_up_at ? s.next_follow_up_at.slice(0, 10) : "";
+        document.getElementById("supplier-objection").value = s.objection || "";
         document.getElementById("supplier-contact").value = s.public_business_contact || "";
         document.getElementById("supplier-source").value = s.source_url || "";
         document.getElementById("supplier-categories").value = (s.product_categories || []).join(", ");
@@ -381,6 +388,13 @@
             country: "Australia",
             state: document.getElementById("supplier-state").value || null,
             location: document.getElementById("supplier-location").value.trim() || null,
+            legal_entity: document.getElementById("supplier-legal-entity").value.trim() || null,
+            supplier_type: document.getElementById("supplier-type").value.trim() || null,
+            regulatory_scope: document.getElementById("supplier-regulatory-scope").value.trim() || null,
+            partnership_interest: document.getElementById("supplier-partnership-interest").value || null,
+            last_contacted_at: document.getElementById("supplier-last-contacted").value ? document.getElementById("supplier-last-contacted").value + "T00:00:00" : null,
+            next_follow_up_at: document.getElementById("supplier-next-follow-up").value ? document.getElementById("supplier-next-follow-up").value + "T00:00:00" : null,
+            objection: document.getElementById("supplier-objection").value.trim() || null,
             public_business_contact: document.getElementById("supplier-contact").value.trim() || null,
             source_url: document.getElementById("supplier-source").value.trim() || null,
             product_categories: document.getElementById("supplier-categories").value.split(",").map((v) => v.trim()).filter(Boolean),
