@@ -1,12 +1,173 @@
+import csv
+import io
+from datetime import datetime
+from decimal import Decimal, InvalidOperation
+
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.orm import Session
 
 from ..database import get_db
 from ..deps import require_permission, require_role
 from ..models import Supplier, SupplierProduct, SupplierOffer, User
-from ..schemas import SupplierProductCreate, SupplierProductOut, SupplierOfferCreate, SupplierOfferOut
+from ..schemas import SupplierProductCreate, SupplierProductOut, SupplierOfferCreate, SupplierOfferOut, SupplierCatalogueCSVImportRequest
 
 router = APIRouter(prefix="/admin/supplier-catalogue", tags=["admin-supplier-catalogue"])
+
+
+MAX_CATALOGUE_CSV_ROWS = 200
+
+
+def _catalogue_csv_preview(payload: SupplierCatalogueCSVImportRequest, db: Session):
+    if len(payload.csv_text.encode("utf-8")) > 1_000_000:
+        raise HTTPException(status_code=413, detail="CSV file must be 1 MB or smaller.")
+    supplier = db.query(Supplier).filter(
+        Supplier.id == payload.supplier_id,
+        Supplier.archived_at.is_(None),
+    ).first()
+    if supplier is None:
+        raise HTTPException(status_code=404, detail="Supplier not found.")
+    try:
+        reader = csv.DictReader(io.StringIO(payload.csv_text.lstrip("\\ufeff")))
+        headers = [str(h or "").strip().lower() for h in (reader.fieldnames or [])]
+        if not headers or "product_name" not in headers:
+            raise HTTPException(status_code=422, detail="CSV must contain a product_name column.")
+        if len(headers) != len(set(headers)):
+            raise HTTPException(status_code=422, detail="CSV contains duplicate column names.")
+        raw_rows = list(reader)
+    except csv.Error as exc:
+        raise HTTPException(status_code=422, detail="CSV parsing failed.") from exc
+    if len(raw_rows) > MAX_CATALOGUE_CSV_ROWS:
+        raise HTTPException(status_code=422, detail=f"CSV is limited to {MAX_CATALOGUE_CSV_ROWS} data rows.")
+
+    existing_skus = {
+        (p.supplier_sku or "").casefold()
+        for p in db.query(SupplierProduct).filter(SupplierProduct.supplier_id == payload.supplier_id).all()
+        if p.supplier_sku
+    }
+    seen_skus = set()
+    rows = []
+    for number, raw in enumerate(raw_rows, start=2):
+        row = {str(k or "").strip().lower(): (v or "").strip() for k, v in raw.items() if k is not None}
+        name = row.get("product_name", "").strip()
+        sku = row.get("supplier_sku") or None
+        errors = []
+        warnings = []
+        if not name:
+            errors.append("Product name is required.")
+        if len(name) > 240:
+            errors.append("Product name exceeds 240 characters.")
+        if sku and len(sku) > 120:
+            errors.append("Supplier SKU exceeds 120 characters.")
+        if sku and (sku.casefold() in existing_skus or sku.casefold() in seen_skus):
+            errors.append("Duplicate supplier SKU.")
+        if sku:
+            seen_skus.add(sku.casefold())
+
+        price = None
+        if row.get("wholesale_price"):
+            try:
+                price = Decimal(row["wholesale_price"])
+                if price < 0 or price > Decimal("99999999"):
+                    raise InvalidOperation()
+            except (InvalidOperation, ValueError):
+                errors.append("Wholesale price must be a non-negative number.")
+                price = None
+        moq = None
+        if row.get("minimum_order_quantity"):
+            try:
+                moq = Decimal(row["minimum_order_quantity"])
+                if moq < 0:
+                    raise InvalidOperation()
+            except (InvalidOperation, ValueError):
+                errors.append("Minimum order quantity must be a non-negative number.")
+                moq = None
+
+        product_type = row.get("product_type") or "unclassified"
+        if product_type not in {"food", "complementary_medicine", "cosmetic", "medical_device", "other", "unclassified"}:
+            warnings.append("Unknown product type; defaulted to unclassified.")
+            product_type = "unclassified"
+        rows.append({
+            "row_number": number,
+            "product_name": name,
+            "supplier_sku": sku,
+            "errors": errors,
+            "warnings": warnings,
+            "will_import": not errors,
+            "has_offer": price is not None or moq is not None or bool(row.get("delivery_method")),
+            "payload": {
+                "supplier_id": payload.supplier_id,
+                "supplier_sku": sku,
+                "name": name,
+                "brand": row.get("brand") or None,
+                "category": row.get("category") or None,
+                "description": row.get("description") or None,
+                "pack_size": row.get("pack_size") or None,
+                "barcode": row.get("barcode") or None,
+                "product_url": row.get("product_url") or None,
+                "product_type": product_type,
+                "regulatory_status": "not_assessed",
+                "notes": "Imported from supplier catalogue CSV; regulatory claims not independently verified.",
+            },
+            "offer": {
+                "wholesale_price": price,
+                "minimum_order_quantity": moq,
+                "order_unit": row.get("order_unit") or None,
+                "minimum_order_value": Decimal(row["minimum_order_value"]) if row.get("minimum_order_value") else None,
+                "delivery_method": row.get("delivery_method") or None,
+                "currency": (row.get("currency") or "AUD").upper(),
+                "status": "unconfirmed",
+                "source": "Supplier catalogue CSV import",
+                "notes": "Imported terms require supplier confirmation.",
+            },
+        })
+    return {
+        "supplier_id": payload.supplier_id,
+        "supplier_name": supplier.company_name,
+        "total_rows": len(rows),
+        "ready_count": sum(1 for row in rows if row["will_import"]),
+        "error_count": sum(1 for row in rows if row["errors"]),
+        "offer_count": sum(1 for row in rows if row["will_import"] and row["has_offer"]),
+        "rows": rows,
+    }
+
+
+@router.post("/import/preview")
+def preview_supplier_catalogue_csv(
+    payload: SupplierCatalogueCSVImportRequest,
+    db: Session = Depends(get_db),
+    _user: User = Depends(require_permission("manage_suppliers")),
+):
+    return _catalogue_csv_preview(payload, db)
+
+
+@router.post("/import")
+def import_supplier_catalogue_csv(
+    payload: SupplierCatalogueCSVImportRequest,
+    db: Session = Depends(get_db),
+    _user: User = Depends(require_role("super_admin")),
+):
+    preview = _catalogue_csv_preview(payload, db)
+    imported_products = 0
+    imported_offers = 0
+    for row in preview["rows"]:
+        if not row["will_import"]:
+            continue
+        product = SupplierProduct(**row["payload"])
+        db.add(product)
+        db.flush()
+        imported_products += 1
+        if row["has_offer"]:
+            offer_data = dict(row["offer"])
+            offer = SupplierOffer(supplier_product_id=product.id, **offer_data)
+            db.add(offer)
+            imported_offers += 1
+    db.commit()
+    return {
+        "supplier_name": preview["supplier_name"],
+        "imported_products": imported_products,
+        "imported_offers": imported_offers,
+        "skipped_rows": preview["error_count"],
+    }
 
 
 @router.get("/products", response_model=list[SupplierProductOut])
