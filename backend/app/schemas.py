@@ -270,18 +270,6 @@ class DeliveryStatusUpdate(BaseModel):
 
 # ---------- Admin: report review ----------
 
-class AdminReportOut(BaseModel):
-    id: str
-    customer_name: str | None = None
-    customer_email: str | None = None
-    input: dict
-    summary: str
-    risk_level: str
-    recommendations: list[str]
-    tier: str
-    created_at: datetime
-
-
 # ---------- Admin: supplier CRM ----------
 
 SUPPLIER_CONTACT_STATUSES = [
