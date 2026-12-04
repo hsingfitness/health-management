@@ -19,16 +19,13 @@ minutes, most of it waiting for accounts to provision.
 
 ## Step 1 — Supabase (database)
 
-1. Create a project at [supabase.com](https://supabase.com) (free tier).
-2. **Project Settings → Database → Connection string → URI.** Copy it. Use
-   the **Session pooler** version if given a choice — it behaves better with
-   Render's free tier.
-3. Keep this tab open, you'll paste it into Render in Step 2.
+1. Open the [Supabase dashboard](https://supabase.com/dashboard) and inspect the existing organisation/project list first.
+2. If the Health Management database project already exists, reuse it — do not create a duplicate. If no suitable project exists, create one (the free tier is sufficient for initial testing).
+3. Open **Project Settings → Database → Connection string → URI**. Copy the **Session pooler** URI for Render. Use the exact URI Supabase provides; the session pooler commonly uses a `pooler.supabase.com` host and port `5432`.
+4. Replace the password placeholder with the database password. If it contains reserved URL characters, use the URL-encoded form.
+5. Keep the URI private. Add it directly to Render's environment variables; never paste it into GitHub, source code, or this chat.
 
-(You don't need to run `backend/schema.sql` yourself — the backend creates
-its tables automatically on first startup. Run it manually later only if
-you want Row Level Security locked down for production.)
-
+(You do not need to run `backend/schema.sql` manually for initial table creation — the backend creates its tables on startup. Production Row Level Security still requires a separate deliberate review and setup.)
 ## Step 2 — Render (backend API)
 
 **First inspect the existing Render account/service. Do not create a second
@@ -45,13 +42,11 @@ currently points to `https://health-management-llck.onrender.com/api`.
    reference for the service configuration; do not deploy it as a second
    service if the existing API is already the intended one.
 4. Add or confirm these environment variables on the intended service:
-   - `DATABASE_URL` — the Supabase PostgreSQL connection string from Step 1
-   - `JWT_SECRET` — a long random value generated locally (for example,
-     `openssl rand -hex 32`)
-   - `FRONTEND_ORIGINS` — `https://hsingfitness.github.io` (the API uses
-     Bearer-token authentication, not cross-site cookies)
-   - `STRIPE_SECRET_KEY` / `STRIPE_WEBHOOK_SECRET` — see Step 3 (optional;
-     skip for now if you just want login/reports working first)
+   - `APP_ENV` — `production` (enables startup checks that block SQLite, weak JWT secrets, and wildcard CORS)
+   - `DATABASE_URL` — the Supabase PostgreSQL Session pooler connection string from Step 1
+   - `JWT_SECRET` — a long random value generated locally (for example, `openssl rand -hex 32`)
+   - `FRONTEND_ORIGINS` — `https://hsingfitness.github.io` (the API uses Bearer-token authentication, not cross-site cookies)
+   - `STRIPE_SECRET_KEY` / `STRIPE_WEBHOOK_SECRET` — see Step 3 (optional; skip for now if you just want login/reports working first)
 5. Deploy or redeploy the intended service. Keep its existing URL if it is
    already the one used by the frontend.
 6. Visit the service root URL (for the currently configured service:
