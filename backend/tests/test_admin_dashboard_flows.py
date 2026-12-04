@@ -436,3 +436,10 @@ def test_cors_preflight_does_not_enable_cross_origin_credentials():
     assert response.status_code == 200
     assert response.headers.get("access-control-allow-origin") == "*"
     assert response.headers.get("access-control-allow-credentials") is None
+
+
+def test_database_health_endpoint_checks_live_database():
+    reset_db()
+    response = client.get("/api/health")
+    assert response.status_code == 200
+    assert response.json() == {"status": "ok", "database": "connected"}
