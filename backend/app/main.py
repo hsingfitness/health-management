@@ -1,4 +1,6 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
+from sqlalchemy import text
+from sqlalchemy.exc import SQLAlchemyError
 from fastapi.middleware.cors import CORSMiddleware
 
 from .config import settings
@@ -52,6 +54,17 @@ app.include_router(contact.router, prefix="/api")
 @app.get("/")
 def health_check():
     return {"status": "ok"}
+
+
+@app.get("/api/health")
+def database_health_check():
+    """Render health check: verify both the API process and database connection."""
+    try:
+        with engine.connect() as connection:
+            connection.execute(text("SELECT 1"))
+    except SQLAlchemyError:
+        raise HTTPException(status_code=503, detail="Database unavailable")
+    return {"status": "ok", "database": "connected"}
 
 
 @app.get("/api/status")
