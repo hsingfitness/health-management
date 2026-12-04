@@ -230,6 +230,11 @@ class AdminOrderOut(BaseModel):
     currency: str
     status: str
     delivery_status: str
+    shipping_carrier: str | None = None
+    tracking_number: str | None = None
+    tracking_url: str | None = None
+    shipped_at: datetime | None = None
+    delivered_at: datetime | None = None
     created_at: datetime
 
 
@@ -238,6 +243,9 @@ ALLOWED_DELIVERY_STATUSES = ["pending", "shipped", "delivered", "canceled"]
 
 class DeliveryStatusUpdate(BaseModel):
     delivery_status: str = Field(pattern="^(pending|shipped|delivered|canceled)$")
+    shipping_carrier: str | None = Field(default=None, max_length=120)
+    tracking_number: str | None = Field(default=None, max_length=160)
+    tracking_url: str | None = Field(default=None, max_length=1000)
 
 
 # ---------- Admin: report review ----------
