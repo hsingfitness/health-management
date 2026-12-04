@@ -298,6 +298,8 @@ def create_supplier_offer(
     if payload.valid_from and payload.valid_until and payload.valid_until < payload.valid_from:
         raise HTTPException(status_code=422, detail="Offer validity end must not precede its start.")
     offer = SupplierOffer(**payload.model_dump())
+    if offer.status == "confirmed" and offer.last_confirmed_at is None:
+        offer.last_confirmed_at = datetime.utcnow()
     db.add(offer)
     db.commit()
     db.refresh(offer)
