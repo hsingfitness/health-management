@@ -100,6 +100,7 @@ class Order(Base):
     tracking_url = Column(String(1000), nullable=True)
     shipped_at = Column(DateTime, nullable=True)
     delivered_at = Column(DateTime, nullable=True)
+    shipping_details = Column(JSON, nullable=True)
     created_at = Column(DateTime, default=datetime.utcnow)
 
 
