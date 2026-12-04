@@ -82,6 +82,19 @@ def _catalogue_csv_preview(payload: SupplierCatalogueCSVImportRequest, db: Sessi
                 errors.append("Minimum order quantity must be a non-negative number.")
                 moq = None
 
+        min_value = None
+        if row.get("minimum_order_value"):
+            try:
+                min_value = Decimal(row["minimum_order_value"])
+                if min_value < 0:
+                    raise InvalidOperation()
+            except (InvalidOperation, ValueError):
+                errors.append("Minimum order value must be a non-negative number.")
+                min_value = None
+        currency = (row.get("currency") or "AUD").upper()
+        if len(currency) != 3 or not currency.isalpha():
+            errors.append("Currency must be a three-letter code.")
+
         product_type = row.get("product_type") or "unclassified"
         if product_type not in {"food", "complementary_medicine", "cosmetic", "medical_device", "other", "unclassified"}:
             warnings.append("Unknown product type; defaulted to unclassified.")
@@ -112,9 +125,9 @@ def _catalogue_csv_preview(payload: SupplierCatalogueCSVImportRequest, db: Sessi
                 "wholesale_price": price,
                 "minimum_order_quantity": moq,
                 "order_unit": row.get("order_unit") or None,
-                "minimum_order_value": Decimal(row["minimum_order_value"]) if row.get("minimum_order_value") else None,
+                "minimum_order_value": min_value,
                 "delivery_method": row.get("delivery_method") or None,
-                "currency": (row.get("currency") or "AUD").upper(),
+                "currency": currency,
                 "status": "unconfirmed",
                 "source": "Supplier catalogue CSV import",
                 "notes": "Imported terms require supplier confirmation.",
