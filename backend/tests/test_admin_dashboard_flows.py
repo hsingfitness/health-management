@@ -1035,6 +1035,68 @@ def test_supplier_purchase_order_requires_paid_order_confirmed_offer_and_safe_st
     assert len(listed.json()) == 1
 
 
+def test_supplier_product_marketplace_mapping_is_super_admin_only():
+    reset_db()
+    with SessionLocal() as db:
+        admin = create_admin(db)
+        operator = create_admin(db, email="mapping-operator@example.com", role="operator", permissions={"manage_suppliers": True})
+        supplier = Supplier(
+            company_name="Mapping Supplier",
+            segment="wholesaler",
+            country="Australia",
+            product_categories=["food"],
+        )
+        marketplace_product = Product(
+            id="mapping-marketplace-item",
+            name="Mapped Marketplace Item",
+            description="Test",
+            name_i18n={"en": "Mapped Marketplace Item"},
+            description_i18n={"en": "Test"},
+            price=15,
+            category="food",
+            icon="item",
+            is_active=False,
+        )
+        db.add_all([supplier, marketplace_product])
+        db.commit()
+        db.refresh(supplier)
+        supplier_product = SupplierProduct(
+            supplier_id=supplier.id,
+            name="Supplier Source Item",
+            product_type="food",
+            marketplace_product_id=None,
+        )
+        db.add(supplier_product)
+        db.commit()
+        db.refresh(supplier_product)
+        supplier_product_id = supplier_product.id
+        admin_headers = auth_headers(admin.id)
+        operator_headers = auth_headers(operator.id)
+
+    blocked = client.patch(
+        f"/api/admin/supplier-catalogue/products/{supplier_product_id}/mapping",
+        headers=operator_headers,
+        json={"marketplace_product_id": "mapping-marketplace-item"},
+    )
+    assert blocked.status_code == 403
+
+    mapped = client.patch(
+        f"/api/admin/supplier-catalogue/products/{supplier_product_id}/mapping",
+        headers=admin_headers,
+        json={"marketplace_product_id": "mapping-marketplace-item"},
+    )
+    assert mapped.status_code == 200
+    assert mapped.json()["marketplace_product_id"] == "mapping-marketplace-item"
+
+    unmapped = client.patch(
+        f"/api/admin/supplier-catalogue/products/{supplier_product_id}/mapping",
+        headers=admin_headers,
+        json={"marketplace_product_id": None},
+    )
+    assert unmapped.status_code == 200
+    assert unmapped.json()["marketplace_product_id"] is None
+
+
 def test_supplier_catalogue_creation_requires_super_admin():
     reset_db()
     with SessionLocal() as db:
