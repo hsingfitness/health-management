@@ -1,9 +1,10 @@
+import stripe
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.orm import Session
 
 from ..config import settings
 from ..database import get_db
-from ..deps import get_current_user, require_permission
+from ..deps import get_current_user, require_permission, require_role
 from ..models import Order, Product, User
 from ..schemas import AdminProductOut, ProductCreate, ProductOut, ProductUpdate
 
@@ -172,6 +173,114 @@ def update_product(
     db.commit()
     db.refresh(product)
     return product
+
+
+def _stripe_lookup_key(product: Product) -> str:
+    return f"hm_catalog_{product.id}_aud_v1"
+
+
+def _price_matches_catalog(price_obj, product: Product) -> bool:
+    return (
+        bool(price_obj.get("active"))
+        and price_obj.get("type") == "one_time"
+        and price_obj.get("currency") == "aud"
+        and price_obj.get("unit_amount") == round(float(product.price) * 100)
+    )
+
+
+@router.get("/admin/products/stripe-prices/preview")
+def preview_stripe_price_sync(
+    db: Session = Depends(get_db),
+    _current_user: User = Depends(require_role("super_admin")),
+):
+    if not settings.STRIPE_SECRET_KEY:
+        raise HTTPException(status_code=503, detail="Stripe secret key is not configured on the backend.")
+    key = settings.STRIPE_SECRET_KEY
+    if not (key.startswith("sk_test_") or key.startswith("sk_live_")):
+        raise HTTPException(status_code=503, detail="The configured Stripe secret key has an unrecognised mode.")
+    products = db.query(Product).order_by(Product.sort_order.asc(), Product.id.asc()).all()
+    missing = [p for p in products if not p.stripe_price_id]
+    return {
+        "mode": "live" if key.startswith("sk_live_") else "test",
+        "currency": "AUD",
+        "total_products": len(products),
+        "missing_price_ids": len(missing),
+        "already_configured": len(products) - len(missing),
+        "products_remain_hidden": True,
+        "payment_links_required": False,
+    }
+
+
+@router.post("/admin/products/stripe-prices/sync")
+def sync_stripe_prices(
+    db: Session = Depends(get_db),
+    _current_user: User = Depends(require_role("super_admin")),
+):
+    """Create/reuse one-time AUD Prices for the catalogue; never publish products."""
+    if not settings.STRIPE_SECRET_KEY:
+        raise HTTPException(status_code=503, detail="Stripe secret key is not configured on the backend.")
+    key = settings.STRIPE_SECRET_KEY
+    if not (key.startswith("sk_test_") or key.startswith("sk_live_")):
+        raise HTTPException(status_code=503, detail="The configured Stripe secret key has an unrecognised mode.")
+
+    stripe.api_key = key
+    products = db.query(Product).order_by(Product.sort_order.asc(), Product.id.asc()).all()
+    created = 0
+    reused = 0
+    errors = []
+
+    for product in products:
+        expected_amount = round(float(product.price) * 100)
+        try:
+            if product.stripe_price_id:
+                price_obj = stripe.Price.retrieve(product.stripe_price_id)
+                if not _price_matches_catalog(price_obj, product):
+                    errors.append({"product_id": product.id, "reason": "Existing Stripe Price does not match the active one-time AUD catalogue price."})
+                    continue
+                reused += 1
+                continue
+
+            lookup_key = _stripe_lookup_key(product)
+            matches = stripe.Price.list(lookup_keys=[lookup_key], limit=1).data
+            if matches:
+                price_obj = matches[0]
+                if not _price_matches_catalog(price_obj, product):
+                    errors.append({"product_id": product.id, "reason": "A Stripe Price with this catalogue lookup key exists but does not match the current price."})
+                    continue
+                reused += 1
+            else:
+                price_obj = stripe.Price.create(
+                    currency="aud",
+                    unit_amount=expected_amount,
+                    product_data={
+                        "name": product.name,
+                        "active": True,
+                        "metadata": {"catalog_product_id": product.id},
+                    },
+                    lookup_key=lookup_key,
+                    metadata={"catalog_product_id": product.id, "catalog_currency": "aud"},
+                    idempotency_key=f"health-management-price-{product.id}-aud-v1",
+                )
+                if not _price_matches_catalog(price_obj, product):
+                    errors.append({"product_id": product.id, "reason": "Stripe returned a Price that did not match the catalogue."})
+                    continue
+                created += 1
+
+            product.stripe_price_id = price_obj.id
+            db.commit()
+        except stripe.error.StripeError:
+            db.rollback()
+            errors.append({"product_id": product.id, "reason": "Stripe could not create or verify this Price. Check the Stripe account and API permissions."})
+
+    return {
+        "mode": "live" if key.startswith("sk_live_") else "test",
+        "currency": "AUD",
+        "created": created,
+        "reused": reused,
+        "errors": errors,
+        "products_remain_hidden": True,
+        "payment_links_required": False,
+    }
 
 
 @router.delete("/admin/products/{product_id}", status_code=status.HTTP_204_NO_CONTENT)
