@@ -40,6 +40,15 @@ def _normalise_company(value: str) -> str:
     return " ".join(value.split())
 
 
+def _optional_bool(value: str | None):
+    raw = (value or "").strip().casefold()
+    if raw in {"yes", "true", "1", "available"}:
+        return True
+    if raw in {"no", "false", "0", "unavailable"}:
+        return False
+    return None
+
+
 def _safe_http_url(value: str | None) -> str | None:
     value = (value or "").strip()
     if not value:
