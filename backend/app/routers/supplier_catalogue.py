@@ -122,7 +122,7 @@ def _catalogue_csv_preview(payload: SupplierCatalogueCSVImportRequest, db: Sessi
             "errors": errors,
             "warnings": warnings,
             "will_import": not errors,
-            "has_offer": price is not None or moq is not None or bool(row.get("delivery_method")),
+            "has_offer": price is not None or moq is not None or min_value is not None or bool(row.get("delivery_method")) or lead_time_days is not None,
             "payload": {
                 "supplier_id": payload.supplier_id,
                 "supplier_sku": sku,
