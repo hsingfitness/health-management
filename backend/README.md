@@ -32,6 +32,17 @@ signup/login (JWT-based), Stripe checkout, and rule-based assessment report gene
 ```
 This matches what `js/auth.js` in the frontend already expects.
 
+## Assessment safety boundary
+
+The assessment endpoint is a simple keyword-based wellness summary, not a
+clinical triage system, diagnostic tool, or validated risk model. It must not
+label unmatched symptoms as "low risk": an unmatched description is returned
+as "Not assessed", with an explicit warning that no keyword match does not
+rule out illness. Matched terms are only prompts for seeking professional
+review; they do not determine medical severity. The paid tier does not use a
+validated clinical model or AI model. Do not market this feature as medical
+risk prediction, diagnosis, or personalised clinical assessment.
+
 ## Local development
 
 ```bash
