@@ -550,3 +550,65 @@ def test_checkout_does_not_disclose_stripe_exception_details(monkeypatch):
     assert response.json()["detail"] == "Payment provider error. Please try again later."
     assert "stripe.internal.example" not in response.text
     assert "sk_live_sensitive" not in response.text
+
+
+def test_stripe_webhook_only_marks_settled_payments_as_paid(monkeypatch):
+    reset_db()
+
+    from app.routers import payments as payments_router
+    from app.config import settings
+
+    with SessionLocal() as db:
+        unpaid_order = Order(
+            items=[{"id": "test-item", "name": "Test Item", "qty": 1, "price": 12.50}],
+            amount_total=12.50,
+            currency="usd",
+            status="pending",
+            stripe_session_id="cs_test_delayed",
+        )
+        paid_order = Order(
+            items=[{"id": "test-item", "name": "Test Item", "qty": 1, "price": 12.50}],
+            amount_total=12.50,
+            currency="usd",
+            status="pending",
+            stripe_session_id="cs_test_paid",
+        )
+        db.add_all([unpaid_order, paid_order])
+        db.commit()
+        unpaid_id, paid_id = unpaid_order.id, paid_order.id
+
+    monkeypatch.setattr(settings, "STRIPE_WEBHOOK_SECRET", "whsec_test_placeholder")
+    event_holder = {"event": None}
+    monkeypatch.setattr(
+        payments_router.stripe.Webhook,
+        "construct_event",
+        lambda *args, **kwargs: event_holder["event"],
+    )
+
+    event_holder["event"] = {
+        "type": "checkout.session.completed",
+        "data": {"object": {"id": "cs_test_delayed", "payment_status": "unpaid"}},
+    }
+    unpaid_response = client.post(
+        "/api/payments/webhook",
+        content=b"{}",
+        headers={"stripe-signature": "test-signature"},
+    )
+    assert unpaid_response.status_code == 200
+
+    with SessionLocal() as db:
+        assert db.query(Order).filter(Order.id == unpaid_id).one().status == "pending"
+
+    event_holder["event"] = {
+        "type": "checkout.session.async_payment_succeeded",
+        "data": {"object": {"id": "cs_test_paid", "payment_status": "paid"}},
+    }
+    paid_response = client.post(
+        "/api/payments/webhook",
+        content=b"{}",
+        headers={"stripe-signature": "test-signature"},
+    )
+    assert paid_response.status_code == 200
+
+    with SessionLocal() as db:
+        assert db.query(Order).filter(Order.id == paid_id).one().status == "paid"
