@@ -144,28 +144,77 @@
         const save = document.createElement("button");
         save.type = "button";
         save.className = "button button-primary";
-        save.textContent = "Download to this computer and confirm receipt";
-        save.addEventListener("click", () => {
-            const file = {
-                submission_id: message.submission_id,
-                received_at: message.received_at,
-                tier: message.tier,
-                data: message.data
-            };
-            const blob = new Blob([JSON.stringify(file, null, 2)], { type: "application/json" });
-            const url = URL.createObjectURL(blob);
-            const link = document.createElement("a");
-            link.href = url;
-            link.download = "health-submission-" + message.submission_id + ".json";
-            document.body.appendChild(link);
-            link.click();
-            link.remove();
-            URL.revokeObjectURL(url);
-            if (socket.readyState === WebSocket.OPEN) {
-                socket.send(JSON.stringify({ type: "ack", submission_id: message.submission_id }));
+        save.textContent = "Download encrypted file to this computer";
+        save.addEventListener("click", async () => {
+            const passphrase = document.getElementById("local-health-passphrase").value;
+            if (passphrase.length < 12) {
+                alert("Enter a passphrase of at least 12 characters before saving.");
+                return;
+            }
+            if (!window.crypto || !window.crypto.subtle) {
+                alert("This browser does not support secure local file encryption. The submission has not been acknowledged.");
+                return;
             }
             save.disabled = true;
-            save.textContent = "Download initiated — receipt confirmed";
+            save.textContent = "Encrypting…";
+            try {
+                const file = {
+                    submission_id: message.submission_id,
+                    received_at: message.received_at,
+                    tier: message.tier,
+                    data: message.data
+                };
+                const encoder = new TextEncoder();
+                const salt = crypto.getRandomValues(new Uint8Array(16));
+                const iv = crypto.getRandomValues(new Uint8Array(12));
+                const material = await crypto.subtle.importKey("raw", encoder.encode(passphrase), "PBKDF2", false, ["deriveKey"]);
+                const key = await crypto.subtle.deriveKey(
+                    { name: "PBKDF2", salt, iterations: 310000, hash: "SHA-256" },
+                    material,
+                    { name: "AES-GCM", length: 256 },
+                    false,
+                    ["encrypt"]
+                );
+                const ciphertext = await crypto.subtle.encrypt(
+                    { name: "AES-GCM", iv },
+                    key,
+                    encoder.encode(JSON.stringify(file))
+                );
+                const toBase64 = (value) => {
+                    const bytes = value instanceof ArrayBuffer ? new Uint8Array(value) : value;
+                    let binary = "";
+                    bytes.forEach((byte) => { binary += String.fromCharCode(byte); });
+                    return btoa(binary);
+                };
+                const encryptedFile = {
+                    format: "HM-ENCRYPTED-HEALTH-SUBMISSION",
+                    version: 1,
+                    cipher: "AES-256-GCM",
+                    kdf: "PBKDF2-SHA256",
+                    iterations: 310000,
+                    salt: toBase64(salt),
+                    iv: toBase64(iv),
+                    ciphertext: toBase64(ciphertext)
+                };
+                const blob = new Blob([JSON.stringify(encryptedFile, null, 2)], { type: "application/json" });
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement("a");
+                link.href = url;
+                link.download = "health-submission-" + message.submission_id + ".encrypted.json";
+                document.body.appendChild(link);
+                link.click();
+                link.remove();
+                setTimeout(() => URL.revokeObjectURL(url), 1000);
+                if (socket.readyState === WebSocket.OPEN) {
+                    socket.send(JSON.stringify({ type: "ack", submission_id: message.submission_id }));
+                }
+                message.data = null;
+                save.textContent = "Encrypted download initiated — receipt confirmed";
+            } catch (err) {
+                alert("Encryption failed. No submission was acknowledged. " + (err.message || ""));
+                save.disabled = false;
+                save.textContent = "Download encrypted file to this computer";
+            }
         });
         card.appendChild(heading);
         card.appendChild(save);
