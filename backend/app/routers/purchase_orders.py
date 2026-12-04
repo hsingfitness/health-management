@@ -1,0 +1,174 @@
+from datetime import datetime
+
+from fastapi import APIRouter, Depends, HTTPException, status
+from sqlalchemy.orm import Session
+
+from ..database import get_db
+from ..deps import require_role
+from ..models import Order, Supplier, SupplierOffer, SupplierProduct, SupplierPurchaseOrder, User
+from ..schemas import SupplierPurchaseOrderCreate, SupplierPurchaseOrderOut, SupplierPurchaseOrderStatusUpdate
+
+router = APIRouter(prefix="/admin/purchase-orders", tags=["supplier-purchase-orders"])
+
+
+def _serialize(po: SupplierPurchaseOrder, supplier: Supplier) -> dict:
+    return {
+        "id": po.id,
+        "order_id": po.order_id,
+        "supplier_id": po.supplier_id,
+        "supplier_name": supplier.company_name,
+        "items": po.items or [],
+        "currency": po.currency,
+        "amount_total": float(po.amount_total or 0),
+        "status": po.status,
+        "supplier_reference": po.supplier_reference,
+        "submitted_at": po.submitted_at,
+        "acknowledged_at": po.acknowledged_at,
+        "fulfilled_at": po.fulfilled_at,
+        "notes": po.notes,
+        "created_at": po.created_at,
+        "updated_at": po.updated_at,
+    }
+
+
+@router.get("", response_model=list[SupplierPurchaseOrderOut])
+def list_purchase_orders(
+    db: Session = Depends(get_db),
+    _admin: User = Depends(require_role("super_admin")),
+):
+    rows = (
+        db.query(SupplierPurchaseOrder, Supplier)
+        .join(Supplier, Supplier.id == SupplierPurchaseOrder.supplier_id)
+        .order_by(SupplierPurchaseOrder.created_at.desc())
+        .all()
+    )
+    return [_serialize(po, supplier) for po, supplier in rows]
+
+
+@router.post("", response_model=SupplierPurchaseOrderOut, status_code=status.HTTP_201_CREATED)
+def create_purchase_order(
+    payload: SupplierPurchaseOrderCreate,
+    db: Session = Depends(get_db),
+    _admin: User = Depends(require_role("super_admin")),
+):
+    order = db.query(Order).filter(Order.id == payload.order_id).first()
+    if not order:
+        raise HTTPException(status_code=404, detail="Customer order not found.")
+    if order.status != "paid":
+        raise HTTPException(status_code=409, detail="Supplier purchase orders can only be created for paid customer orders.")
+    supplier = db.query(Supplier).filter(Supplier.id == payload.supplier_id, Supplier.archived_at.is_(None)).first()
+    if not supplier:
+        raise HTTPException(status_code=404, detail="Active supplier not found.")
+
+    existing = db.query(SupplierPurchaseOrder).filter(
+        SupplierPurchaseOrder.order_id == order.id,
+        SupplierPurchaseOrder.supplier_id == supplier.id,
+    ).first()
+    if existing:
+        raise HTTPException(status_code=409, detail="A purchase order already exists for this customer order and supplier.")
+
+    product_ids = [line.supplier_product_id for line in payload.lines]
+    if len(set(product_ids)) != len(product_ids):
+        raise HTTPException(status_code=422, detail="Duplicate supplier products are not allowed; combine their quantities.")
+    products = db.query(SupplierProduct).filter(
+        SupplierProduct.id.in_(product_ids),
+        SupplierProduct.supplier_id == supplier.id,
+        SupplierProduct.is_available.is_(True),
+    ).all()
+    by_id = {product.id: product for product in products}
+    if len(by_id) != len(product_ids):
+        raise HTTPException(status_code=422, detail="Every line must reference an available product belonging to the selected supplier.")
+
+    items = []
+    total = 0.0
+    for line in payload.lines:
+        product = by_id[line.supplier_product_id]
+        offer = (
+            db.query(SupplierOffer)
+            .filter(
+                SupplierOffer.supplier_product_id == product.id,
+                SupplierOffer.status == "confirmed",
+                SupplierOffer.currency == "AUD",
+                SupplierOffer.wholesale_price.is_not(None),
+            )
+            .order_by(SupplierOffer.last_confirmed_at.desc().nullslast(), SupplierOffer.updated_at.desc())
+            .first()
+        )
+        if not offer:
+            raise HTTPException(status_code=409, detail=f"No confirmed AUD wholesale offer is available for {product.name}.")
+        if offer.valid_until and offer.valid_until < datetime.utcnow():
+            raise HTTPException(status_code=409, detail=f"The confirmed wholesale offer has expired for {product.name}.")
+        if offer.valid_from and offer.valid_from > datetime.utcnow():
+            raise HTTPException(status_code=409, detail=f"The wholesale offer is not yet valid for {product.name}.")
+        if offer.minimum_order_quantity and line.quantity < float(offer.minimum_order_quantity):
+            raise HTTPException(status_code=422, detail=f"Quantity is below the supplier minimum for {product.name}.")
+        unit_price = float(offer.wholesale_price)
+        line_total = unit_price * line.quantity
+        if offer.minimum_order_value and line_total < float(offer.minimum_order_value):
+            raise HTTPException(status_code=422, detail=f"Line value is below the supplier minimum order value for {product.name}.")
+        items.append({
+            "supplier_product_id": product.id,
+            "supplier_sku": product.supplier_sku,
+            "name": product.name,
+            "brand": product.brand,
+            "pack_size": product.pack_size,
+            "quantity": line.quantity,
+            "order_unit": offer.order_unit,
+            "unit_price": unit_price,
+            "line_total": round(line_total, 4),
+            "price_includes_gst": offer.price_includes_gst,
+            "offer_id": offer.id,
+        })
+        total += line_total
+
+    po = SupplierPurchaseOrder(
+        order_id=order.id,
+        supplier_id=supplier.id,
+        items=items,
+        currency="AUD",
+        amount_total=round(total, 4),
+        status="draft",
+        notes=payload.notes,
+    )
+    db.add(po)
+    db.commit()
+    db.refresh(po)
+    return _serialize(po, supplier)
+
+
+@router.patch("/{purchase_order_id}/status", response_model=SupplierPurchaseOrderOut)
+def update_purchase_order_status(
+    purchase_order_id: str,
+    payload: SupplierPurchaseOrderStatusUpdate,
+    db: Session = Depends(get_db),
+    _admin: User = Depends(require_role("super_admin")),
+):
+    po = db.query(SupplierPurchaseOrder).filter(SupplierPurchaseOrder.id == purchase_order_id).first()
+    if not po:
+        raise HTTPException(status_code=404, detail="Supplier purchase order not found.")
+    allowed = {
+        "draft": {"submitted", "cancelled"},
+        "submitted": {"acknowledged", "cancelled"},
+        "acknowledged": {"fulfilled", "cancelled"},
+        "fulfilled": set(),
+        "cancelled": set(),
+    }
+    if payload.status != po.status and payload.status not in allowed.get(po.status, set()):
+        raise HTTPException(status_code=409, detail=f"Invalid purchase-order transition: {po.status} to {payload.status}.")
+    if payload.status != po.status:
+        now = datetime.utcnow()
+        po.status = payload.status
+        if payload.status == "submitted":
+            po.submitted_at = now
+        elif payload.status == "acknowledged":
+            po.acknowledged_at = now
+        elif payload.status == "fulfilled":
+            po.fulfilled_at = now
+    if "supplier_reference" in payload.model_fields_set:
+        po.supplier_reference = payload.supplier_reference
+    if "notes" in payload.model_fields_set:
+        po.notes = payload.notes
+    db.commit()
+    db.refresh(po)
+    supplier = db.query(Supplier).filter(Supplier.id == po.supplier_id).first()
+    return _serialize(po, supplier)
