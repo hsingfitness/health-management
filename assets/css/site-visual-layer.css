@@ -1,0 +1,220 @@
+/* =========================================================
+   HEALTH MANAGEMENT — VISUAL LAYER
+   Shared art direction for home, marketplace and fitness.
+========================================================= */
+:root {
+  --hm-ink: #17324d;
+  --hm-teal: #087f70;
+  --hm-mint: #e8f5f1;
+  --hm-line: #dce9e7;
+  --hm-shadow: 0 22px 55px rgba(22, 55, 72, .09);
+}
+body {
+  background-image: radial-gradient(circle at 8% 16%, rgba(14,145,120,.035), transparent 23rem);
+}
+header {
+  backdrop-filter: blur(16px);
+  background: rgba(255,255,255,.91);
+  box-shadow: 0 5px 22px rgba(22,55,72,.035);
+}
+.brand-logo {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 14px;
+  background: linear-gradient(145deg,#e8f6f1,#f4faf8);
+  box-shadow: inset 0 0 0 1px rgba(8,127,112,.10);
+}
+.brand-logo svg { width: 27px; height: 27px; }
+nav a, .btn-cart, .btn-login, .btn-language { transition: color .22s ease, background .22s ease, transform .22s ease, box-shadow .22s ease; }
+.btn-login:hover { transform: translateY(-2px); box-shadow: 0 9px 22px rgba(8,127,112,.2); }
+.btn-cart:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(8,127,112,.12); }
+
+section { position: relative; }
+.section-heading { margin-bottom: 38px; }
+.section-heading h2 { color: var(--hm-ink); letter-spacing: -.035em; }
+.section-heading::after {
+  content: "";
+  display: block;
+  width: 54px;
+  height: 4px;
+  margin: 15px auto 0;
+  border-radius: 4px;
+  background: linear-gradient(90deg,#0a8c78,#a4d8c9);
+}
+.process-section {
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 12% 10%, rgba(14,145,120,.09), transparent 28rem),
+    linear-gradient(180deg,#f6faf9,#eef6f4);
+}
+.process-section::before {
+  content: "";
+  position: absolute;
+  inset: 28px 3%;
+  border: 1px solid rgba(8,127,112,.07);
+  border-radius: 34px;
+  pointer-events: none;
+}
+.process-grid {
+  position: relative;
+  padding: clamp(18px,3vw,34px);
+  border: 1px solid rgba(207,226,221,.9);
+  border-radius: 28px;
+  background: rgba(255,255,255,.8);
+  box-shadow: var(--hm-shadow);
+  backdrop-filter: blur(10px);
+}
+.process-node, .journey-card, .marketplace-notice, .control-card, .flow-card {
+  transition: transform .28s ease, box-shadow .28s ease, border-color .28s ease;
+}
+.process-node {
+  border: 1px solid #dcebe6;
+  border-radius: 17px;
+  background: linear-gradient(145deg,#fff,#f7fbfa);
+  box-shadow: 0 8px 20px rgba(23,50,77,.045);
+}
+.process-node:hover, .journey-card:hover, .control-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 18px 38px rgba(23,50,77,.10);
+}
+.process-node__icon { filter: saturate(.82); }
+#journey {
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 88% 18%, rgba(8,127,112,.07), transparent 25rem),
+    #fbfcfd;
+}
+.journey-card {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid #e0e9eb;
+  border-radius: 24px;
+  background: linear-gradient(155deg,#fff 0%,#fbfdfd 100%);
+  box-shadow: 0 12px 34px rgba(23,50,77,.055);
+}
+.journey-card::before {
+  content: "";
+  position: absolute;
+  width: 180px;
+  height: 180px;
+  right: -90px;
+  top: -90px;
+  border: 1px solid rgba(8,127,112,.13);
+  border-radius: 50%;
+  box-shadow: 0 0 0 18px rgba(8,127,112,.025),0 0 0 38px rgba(8,127,112,.018);
+  pointer-events: none;
+}
+.featured-card {
+  border-color: rgba(8,127,112,.28);
+  box-shadow: 0 18px 46px rgba(8,127,112,.10);
+}
+.featured-card::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 4px;
+  background: linear-gradient(90deg,#087f70,#8ccdbb);
+}
+footer {
+  background: #132e43;
+  color: rgba(255,255,255,.8);
+}
+footer p, footer a { color: rgba(255,255,255,.75); }
+footer a:hover { color: #fff; }
+
+.marketplace-hero, .page-hero {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background:
+    radial-gradient(ellipse at 82% 40%,rgba(24,155,128,.16),transparent 32%),
+    radial-gradient(ellipse at 6% 100%,rgba(73,119,155,.09),transparent 30%),
+    linear-gradient(120deg,#f7fbfa,#edf6f3 55%,#f7fafc);
+}
+.marketplace-hero::before, .page-hero::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  width: 380px;
+  height: 380px;
+  right: -125px;
+  top: -190px;
+  border: 1px solid rgba(8,127,112,.12);
+  border-radius: 50%;
+  box-shadow: 0 0 0 32px rgba(8,127,112,.025),0 0 0 66px rgba(8,127,112,.018);
+}
+.marketplace-hero__row { align-items: center; gap: 34px; }
+.marketplace-hero__copy h1, .page-hero h1, .page-hero h2 {
+  color: var(--hm-ink);
+  letter-spacing: -.055em;
+}
+.marketplace-hero__copy p, .page-hero p {
+  max-width: 680px;
+  color: #5b7180;
+  line-height: 1.8;
+}
+.marketplace-notice {
+  border: 1px solid rgba(194,222,213,.95);
+  border-radius: 20px;
+  background: rgba(255,255,255,.76);
+  box-shadow: 0 14px 34px rgba(23,50,77,.06);
+  backdrop-filter: blur(10px);
+}
+.marketplace-notice:hover { transform: translateY(-3px); box-shadow: var(--hm-shadow); }
+.marketplace-section { background: #fbfcfd; }
+.category-pill {
+  border-radius: 999px !important;
+  transition: transform .2s ease, box-shadow .2s ease, background .2s ease;
+}
+.category-pill:hover { transform: translateY(-2px); box-shadow: 0 7px 18px rgba(8,127,112,.10); }
+.product-card, .marketplace-card, .product-item {
+  overflow: hidden;
+  border-radius: 20px;
+  box-shadow: 0 10px 28px rgba(23,50,77,.055);
+  transition: transform .25s ease, box-shadow .25s ease;
+}
+.product-card:hover, .marketplace-card:hover, .product-item:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 20px 40px rgba(23,50,77,.11);
+}
+.page-hero .container { position: relative; z-index: 1; }
+.page-hero .container::after {
+  content: "";
+  display: block;
+  width: 68px;
+  height: 4px;
+  margin-top: 22px;
+  border-radius: 4px;
+  background: linear-gradient(90deg,#087f70,#a6d8c9);
+}
+.fitness-hero-art {
+  position: absolute;
+  z-index: 0;
+  width: min(37vw,390px);
+  height: auto;
+  right: max(4vw,calc((100vw - 1200px)/2));
+  top: 50%;
+  transform: translateY(-50%);
+  opacity: .96;
+  filter: drop-shadow(0 18px 30px rgba(23,50,77,.12));
+  pointer-events: none;
+}
+.page-hero:has(.fitness-hero-art) .container { max-width: 1200px; padding-right: min(39vw,450px); }
+@media (max-width: 760px) {
+  .fitness-hero-art { width: 190px; right: 12px; top: auto; bottom: 0; transform: none; opacity: .25; }
+  .page-hero:has(.fitness-hero-art) .container { padding-right: 28px; }
+  .process-section::before { inset: 12px 3%; }
+  .process-grid { border-radius: 20px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hero-system-art .orbit { animation: hm-orbit-drift 32s linear infinite; transform-origin: 310px 246px; }
+  .hero-system-art .node-core { animation: hm-node-pulse 3.6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+  .fitness-hero-art .art-orbit { animation: hm-orbit-drift 34s linear infinite; transform-origin: center; }
+}
+@keyframes hm-orbit-drift { to { transform: rotate(360deg); } }
+@keyframes hm-node-pulse { 0%,100% { opacity: .72; } 50% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
