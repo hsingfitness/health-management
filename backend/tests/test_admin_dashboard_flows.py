@@ -351,7 +351,7 @@ def test_supplier_crud_filter_and_archive_permissions():
 
 def test_supplier_csv_preview_and_import_skip_duplicates_and_unsafe_status_claims():
     reset_db()
-    csv_text = """company_name,segment,state,location,public_contact_route,source_url,fit_reason,verification_status,contact_status
+    csv_text = "\ufeff" + """company_name,segment,state,location,public_contact_route,source_url,fit_reason,verification_status,contact_status
 Example Nutraceuticals,Contract manufacturer,NSW,Sydney,Official company website,https://example.com,Potential contract manufacturing partner,Verify official site and capabilities,Not contacted
 Example Nutraceuticals,Contract manufacturer,NSW,Sydney,Official company website,https://example.com,Duplicate row,Verified,Not contacted
 ,Brand owner,VIC,Melbourne,https://example.org/contact,https://example.org,Missing company,Verified,Not contacted
@@ -384,6 +384,8 @@ Example Nutraceuticals,Contract manufacturer,NSW,Sydney,Official company website
     assert first["contact_status"] == "researching"
     assert "Fit rationale:" in first["notes"]
     assert "Public contact route:" in first["notes"]
+    assert "\\n" not in first["notes"]
+    assert "\n" in first["notes"]
 
     assert client.post(
         "/api/admin/suppliers/import",
@@ -907,6 +909,65 @@ def test_manual_supplier_product_rejects_non_http_or_credentialed_urls():
         json={**base, "product_url": "https://supplier.example/products/item"},
     )
     assert valid.status_code == 201
+
+
+
+def test_supplier_catalogue_csv_import_handles_utf8_bom_and_keeps_offer_unconfirmed():
+    reset_db()
+    with SessionLocal() as db:
+        admin = create_admin(db, email="supplier-catalogue-csv-admin@example.com")
+        supplier = Supplier(
+            company_name="BOM Catalogue Supplier",
+            website="https://bom-supplier.example",
+            segment="wholesaler",
+            country="Australia",
+            product_categories=["food"],
+        )
+        db.add(supplier)
+        db.commit()
+        db.refresh(supplier)
+        headers = auth_headers(admin.id)
+        supplier_id = supplier.id
+
+    csv_text = "\ufeff" + (
+        "product_name,supplier_sku,product_type,wholesale_price,price_includes_gst,minimum_order_quantity,order_unit\\n"
+        "Organic Oat Flour,OAT-001,food,12.50,yes,5,1 kg bag"
+    )
+    preview = client.post(
+        "/api/admin/supplier-catalogue/import/preview",
+        headers=headers,
+        json={"supplier_id": supplier_id, "csv_text": csv_text},
+    )
+    assert preview.status_code == 200
+    assert preview.json()["ready_count"] == 1
+    assert preview.json()["offer_count"] == 1
+
+    imported = client.post(
+        "/api/admin/supplier-catalogue/import",
+        headers=headers,
+        json={"supplier_id": supplier_id, "csv_text": csv_text},
+    )
+    assert imported.status_code == 200
+    assert imported.json()["imported_products"] == 1
+    assert imported.json()["imported_offers"] == 1
+
+    products = client.get(
+        "/api/admin/supplier-catalogue/products?supplier_id=" + supplier_id,
+        headers=headers,
+    )
+    assert products.status_code == 200
+    assert len(products.json()) == 1
+    assert products.json()[0]["name"] == "Organic Oat Flour"
+    assert products.json()[0]["regulatory_status"] == "not_assessed"
+
+    offers = client.get(
+        "/api/admin/supplier-catalogue/offers",
+        headers=headers,
+    )
+    assert offers.status_code == 200
+    assert len(offers.json()) == 1
+    assert offers.json()[0]["status"] == "unconfirmed"
+    assert offers.json()[0]["price_includes_gst"] is True
 
 
 def test_supplier_catalogue_product_and_offer_workflow():
