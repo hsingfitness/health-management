@@ -115,6 +115,7 @@ def create_purchase_order(
                 SupplierOffer.status == "confirmed",
                 SupplierOffer.currency == "AUD",
                 SupplierOffer.wholesale_price.is_not(None),
+                SupplierOffer.last_confirmed_at.is_not(None),
             )
             .order_by(SupplierOffer.last_confirmed_at.desc().nullslast(), SupplierOffer.updated_at.desc())
             .first()
