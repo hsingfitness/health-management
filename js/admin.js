@@ -966,7 +966,7 @@
         const tbody = document.getElementById("orders-tbody");
 
         if (!orders.length) {
-            tbody.innerHTML = '<tr><td colspan="6" class="admin-table__loading">No orders yet.</td></tr>';
+            tbody.innerHTML = '<tr><td colspan="7" class="admin-table__loading">No orders yet.</td></tr>';
             return;
         }
 
@@ -996,6 +996,16 @@
                     <td>
                         <select class="admin-delivery-select">${options}</select>
                     </td>
+                    <td>
+                        <div class="admin-shipment-fields">
+                            <input class="admin-shipping-carrier" aria-label="Shipping carrier" placeholder="Carrier" value="${escapeHtml(o.shipping_carrier || "")}">
+                            <input class="admin-tracking-number" aria-label="Tracking number" placeholder="Tracking number" value="${escapeHtml(o.tracking_number || "")}">
+                            <input class="admin-tracking-url" aria-label="Tracking URL" placeholder="HTTPS tracking URL" value="${escapeHtml(o.tracking_url || "")}">
+                            <button type="button" class="button button-outline admin-save-shipment-btn">Save tracking</button>
+                        </div>
+                        ${o.shipped_at ? '<small class="admin-muted">Shipped: ' + new Date(o.shipped_at).toLocaleString() + '</small>' : ''}
+                        ${o.delivered_at ? '<small class="admin-muted">Delivered: ' + new Date(o.delivered_at).toLocaleString() + '</small>' : ''}
+                    </td>
                 </tr>`;
             })
             .join("");
@@ -1010,7 +1020,28 @@
                     });
                 } catch (err) {
                     alert(err.message);
+                    await initOrders();
                 }
+            });
+        });
+
+        tbody.querySelectorAll(".admin-save-shipment-btn").forEach((button) => {
+            button.addEventListener("click", async (e) => {
+                const row = e.target.closest("tr");
+                const id = row.dataset.id;
+                const payload = {
+                    delivery_status: row.querySelector(".admin-delivery-select").value,
+                    shipping_carrier: row.querySelector(".admin-shipping-carrier").value.trim() || null,
+                    tracking_number: row.querySelector(".admin-tracking-number").value.trim() || null,
+                    tracking_url: row.querySelector(".admin-tracking-url").value.trim() || null
+                };
+                try {
+                    await authedRequest("/admin/orders/" + encodeURIComponent(id) + "/delivery", {
+                        method: "PATCH", body: JSON.stringify(payload)
+                    });
+                    button.textContent = "Saved";
+                    setTimeout(() => { button.textContent = "Save tracking"; }, 1600);
+                } catch (err) { alert(err.message); }
             });
         });
     }
