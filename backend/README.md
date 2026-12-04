@@ -161,3 +161,16 @@ Run backend tests locally:
 cd backend
 pytest -q
 ```
+
+
+### CSV supplier import
+
+- `POST /api/admin/suppliers/import/preview` accepts JSON `{"csv_text":"..."}` and returns row-level errors, warnings, duplicate candidates, and the normalised record that would be imported.
+- `POST /api/admin/suppliers/import` accepts the same CSV text. It is restricted to super admins and rechecks duplicates immediately before inserting.
+- Limits: 1 MB per file and 200 data rows. The CSV must include `company_name`.
+- Duplicate checks compare normalised company names and website domains against active CRM records, and detect repeated company names within the same file.
+- Duplicate and invalid rows are skipped. Import never marks a supplier as verified or rejected; every imported row starts as `unverified` and `researching`.
+- Unrecognised segment labels fall back to `brand_owner` with a warning. Descriptive text in the CSV's `verification_status` column is retained as a note, not treated as proof of verification.
+- The importer supports the current research CSV headers, including `public_contact_route`, `fit_reason`, and `verification_status`.
+
+The browser dashboard shows the preview first. Only a super admin sees the confirmation action. The backend independently enforces the same permission; hiding the button is not treated as security.
