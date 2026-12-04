@@ -68,6 +68,15 @@
 
         <div id="admin-content" hidden>
 
+            <section id="local-health-intake" class="admin-form" hidden>
+                <h2>Local Health Submission Receiver</h2>
+                <p>Keep this admin dashboard open to receive one-off health submissions. Submissions are held in memory only until you download them to this computer; they are not queued in the website database.</p>
+                <p><strong>Receiver status:</strong> <span id="local-health-receiver-status">Connecting…</span></p>
+                <div id="local-health-inbox" aria-live="polite">
+                    <p class="admin-muted">No pending submissions.</p>
+                </div>
+            </section>
+
             <div class="admin-tabs" role="tablist">
                 <button type="button" class="admin-tab is-active" data-tab="products" role="tab">Products</button>
                 <button type="button" class="admin-tab" data-tab="categories" role="tab">Categories</button>
