@@ -321,6 +321,19 @@ def sync_stripe_prices(
     errors = []
 
     for product in products:
+        # Do not create or attach Stripe Prices for catalogue entries that have
+        # not passed the same supplier/product-readiness gate required for
+        # publication. A hidden placeholder should not create a payable Stripe
+        # object merely because an admin ran a bulk sync.
+        try:
+            _validate_supplier_readiness(db, product.id, product.content_type, True)
+        except HTTPException as exc:
+            errors.append({
+                "product_id": product.id,
+                "reason": f"Not eligible for Stripe price creation: {exc.detail}",
+            })
+            continue
+
         expected_amount = round(float(product.price) * 100)
         try:
             if product.stripe_price_id:
