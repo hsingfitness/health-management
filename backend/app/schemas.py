@@ -340,3 +340,7 @@ class SupplierOut(BaseModel):
 
     class Config:
         from_attributes = True
+
+
+class SupplierCSVImportRequest(BaseModel):
+    csv_text: str = Field(min_length=1, max_length=1_000_000)
