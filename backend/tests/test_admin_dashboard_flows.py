@@ -510,6 +510,7 @@ def test_cors_preflight_does_not_enable_cross_origin_credentials():
 
 def test_database_health_endpoint_checks_live_database():
     reset_db()
+    assert client.head("/").status_code == 200
     response = client.get("/api/health")
     assert response.status_code == 200
     assert response.json() == {"status": "ok", "database": "connected"}
