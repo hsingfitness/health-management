@@ -422,3 +422,39 @@ class SupplierOfferOut(SupplierOfferCreate):
 class SupplierCatalogueCSVImportRequest(BaseModel):
     supplier_id: str = Field(min_length=36, max_length=36)
     csv_text: str = Field(min_length=1, max_length=1_000_000)
+
+
+
+class SupplierPurchaseOrderLineInput(BaseModel):
+    supplier_product_id: str = Field(min_length=36, max_length=36)
+    quantity: float = Field(gt=0, le=100000)
+
+
+class SupplierPurchaseOrderCreate(BaseModel):
+    supplier_id: str = Field(min_length=36, max_length=36)
+    lines: list[SupplierPurchaseOrderLineInput] = Field(min_length=1, max_length=100)
+    notes: str | None = Field(default=None, max_length=2000)
+
+
+class SupplierPurchaseOrderStatusUpdate(BaseModel):
+    status: str = Field(pattern="^(submitted|acknowledged|fulfilled|cancelled)$")
+    supplier_reference: str | None = Field(default=None, max_length=160)
+    notes: str | None = Field(default=None, max_length=2000)
+
+
+class SupplierPurchaseOrderOut(BaseModel):
+    id: str
+    order_id: str
+    supplier_id: str
+    supplier_name: str
+    items: list[dict]
+    currency: str
+    amount_total: float
+    status: str
+    supplier_reference: str | None = None
+    submitted_at: datetime | None = None
+    acknowledged_at: datetime | None = None
+    fulfilled_at: datetime | None = None
+    notes: str | None = None
+    created_at: datetime
+    updated_at: datetime
