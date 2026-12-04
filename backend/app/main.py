@@ -7,7 +7,7 @@ from .config import settings
 from .deps import require_role
 from .models import User
 from .database import Base, SessionLocal, engine, run_column_migrations, run_data_backfills
-from .routers import admin, auth, categories, contact, payments, products, reports, suppliers, supplier_catalogue
+from .routers import admin, auth, categories, contact, payments, products, reports, suppliers, supplier_catalogue, purchase_orders
 from .seed import reorganize_into_health_goals, seed_categories, seed_products
 
 # Creates tables if they don't exist yet. Fine for this project's current size;
@@ -51,6 +51,7 @@ app.include_router(categories.router, prefix="/api")
 app.include_router(admin.router, prefix="/api")
 app.include_router(suppliers.router, prefix="/api")
 app.include_router(supplier_catalogue.router, prefix="/api")
+app.include_router(purchase_orders.router, prefix="/api")
 app.include_router(contact.router, prefix="/api")
 
 
