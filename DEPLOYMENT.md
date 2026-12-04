@@ -8,7 +8,7 @@ already built and tested — this is account setup + a few clicks, not code.
 | Piece                          | Status                                                          |
 |---------------------------------|------------------------------------------------------------------|
 | Frontend (this repo, root)      | ✅ **Already live** via GitHub Pages: `https://hsingfitness.github.io/health-management/` |
-| Backend API (`backend/`)        | ✅ Built and tested locally. ⬜ Not deployed yet.                |
+| Backend API (`backend/`)        | ✅ Code and deployment instructions ready. Live service status must be confirmed in Render. |
 | Database                        | ⬜ No Supabase project created yet.                              |
 | Stripe (combined checkout)      | ⬜ No Stripe keys set. (Note: the site's cart *already* works today via a separate, simpler method — per-product Stripe Payment Links in `js/stripe-links.js`. This backend's combined-cart checkout is an upgrade path, not a blocker.) |
 | Assessment reports               | ✅ Rule-based report generation is built in; no Gemini key needed. |
@@ -59,24 +59,19 @@ while can take 30–60 seconds. Normal, not a bug.
 
 today — see the note in the status table above.
 
-## Step 4 — Connect the frontend to the live backend
+## Step 4 — Confirm the frontend API address
 
-Open `js/auth.js` in this repo and change:
-
-```js
-const API_BASE = "https://YOUR-BACKEND.onrender.com/api";
-```
-
-to your actual Render URL from Step 2, e.g.:
+The current `js/auth.js` already points to:
 
 ```js
-const API_BASE = "https://health-management-api.onrender.com/api";
+const API_BASE = "https://health-management-llck.onrender.com/api";
 ```
 
-Commit and push. Since GitHub Pages is already serving this repo live,
-that's the only change needed — signup, login, the fitness-page gating,
-and the assessment report should all start working within a minute or
-two of the push (GitHub Pages rebuilds automatically).
+Do not replace this with the example URL above. First confirm that this is
+ the Render service you intend to use and that its root health endpoint
+returns `{"status":"ok"}`. If Render gives you a different service URL,
+update `API_BASE` to that service's `/api` address, then commit and push.
+GitHub Pages will publish the frontend change automatically.
 
 ## Step 5 — Test it end to end
 
