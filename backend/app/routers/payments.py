@@ -83,6 +83,7 @@ def _plan_checkout(payload: CheckoutRequest, current_user: User | None):
         }],
         "amount_total": price,
         "currency": "usd",
+        "requires_shipping": False,
     }
 
 
@@ -111,6 +112,7 @@ def _marketplace_checkout(payload: CheckoutRequest, db: Session):
     line_items = []
     order_items = []
     amount_total = 0.0
+    requires_shipping = False
     for product_id, quantity in quantities.items():
         product = by_id[product_id]
         if not product.is_active:
@@ -119,6 +121,8 @@ def _marketplace_checkout(payload: CheckoutRequest, db: Session):
             raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail=f"Stripe Price ID is not configured for product: {product_id}")
         _verify_marketplace_price(product)
         unit_price = float(product.price)
+        if product.content_type != "digital_text":
+            requires_shipping = True
         order_items.append({
             "id": product.id,
             "product_id": product.id,
@@ -127,6 +131,7 @@ def _marketplace_checkout(payload: CheckoutRequest, db: Session):
             "qty": quantity,
             "quantity": quantity,
             "type": "marketplace",
+            "content_type": product.content_type,
         })
         line_items.append({"price": product.stripe_price_id, "quantity": quantity})
         amount_total += unit_price * quantity
@@ -137,6 +142,7 @@ def _marketplace_checkout(payload: CheckoutRequest, db: Session):
         "line_items": line_items,
         "amount_total": amount_total,
         "currency": MARKETPLACE_CURRENCY,
+        "requires_shipping": requires_shipping,
     }
 
 
@@ -174,13 +180,17 @@ def create_checkout_session(
     db.refresh(order)
 
     try:
-        session = stripe.checkout.Session.create(
+        session_options = dict(
             mode="payment",
             line_items=checkout["line_items"],
             success_url=f"{base_url}{_with_order_params(payload.success_path, order)}",
             cancel_url=f"{base_url}{payload.cancel_path if payload.cancel_path.startswith('/') else '/' + payload.cancel_path}",
             metadata={"order_id": str(order.id), "purchase_type": checkout["purchase_type"]},
         )
+        if checkout.get("requires_shipping"):
+            session_options["shipping_address_collection"] = {"allowed_countries": ["AU"]}
+            session_options["phone_number_collection"] = {"enabled": True}
+        session = stripe.checkout.Session.create(**session_options)
     except stripe.error.StripeError as e:
         db.delete(order)
         db.commit()
@@ -196,6 +206,14 @@ def _finalize_order(order: Order, db: Session, session: dict | None = None) -> N
         return
     order.status = "paid"
     if session:
+        shipping_details = session.get("shipping_details")
+        customer_details = session.get("customer_details") or {}
+        if shipping_details:
+            order.shipping_details = {
+                "name": shipping_details.get("name"),
+                "address": shipping_details.get("address") or {},
+                "phone": customer_details.get("phone"),
+            }
         payment_intent = session.get("payment_intent")
         if payment_intent:
             order.stripe_payment_intent_id = payment_intent if isinstance(payment_intent, str) else payment_intent.get("id")
