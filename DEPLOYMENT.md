@@ -39,7 +39,7 @@ you want Row Level Security locked down for production.)
 5. Add these environment variables:
    - `DATABASE_URL` — the Supabase connection string from Step 1
    - `JWT_SECRET` — run `openssl rand -hex 32` locally and paste the output
-   - `FRONTEND_ORIGINS` — `https://hsingfitness.github.io`
+   - `FRONTEND_ORIGINS` — `https://hsingfitness.github.io` (the API uses Bearer-token authentication, not cross-site cookies)
    - `STRIPE_SECRET_KEY` / `STRIPE_WEBHOOK_SECRET` — see Step 3 (optional — skip for now if you just want login/reports working first)
 6. Deploy. You'll get a URL like `https://health-management-api.onrender.com`.
 7. Visit `https://health-management-api.onrender.com/` — you should see
