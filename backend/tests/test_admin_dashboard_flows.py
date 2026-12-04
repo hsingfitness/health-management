@@ -1083,10 +1083,11 @@ def test_supplier_product_marketplace_mapping_is_super_admin_only():
     mapped = client.patch(
         f"/api/admin/supplier-catalogue/products/{supplier_product_id}/mapping",
         headers=admin_headers,
-        json={"marketplace_product_id": "mapping-marketplace-item"},
+        json={"marketplace_product_id": "mapping-marketplace-item", "regulatory_status": "verified_for_scope"},
     )
     assert mapped.status_code == 200
     assert mapped.json()["marketplace_product_id"] == "mapping-marketplace-item"
+    assert mapped.json()["regulatory_status"] == "verified_for_scope"
 
     unmapped = client.patch(
         f"/api/admin/supplier-catalogue/products/{supplier_product_id}/mapping",
