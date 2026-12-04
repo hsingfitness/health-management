@@ -122,6 +122,11 @@ def list_all_orders(
             currency=o.currency,
             status=o.status,
             delivery_status=o.delivery_status,
+            shipping_carrier=o.shipping_carrier,
+            tracking_number=o.tracking_number,
+            tracking_url=o.tracking_url,
+            shipped_at=o.shipped_at,
+            delivered_at=o.delivered_at,
             created_at=o.created_at,
         )
         for o in orders
@@ -139,7 +144,31 @@ def update_delivery_status(
     if not order:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Order not found.")
 
-    order.delivery_status = payload.delivery_status
+    current = order.delivery_status or "pending"
+    target = payload.delivery_status
+    if target != current:
+        if target in {"shipped", "delivered"} and order.status != "paid":
+            raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Only paid orders can be shipped or delivered.")
+        allowed = {"pending": {"shipped", "canceled"}, "shipped": {"delivered"}, "delivered": set(), "canceled": set()}
+        if target not in allowed.get(current, set()):
+            raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=f"Invalid delivery transition: {current} to {target}.")
+        if target == "canceled" and order.status == "paid":
+            raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="A paid order cannot be canceled here. Handle the refund and customer notification separately.")
+        order.delivery_status = target
+        from datetime import datetime
+        if target == "shipped":
+            order.shipped_at = datetime.utcnow()
+        elif target == "delivered":
+            order.delivered_at = datetime.utcnow()
+
+    if "shipping_carrier" in payload.model_fields_set:
+        order.shipping_carrier = payload.shipping_carrier
+    if "tracking_number" in payload.model_fields_set:
+        order.tracking_number = payload.tracking_number
+    if "tracking_url" in payload.model_fields_set:
+        if payload.tracking_url and not payload.tracking_url.startswith("https://"):
+            raise HTTPException(status_code=422, detail="Tracking URL must use HTTPS.")
+        order.tracking_url = payload.tracking_url
     db.commit()
     db.refresh(order)
 
@@ -154,6 +183,11 @@ def update_delivery_status(
         currency=order.currency,
         status=order.status,
         delivery_status=order.delivery_status,
+        shipping_carrier=order.shipping_carrier,
+        tracking_number=order.tracking_number,
+        tracking_url=order.tracking_url,
+        shipped_at=order.shipped_at,
+        delivered_at=order.delivered_at,
         created_at=order.created_at,
     )
 
