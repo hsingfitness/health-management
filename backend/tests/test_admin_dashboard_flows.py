@@ -1112,6 +1112,44 @@ def test_supplier_catalogue_creation_requires_super_admin():
     assert response.status_code == 403
 
 
+def test_supplier_catalogue_csv_rejects_unsafe_product_urls_and_oversized_fields():
+    reset_db()
+    with SessionLocal() as db:
+        admin = create_admin(db, email="supplier-url-validation@example.com")
+        supplier = Supplier(
+            company_name="URL Validation Supplier",
+            segment="wholesaler",
+            country="Australia",
+            product_categories=["food"],
+        )
+        db.add(supplier)
+        db.commit()
+        db.refresh(supplier)
+        headers = auth_headers(admin.id)
+        supplier_id = supplier.id
+
+    csv_text = (
+        "product_name,supplier_sku,product_url,brand\n"
+        "Unsafe Script URL,URL-001,javascript:alert(1),Safe Brand\n"
+        "Unsafe FTP URL,URL-002,ftp://supplier.example/item,Safe Brand\n"
+        "Valid Product,URL-003,https://supplier.example/products/item,Safe Brand\n"
+        "Oversized Brand,URL-004,https://supplier.example/products/other," + ("B" * 161) + "\n"
+    )
+    preview = client.post(
+        "/api/admin/supplier-catalogue/import/preview",
+        headers=headers,
+        json={"supplier_id": supplier_id, "csv_text": csv_text},
+    )
+    assert preview.status_code == 200
+    data = preview.json()
+    assert data["total_rows"] == 4
+    assert data["ready_count"] == 1
+    assert data["error_count"] == 3
+    assert "HTTP or HTTPS" in " ".join(data["rows"][0]["errors"])
+    assert "HTTP or HTTPS" in " ".join(data["rows"][1]["errors"])
+    assert "Brand exceeds 160" in " ".join(data["rows"][3]["errors"])
+
+
 def test_supplier_catalogue_csv_preview_and_import_creates_unconfirmed_offer():
     reset_db()
     with SessionLocal() as db:
