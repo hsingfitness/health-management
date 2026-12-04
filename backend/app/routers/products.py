@@ -175,6 +175,20 @@ def update_product(
     return product
 
 
+
+def _stripe_account_identity(key: str) -> dict:
+    stripe.api_key = key
+    account = stripe.Account.retrieve()
+    expected_livemode = key.startswith("sk_live_")
+    if bool(account.get("livemode")) != expected_livemode:
+        raise HTTPException(status_code=503, detail="Stripe account mode does not match the configured secret key.")
+    business_profile = account.get("business_profile") or {}
+    return {
+        "account_id": account.get("id"),
+        "account_name": business_profile.get("name") or "",
+        "mode": "live" if expected_livemode else "test",
+    }
+
 def _stripe_lookup_key(product: Product) -> str:
     return f"hm_catalog_{product.id}_aud_v1"
 
@@ -198,10 +212,14 @@ def preview_stripe_price_sync(
     key = settings.STRIPE_SECRET_KEY
     if not (key.startswith("sk_test_") or key.startswith("sk_live_")):
         raise HTTPException(status_code=503, detail="The configured Stripe secret key has an unrecognised mode.")
+    try:
+        account_identity = _stripe_account_identity(key)
+    except stripe.error.StripeError:
+        raise HTTPException(status_code=503, detail="Unable to verify the Stripe account configured on the backend.")
     products = db.query(Product).order_by(Product.sort_order.asc(), Product.id.asc()).all()
     missing = [p for p in products if not p.stripe_price_id]
     return {
-        "mode": "live" if key.startswith("sk_live_") else "test",
+        **account_identity,
         "currency": "AUD",
         "total_products": len(products),
         "missing_price_ids": len(missing),
@@ -223,7 +241,10 @@ def sync_stripe_prices(
     if not (key.startswith("sk_test_") or key.startswith("sk_live_")):
         raise HTTPException(status_code=503, detail="The configured Stripe secret key has an unrecognised mode.")
 
-    stripe.api_key = key
+    try:
+        account_identity = _stripe_account_identity(key)
+    except stripe.error.StripeError:
+        raise HTTPException(status_code=503, detail="Unable to verify the Stripe account configured on the backend.")
     products = db.query(Product).order_by(Product.sort_order.asc(), Product.id.asc()).all()
     created = 0
     reused = 0
@@ -273,7 +294,7 @@ def sync_stripe_prices(
             errors.append({"product_id": product.id, "reason": "Stripe could not create or verify this Price. Check the Stripe account and API permissions."})
 
     return {
-        "mode": "live" if key.startswith("sk_live_") else "test",
+        **account_identity,
         "currency": "AUD",
         "created": created,
         "reused": reused,
