@@ -408,3 +408,8 @@ class SupplierOfferOut(SupplierOfferCreate):
 
     class Config:
         from_attributes = True
+
+
+class SupplierCatalogueCSVImportRequest(BaseModel):
+    supplier_id: str = Field(min_length=36, max_length=36)
+    csv_text: str = Field(min_length=1, max_length=1_000_000)
