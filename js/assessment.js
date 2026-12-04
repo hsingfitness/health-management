@@ -89,11 +89,22 @@ function initAssessmentForm() {
                     ...(typeof getToken === "function" && getToken() ? { Authorization: `Bearer ${getToken()}` } : {})
                 },
                 body: JSON.stringify({
+                    age: form.age.value ? Number(form.age.value) : null,
+                    height_cm: form.height_cm.value ? Number(form.height_cm.value) : null,
+                    weight_kg: form.weight_kg.value ? Number(form.weight_kg.value) : null,
                     symptom_details: symptomDetails,
+                    medical_history: form.medical_history.value.trim(),
+                    surgery_history: form.surgery_history.value.trim(),
+                    allergies: form.allergies.value.trim(),
+                    medications: form.medications.value.trim(),
                     breakfast: form.breakfast.value.trim(),
                     lunch: form.lunch.value.trim(),
                     dinner: form.dinner.value.trim(),
                     sleep: form.sleep.value.trim(),
+                    exercise: form.exercise.value.trim(),
+                    stress: form.stress.value.trim(),
+                    measurements: form.measurements.value.trim(),
+                    health_goals: form.health_goals.value.trim(),
                     consent: !!form.consent.checked
                 })
             });
