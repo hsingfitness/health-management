@@ -210,3 +210,5 @@ footer a:hover { text-decoration: underline; }
   font-size: .9rem;
   line-height: 1.65;
 }
+
+.contact-privacy-note { margin: 7px 0 14px; color: #6b7f8a; font-size: .84rem; line-height: 1.6; }
