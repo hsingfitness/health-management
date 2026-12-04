@@ -397,7 +397,7 @@
                         </div>
                         <section class="admin-form" id="supplier-catalogue-csv-import">
                             <h3>Import product catalogue from CSV</h3>
-                            <p>Maximum 1 MB and 200 rows. Required column: product_name. Optional columns include supplier_sku, brand, category, pack_size, product_type, wholesale_price, minimum_order_quantity, order_unit, minimum_order_value and delivery_method. Imported prices remain unconfirmed.</p>
+                            <p>Maximum 1 MB and 200 rows. Required column: product_name. Optional columns include supplier_sku, barcode, brand, category, description, pack_size, product_url, product_type, ingredients, regulatory_identifier, wholesale_price, currency, price_includes_gst, minimum_order_quantity, order_unit, minimum_order_value, delivery_method and lead_time_days. <a href="phase1/supplier-product-catalogue-import-template.csv" download>Download CSV template</a>. Imported prices remain unconfirmed.</p>
                             <div class="admin-form__grid"><div class="admin-form__span2"><label for="supplier-catalogue-csv-file">Catalogue CSV</label><input id="supplier-catalogue-csv-file" type="file" accept=".csv,text/csv"></div></div>
                             <div class="admin-form__actions"><button type="button" class="button button-outline" id="supplier-catalogue-csv-preview-btn">Preview catalogue CSV</button><button type="button" class="button button-primary" id="supplier-catalogue-csv-import-btn" hidden>Import catalogue rows</button></div>
                             <p id="supplier-catalogue-csv-message" role="status" aria-live="polite"></p>
