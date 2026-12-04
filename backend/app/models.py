@@ -95,6 +95,11 @@ class Order(Base):
     status = Column(String(20), default="pending")  # pending -> paid | canceled
     # Order fulfillment, separate from payment status: "pending" -> "shipped" -> "delivered"
     delivery_status = Column(String(20), nullable=False, default="pending")
+    shipping_carrier = Column(String(120), nullable=True)
+    tracking_number = Column(String(160), nullable=True)
+    tracking_url = Column(String(1000), nullable=True)
+    shipped_at = Column(DateTime, nullable=True)
+    delivered_at = Column(DateTime, nullable=True)
     created_at = Column(DateTime, default=datetime.utcnow)
 
 
