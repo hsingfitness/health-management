@@ -122,8 +122,10 @@
         return items.reduce(function (sum, i) { return sum + i.qty * i.price; }, 0);
     }
 
+    var AUD_FORMATTER = new Intl.NumberFormat("en-AU", { style: "currency", currency: "AUD" });
+
     function formatPrice(n) {
-        return "$" + n.toFixed(2);
+        return AUD_FORMATTER.format(n);
     }
 
     /* --------------------------------
