@@ -228,7 +228,15 @@ def test_stripe_price_sync_creates_aud_price_and_keeps_product_hidden(monkeypatc
     assert preview.json()["missing_price_ids"] == 1
     assert preview.json()["products_remain_hidden"] is True
 
-    response = client.post("/api/admin/products/stripe-prices/sync", headers=headers)
+    blocked = client.post("/api/admin/products/stripe-prices/sync", headers=headers, json={})
+    assert blocked.status_code == 409
+    assert "confirmation is required" in blocked.json()["detail"]
+
+    response = client.post(
+        "/api/admin/products/stripe-prices/sync",
+        headers=headers,
+        json={"confirm_catalogue_prices_are_aud": True},
+    )
     assert response.status_code == 200
     assert response.json()["created"] == 1
     assert response.json()["errors"] == []
