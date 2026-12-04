@@ -209,6 +209,7 @@
                     socket.send(JSON.stringify({ type: "ack", submission_id: message.submission_id }));
                 }
                 message.data = null;
+                document.getElementById("local-health-passphrase").value = "";
                 save.textContent = "Encrypted download initiated — receipt confirmed";
             } catch (err) {
                 alert("Encryption failed. No submission was acknowledged. " + (err.message || ""));
