@@ -272,6 +272,16 @@
         if (me.role !== "super_admin") {
             document.getElementById("supplier-product-form").hidden = true;
             document.getElementById("supplier-offer-form").hidden = true;
+        } else {
+            try {
+                const marketplaceProducts = await authedRequest("/admin/products");
+                const mappingSelect = document.getElementById("supplier-product-marketplace");
+                mappingSelect.innerHTML = '<option value="">Not mapped yet</option>' + marketplaceProducts.map((p) =>
+                    '<option value="' + escapeHtml(p.id) + '">' + escapeHtml(p.name) + (p.is_active ? " (active)" : " (inactive)") + '</option>'
+                ).join("");
+            } catch (err) {
+                document.getElementById("supplier-product-message").textContent = "Marketplace product mapping list could not be loaded.";
+            }
         }
         try {
             await loadSuppliers();
@@ -407,7 +417,8 @@
             category: document.getElementById("supplier-product-category").value.trim() || null,
             pack_size: document.getElementById("supplier-product-pack").value.trim() || null,
             product_type: document.getElementById("supplier-product-type").value,
-            product_url: document.getElementById("supplier-product-url").value.trim() || null
+            product_url: document.getElementById("supplier-product-url").value.trim() || null,
+            marketplace_product_id: document.getElementById("supplier-product-marketplace").value || null
         };
         try {
             await authedRequest("/admin/supplier-catalogue/products", {method:"POST", body:JSON.stringify(payload)});
