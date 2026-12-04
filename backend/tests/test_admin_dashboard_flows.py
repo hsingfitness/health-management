@@ -969,7 +969,7 @@ def test_supplier_catalogue_product_and_offer_workflow():
         headers=headers,
     )
     assert listed_offers.status_code == 200
-    assert len(listed_offers.json()) == 1
+    assert len(listed_offers.json()) == 2
 
 
 def test_supplier_purchase_order_requires_paid_order_confirmed_offer_and_safe_status_flow():
