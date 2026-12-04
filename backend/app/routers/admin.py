@@ -3,7 +3,7 @@ from sqlalchemy.orm import Session
 
 from ..database import get_db
 from ..deps import get_current_user, require_permission, require_role
-from ..models import Order, Report, User
+from ..models import Order, User
 from ..schemas import (
     ALLOWED_PERMISSIONS,
     AdminOrderOut,
