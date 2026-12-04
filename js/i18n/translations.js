@@ -501,7 +501,7 @@ window.I18N = {
         "hero.feature3.title": "実用的な健康教育",
         "hero.feature3.desc": "栄養・運動・回復",
 
-        "process.heading": "AIによる健康モニタリング・分析システム",
+        "process.heading": "一回限りの健康情報送信フロー",
         "hero.card.title": "健康スコア",
         "hero.card.excellent": "優秀",
         "hero.card.riskLevel": "リスクレベル",
@@ -782,7 +782,7 @@ window.I18N = {
         "hero.feature3.title": "실용적인 건강 교육",
         "hero.feature3.desc": "영양 · 움직임 · 회복",
 
-        "process.heading": "AI 기반 건강 모니터링 및 분석 시스템",
+        "process.heading": "일회성 건강 정보 제출 절차",
         "hero.card.title": "건강 점수",
         "hero.card.excellent": "우수",
         "hero.card.riskLevel": "위험 수준",
