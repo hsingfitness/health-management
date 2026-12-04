@@ -277,3 +277,90 @@ def test_supplier_crud_filter_and_archive_permissions():
 
     with SessionLocal() as db:
         assert db.query(Supplier).count() == 1
+
+
+def test_supplier_csv_preview_and_import_skip_duplicates_and_unsafe_status_claims():
+    reset_db()
+    csv_text = """company_name,segment,state,location,public_contact_route,source_url,fit_reason,verification_status,contact_status
+Example Nutraceuticals,Contract manufacturer,NSW,Sydney,Official company website,https://example.com,Potential contract manufacturing partner,Verify official site and capabilities,Not contacted
+Example Nutraceuticals,Contract manufacturer,NSW,Sydney,Official company website,https://example.com,Duplicate row,Verified,Not contacted
+,Brand owner,VIC,Melbourne,https://example.org/contact,https://example.org,Missing company,Verified,Not contacted
+"""
+    with SessionLocal() as db:
+        admin = create_admin(db, email="supplier-import-admin@example.com")
+        operator = create_admin(
+            db,
+            name="Supplier Import Operator",
+            email="supplier-import-operator@example.com",
+            role="operator",
+            permissions={"manage_suppliers": True},
+        )
+        admin_headers = auth_headers(admin.id)
+        operator_headers = auth_headers(operator.id)
+
+    preview = client.post(
+        "/api/admin/suppliers/import/preview",
+        headers=operator_headers,
+        json={"csv_text": csv_text},
+    )
+    assert preview.status_code == 200
+    preview_data = preview.json()
+    assert preview_data["total_rows"] == 3
+    assert preview_data["ready_count"] == 1
+    assert preview_data["duplicate_count"] == 1
+    assert preview_data["error_count"] == 1
+    first = preview_data["rows"][0]["payload"]
+    assert first["verification_status"] == "unverified"
+    assert first["contact_status"] == "researching"
+    assert "Fit rationale:" in first["notes"]
+    assert "Public contact route:" in first["notes"]
+
+    assert client.post(
+        "/api/admin/suppliers/import",
+        headers=operator_headers,
+        json={"csv_text": csv_text},
+    ).status_code == 403
+
+    imported = client.post(
+        "/api/admin/suppliers/import",
+        headers=admin_headers,
+        json={"csv_text": csv_text},
+    )
+    assert imported.status_code == 200
+    assert imported.json()["imported_count"] == 1
+    assert imported.json()["skipped_count"] == 2
+
+    rows = client.get("/api/admin/suppliers", headers=admin_headers).json()
+    assert len(rows) == 1
+    assert rows[0]["company_name"] == "Example Nutraceuticals"
+    assert rows[0]["verification_status"] == "unverified"
+
+    imported_again = client.post(
+        "/api/admin/suppliers/import",
+        headers=admin_headers,
+        json={"csv_text": csv_text},
+    )
+    assert imported_again.status_code == 200
+    assert imported_again.json()["imported_count"] == 0
+    assert imported_again.json()["skipped_count"] == 3
+
+
+def test_supplier_csv_import_rejects_missing_required_header_and_oversized_input():
+    reset_db()
+    with SessionLocal() as db:
+        admin = create_admin(db, email="supplier-csv-validation@example.com")
+        headers = auth_headers(admin.id)
+
+    missing_header = client.post(
+        "/api/admin/suppliers/import/preview",
+        headers=headers,
+        json={"csv_text": "name,website\\nExample,https://example.com"},
+    )
+    assert missing_header.status_code == 422
+
+    oversized = client.post(
+        "/api/admin/suppliers/import/preview",
+        headers=headers,
+        json={"csv_text": "x" * 1_000_001},
+    )
+    assert oversized.status_code == 422
