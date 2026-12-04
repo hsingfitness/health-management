@@ -50,6 +50,26 @@ def _safe_http_url(value: str | None) -> str | None:
     return value[:500]
 
 
+def _find_supplier_duplicate(db: Session, company_name: str, website: str | None = None, exclude_id: str | None = None):
+    candidates = db.query(Supplier).filter(Supplier.archived_at.is_(None))
+    if exclude_id:
+        candidates = candidates.filter(Supplier.id != exclude_id)
+    name_key = _normalise_company(company_name)
+    domain = None
+    safe_website = _safe_http_url(website)
+    if safe_website:
+        domain = urlparse(safe_website).netloc.lower().removeprefix("www.")
+    for candidate in candidates.all():
+        if name_key and _normalise_company(candidate.company_name) == name_key:
+            return candidate
+        candidate_url = _safe_http_url(candidate.website)
+        if domain and candidate_url:
+            candidate_domain = urlparse(candidate_url).netloc.lower().removeprefix("www.")
+            if domain == candidate_domain:
+                return candidate
+    return None
+
+
 def _map_supplier_csv(csv_text: str, db: Session) -> dict:
     if len(csv_text.encode("utf-8")) > 1_000_000:
         raise HTTPException(status_code=413, detail="CSV file must be 1 MB or smaller.")
@@ -243,6 +263,12 @@ def create_supplier(
     db: Session = Depends(get_db),
     _current_user: User = Depends(require_permission("manage_suppliers")),
 ):
+    duplicate = _find_supplier_duplicate(db, payload.company_name, payload.website)
+    if duplicate:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=f"A supplier with a matching name or website already exists: {duplicate.company_name}.",
+        )
     supplier = Supplier(**payload.model_dump())
     db.add(supplier)
     db.commit()
