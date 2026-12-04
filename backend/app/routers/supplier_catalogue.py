@@ -277,7 +277,14 @@ def update_supplier_product_mapping(
         marketplace_product = db.query(Product).filter(Product.id == payload.marketplace_product_id).first()
         if marketplace_product is None:
             raise HTTPException(status_code=404, detail="Marketplace product not found.")
-    product.marketplace_product_id = payload.marketplace_product_id
+    if "marketplace_product_id" in payload.model_fields_set:
+        if payload.marketplace_product_id:
+            marketplace_product = db.query(Product).filter(Product.id == payload.marketplace_product_id).first()
+            if marketplace_product is None:
+                raise HTTPException(status_code=404, detail="Marketplace product not found.")
+        product.marketplace_product_id = payload.marketplace_product_id
+    if "regulatory_status" in payload.model_fields_set and payload.regulatory_status is not None:
+        product.regulatory_status = payload.regulatory_status
     db.commit()
     db.refresh(product)
     return product
