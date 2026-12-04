@@ -194,29 +194,13 @@ def update_delivery_status(
     )
 
 
-# ---------- Assessment report review (view_reports permission) ----------
-
-@router.get("/reports", response_model=list[AdminReportOut])
-def list_all_reports(
-    db: Session = Depends(get_db),
+# Detailed health reports are deliberately not exposed through the admin API.
+# Health submissions are one-off responses and are not stored in the website database.
+@router.get("/reports")
+def reports_storage_disabled(
     _current_user: User = Depends(require_permission("manage_reports")),
 ):
-    reports = db.query(Report).order_by(Report.created_at.desc()).all()
-    customers = {
-        u.id: u for u in db.query(User).filter(User.id.in_([r.user_id for r in reports if r.user_id])).all()
-    }
-
-    return [
-        AdminReportOut(
-            id=str(r.id),
-            customer_name=customers[r.user_id].name if r.user_id in customers else None,
-            customer_email=customers[r.user_id].email if r.user_id in customers else None,
-            input=r.input,
-            summary=r.output.get("summary", ""),
-            risk_level=r.output.get("risk_level", ""),
-            recommendations=r.output.get("recommendations", []),
-            tier=r.output.get("tier", "free"),
-            created_at=r.created_at,
-        )
-        for r in reports
-    ]
+    raise HTTPException(
+        status_code=status.HTTP_410_GONE,
+        detail="Detailed health submissions are not retained by this website.",
+    )
