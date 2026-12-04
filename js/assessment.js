@@ -93,7 +93,8 @@ function initAssessmentForm() {
                     breakfast: form.breakfast.value.trim(),
                     lunch: form.lunch.value.trim(),
                     dinner: form.dinner.value.trim(),
-                    sleep: form.sleep.value.trim()
+                    sleep: form.sleep.value.trim(),
+                    consent: !!form.consent.checked
                 })
             });
 
