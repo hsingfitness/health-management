@@ -427,6 +427,11 @@
         document.getElementById("supplier-objection").value = s.objection || "";
         document.getElementById("supplier-contact").value = s.public_business_contact || "";
         document.getElementById("supplier-source").value = s.source_url || "";
+        document.getElementById("supplier-portal").value = s.supplier_portal_url || "";
+        document.getElementById("supplier-account-required").value = s.account_required == null ? "" : String(s.account_required);
+        document.getElementById("supplier-catalogue-access").value = s.catalogue_access || "unknown";
+        document.getElementById("supplier-api-available").value = s.api_available == null ? "" : String(s.api_available);
+        document.getElementById("supplier-csv-available").value = s.csv_available == null ? "" : String(s.csv_available);
         document.getElementById("supplier-categories").value = (s.product_categories || []).join(", ");
         document.getElementById("supplier-fit").value = s.fit_score || 0;
         document.getElementById("supplier-verification").value = s.verification_status || "unverified";
@@ -471,6 +476,11 @@
             objection: document.getElementById("supplier-objection").value.trim() || null,
             public_business_contact: document.getElementById("supplier-contact").value.trim() || null,
             source_url: document.getElementById("supplier-source").value.trim() || null,
+            supplier_portal_url: document.getElementById("supplier-portal").value.trim() || null,
+            account_required: document.getElementById("supplier-account-required").value === "" ? null : document.getElementById("supplier-account-required").value === "true",
+            catalogue_access: document.getElementById("supplier-catalogue-access").value,
+            api_available: document.getElementById("supplier-api-available").value === "" ? null : document.getElementById("supplier-api-available").value === "true",
+            csv_available: document.getElementById("supplier-csv-available").value === "" ? null : document.getElementById("supplier-csv-available").value === "true",
             product_categories: document.getElementById("supplier-categories").value.split(",").map((v) => v.trim()).filter(Boolean),
             fit_score: Math.max(0, Math.min(100, parseInt(document.getElementById("supplier-fit").value || "0", 10))),
             verification_status: document.getElementById("supplier-verification").value,
