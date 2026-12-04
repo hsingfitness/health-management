@@ -108,6 +108,26 @@ On the live site:
 If anything fails, check the Render service's **Logs** tab first — most
 issues at this stage are a missing/mistyped environment variable.
 
+## Database access security audit (4 December 2026)
+
+A read-only audit of the existing Supabase project confirmed:
+
+- All eight application tables in the `public` schema have Row Level
+  Security enabled.
+- No direct table grants were found for `anon`, `authenticated`, or
+  `PUBLIC`; no RLS policies are currently defined.
+- The backend is the intended application access path. Do not add browser
+  role grants or broad RLS policies without redesigning and testing the
+  access model.
+- The only public-schema `SECURITY DEFINER` function found was the
+  `rls_auto_enable` event trigger. Its execute ACL is restricted to
+  `postgres` and `service_role`, and its function search path is fixed to
+  `pg_catalog`.
+
+This confirms the current database is not directly exposed to browser roles
+through table grants. It does not replace an application-level authorization
+review, credential review, backup review or production connectivity test.
+
 ## Marketplace product payment readiness
 
 The current checkout reads the Stripe Price ID from
