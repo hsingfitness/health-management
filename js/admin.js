@@ -382,8 +382,8 @@
             return;
         }
         try {
-            const products = await authedRequest("/admin/supplier-catalogue/products?supplier_id=" + encodeURIComponent(supplierId));
-            const offers = await authedRequest("/admin/supplier-catalogue/offers");
+            const products = await authedRequest("/admin/supplier-catalogue/products?supplier_id=" + encodeURIComponent(supplierId) + "&limit=500");
+            const offers = await authedRequest("/admin/supplier-catalogue/offers?limit=500");
             productSelect.innerHTML = '<option value="">Select a product</option>' +
                 products.map((p) => '<option value="' + escapeHtml(p.id) + '">' + escapeHtml(p.name) + '</option>').join("");
             if (!products.length) {
