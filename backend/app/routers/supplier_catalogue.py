@@ -5,6 +5,7 @@ from decimal import Decimal, InvalidOperation
 from urllib.parse import urlsplit
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
+from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from ..database import get_db
@@ -275,7 +276,7 @@ def create_supplier_product(
     if payload.supplier_sku:
         duplicate = db.query(SupplierProduct).filter(
             SupplierProduct.supplier_id == payload.supplier_id,
-            SupplierProduct.supplier_sku == payload.supplier_sku,
+            func.lower(func.trim(SupplierProduct.supplier_sku)) == payload.supplier_sku.strip().lower(),
         ).first()
         if duplicate:
             raise HTTPException(status_code=409, detail="This supplier SKU already exists.")
