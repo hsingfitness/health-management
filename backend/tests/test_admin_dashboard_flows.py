@@ -1003,6 +1003,18 @@ def test_supplier_catalogue_product_and_offer_workflow():
     assert product_response.status_code == 201
     supplier_product_id = product_response.json()["id"]
 
+    duplicate_sku = client.post(
+        "/api/admin/supplier-catalogue/products",
+        headers=headers,
+        json={
+            "supplier_id": supplier_id,
+            "supplier_sku": "test-001",
+            "name": "Duplicate SKU Product",
+            "product_type": "food",
+        },
+    )
+    assert duplicate_sku.status_code == 409
+
     offer_response = client.post(
         "/api/admin/supplier-catalogue/offers",
         headers=headers,
