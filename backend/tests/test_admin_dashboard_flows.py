@@ -929,6 +929,17 @@ def test_supplier_purchase_order_requires_paid_order_confirmed_offer_and_safe_st
         db.add(supplier)
         db.commit()
         db.refresh(supplier)
+        marketplace_product = Product(
+            id="po-marketplace-product",
+            name="PO Marketplace Product",
+            description="Test product",
+            name_i18n={"en": "PO Marketplace Product"},
+            description_i18n={"en": "Test product"},
+            price=20,
+            category="food",
+            icon="item",
+            is_active=False,
+        )
         product = SupplierProduct(
             supplier_id=supplier.id,
             supplier_sku="PO-001",
@@ -936,9 +947,10 @@ def test_supplier_purchase_order_requires_paid_order_confirmed_offer_and_safe_st
             product_type="food",
             regulatory_status="not_assessed",
             is_available=True,
+            marketplace_product_id="po-marketplace-product",
         )
         paid_order = Order(
-            items=[{"id": "marketplace-item", "name": "Marketplace Item", "qty": 1, "price": 20}],
+            items=[{"id": "po-marketplace-product", "product_id": "po-marketplace-product", "name": "Marketplace Item", "qty": 3, "quantity": 3, "price": 20}],
             amount_total=20,
             currency="aud",
             status="paid",
