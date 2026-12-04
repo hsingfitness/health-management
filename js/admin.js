@@ -88,6 +88,7 @@
         await initProducts(me);
         await initSuppliers(me);
         initOrders();
+        if (isSuperAdmin) initPurchaseOrders();
         initReports();
     }
 
@@ -946,6 +947,129 @@
         } catch (err) {
             showFormError(form, err.message);
         }
+    }
+
+    /* ============================================================
+       SUPPLIER PURCHASE ORDERS
+    ============================================================ */
+
+    async function initPurchaseOrders() {
+        const tab = document.getElementById("purchase-orders-tab-btn");
+        try {
+            const [orders, suppliers, purchaseOrders] = await Promise.all([
+                authedRequest("/admin/orders"),
+                authedRequest("/admin/suppliers?limit=100"),
+                authedRequest("/admin/purchase-orders")
+            ]);
+            tab.hidden = false;
+            const paidOrders = orders.filter((o) => o.status === "paid");
+            const orderSelect = document.getElementById("po-customer-order");
+            orderSelect.innerHTML = '<option value="">Select paid customer order</option>' +
+                paidOrders.map((o) => '<option value="' + escapeHtml(o.id) + '">#' + escapeHtml(o.id.slice(0, 8)) +
+                    ' — ' + escapeHtml(o.customer_name || o.customer_email || "Guest") + ' — ' + money(o.amount_total) + '</option>').join("");
+            const supplierSelect = document.getElementById("po-supplier");
+            supplierSelect.innerHTML = '<option value="">Select supplier</option>' +
+                suppliers.map((s) => '<option value="' + escapeHtml(s.id) + '">' + escapeHtml(s.company_name) + '</option>').join("");
+            supplierSelect.addEventListener("change", async () => {
+                const productSelect = document.getElementById("po-product");
+                productSelect.disabled = true;
+                productSelect.innerHTML = '<option value="">Loading products…</option>';
+                document.getElementById("po-offer-summary").textContent = "Choose a supplier product to check its confirmed offer.";
+                if (!supplierSelect.value) {
+                    productSelect.innerHTML = '<option value="">Select supplier first</option>';
+                    return;
+                }
+                try {
+                    const products = await authedRequest("/admin/supplier-catalogue/products?supplier_id=" + encodeURIComponent(supplierSelect.value) + "&limit=500");
+                    productSelect.innerHTML = '<option value="">Select product</option>' +
+                        products.filter((p) => p.is_available).map((p) => '<option value="' + escapeHtml(p.id) + '">' +
+                            escapeHtml(p.name) + (p.supplier_sku ? ' — ' + escapeHtml(p.supplier_sku) : '') + '</option>').join("");
+                    productSelect.disabled = false;
+                } catch (err) {
+                    productSelect.innerHTML = '<option value="">Could not load products</option>';
+                }
+            });
+            const productSelect = document.getElementById("po-product");
+            productSelect.addEventListener("change", async () => {
+                const summary = document.getElementById("po-offer-summary");
+                summary.textContent = "Checking confirmed AUD offer…";
+                if (!productSelect.value) { summary.textContent = "Choose a supplier product to check its confirmed offer."; return; }
+                try {
+                    const offers = await authedRequest("/admin/supplier-catalogue/offers?supplier_product_id=" + encodeURIComponent(productSelect.value) + "&status=confirmed");
+                    const valid = offers.filter((o) => o.currency === "AUD" && o.wholesale_price !== null && o.wholesale_price !== undefined);
+                    if (!valid.length) { summary.textContent = "No confirmed AUD wholesale offer. This product cannot be ordered yet."; return; }
+                    const offer = valid[0];
+                    summary.textContent = "Confirmed wholesale price: " + Number(offer.wholesale_price).toFixed(2) +
+                        " AUD" + (offer.order_unit ? " per " + offer.order_unit : "") +
+                        (offer.minimum_order_quantity ? " · Minimum quantity: " + offer.minimum_order_quantity : "");
+                } catch (err) {
+                    summary.textContent = "Could not verify the supplier offer.";
+                }
+            });
+            document.getElementById("purchase-order-form").addEventListener("submit", async (event) => {
+                event.preventDefault();
+                const message = document.getElementById("po-create-message");
+                message.textContent = "";
+                const payload = {
+                    order_id: orderSelect.value,
+                    supplier_id: supplierSelect.value,
+                    lines: [{ supplier_product_id: productSelect.value, quantity: Number(document.getElementById("po-quantity").value) }],
+                    notes: document.getElementById("po-notes").value.trim() || null
+                };
+                if (!payload.order_id || !payload.supplier_id || !payload.lines[0].supplier_product_id || !Number.isFinite(payload.lines[0].quantity) || payload.lines[0].quantity <= 0) {
+                    message.textContent = "Select a paid order, supplier, product and valid quantity.";
+                    return;
+                }
+                try {
+                    await authedRequest("/admin/purchase-orders", { method: "POST", body: JSON.stringify(payload) });
+                    message.textContent = "Draft purchase order created. It has not been sent to the supplier.";
+                    document.getElementById("po-notes").value = "";
+                    await refreshPurchaseOrders();
+                } catch (err) { message.textContent = err.message; }
+            });
+            renderPurchaseOrders(purchaseOrders);
+        } catch (err) {
+            tab.hidden = true;
+        }
+    }
+
+    async function refreshPurchaseOrders() {
+        const rows = await authedRequest("/admin/purchase-orders");
+        renderPurchaseOrders(rows);
+    }
+
+    function renderPurchaseOrders(rows) {
+        const tbody = document.getElementById("purchase-orders-tbody");
+        if (!rows.length) {
+            tbody.innerHTML = '<tr><td colspan="7" class="admin-table__loading">No supplier purchase orders yet.</td></tr>';
+            return;
+        }
+        tbody.innerHTML = rows.map((po) => {
+            const items = (po.items || []).map((item) => escapeHtml(item.name) + " × " + escapeHtml(item.quantity)).join("<br>");
+            const statuses = ["draft", "submitted", "acknowledged", "fulfilled", "cancelled"];
+            const options = statuses.map((s) => '<option value="' + s + '"' + (po.status === s ? " selected" : "") + '>' + s + '</option>').join("");
+            return '<tr data-id="' + escapeHtml(po.id) + '">' +
+                '<td>#' + escapeHtml(po.id.slice(0, 8)) + '</td>' +
+                '<td>#' + escapeHtml(po.order_id.slice(0, 8)) + '</td>' +
+                '<td>' + escapeHtml(po.supplier_name) + '</td>' +
+                '<td>' + items + '</td>' +
+                '<td>' + Number(po.amount_total).toFixed(2) + '</td>' +
+                '<td>' + escapeHtml(po.status) + (po.supplier_reference ? '<br><small>' + escapeHtml(po.supplier_reference) + '</small>' : '') + '</td>' +
+                '<td><select class="po-status-select">' + options + '</select> <button type="button" class="button button-outline po-status-save">Save</button></td>' +
+                '</tr>';
+        }).join("");
+        tbody.querySelectorAll(".po-status-save").forEach((button) => {
+            button.addEventListener("click", async (event) => {
+                const row = event.target.closest("tr");
+                const select = row.querySelector(".po-status-select");
+                try {
+                    await authedRequest("/admin/purchase-orders/" + encodeURIComponent(row.dataset.id) + "/status", {
+                        method: "PATCH", body: JSON.stringify({ status: select.value })
+                    });
+                    await refreshPurchaseOrders();
+                } catch (err) { alert(err.message); await refreshPurchaseOrders(); }
+            });
+        });
     }
 
     /* ============================================================
