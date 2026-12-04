@@ -9,6 +9,8 @@ services:
     envVars:
       - key: PYTHON_VERSION
         value: "3.12.7"
+      - key: APP_ENV
+        value: production
       - key: DATABASE_URL
         sync: false
       - key: JWT_SECRET
@@ -16,7 +18,7 @@ services:
       - key: JWT_EXPIRES_MINUTES
         value: "10080"
       - key: FRONTEND_ORIGINS
-        sync: false
+        value: https://hsingfitness.github.io
       - key: STRIPE_SECRET_KEY
         sync: false
       - key: STRIPE_WEBHOOK_SECRET
