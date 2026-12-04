@@ -7,7 +7,6 @@ from ..models import Order, User
 from ..schemas import (
     ALLOWED_PERMISSIONS,
     AdminOrderOut,
-    AdminReportOut,
     DeliveryStatusUpdate,
     OperatorCreate,
     OperatorOut,
