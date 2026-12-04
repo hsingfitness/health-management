@@ -28,7 +28,7 @@ function renderAssessmentResult(report) {
     if (tierNote) {
         tierNote.textContent =
             report.tier === "customized"
-                ? "Personalized analysis from your paid plan. Not a medical diagnosis."
+                ? "Expanded one-off wellness summary from your paid plan. Not a medical diagnosis."
                 : "Generated from what you described. Not a medical diagnosis.";
     }
 
