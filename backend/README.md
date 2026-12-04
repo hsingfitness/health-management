@@ -11,6 +11,7 @@ signup/login (JWT-based), Stripe checkout, and rule-based assessment report gene
 | POST   | `/api/auth/signup` | no           | Create an account, returns a token   |
 | POST   | `/api/auth/login`  | no           | Log in, returns a token              |
 | GET    | `/api/auth/me`     | yes (Bearer) | Return the current user              |
+| GET    | `/api/status` | super admin | Show boolean integration configuration status only |
 | POST   | `/api/payments/create-checkout-session` | optional | Create a Stripe Checkout Session for the cart; returns a `checkout_url` to redirect to. Works for guests too — attaches the order to the logged-in user if a token is sent. |
 | POST   | `/api/payments/webhook` | no (Stripe-signed) | Stripe calls this when a payment completes; marks the matching order as `paid`. |
 | GET    | `/api/payments/orders` | yes (Bearer) | List the current user's past orders. |
@@ -93,33 +94,24 @@ this folder for Render's Blueprint flow, if you'd rather point Render at
 that directly — Render's Blueprint UI lets you specify a custom file path,
 in which case use `backend/render.yaml`.)
 
-1. Push this repo to GitHub (already done — this folder is `backend/` inside
-   the same repo as the frontend).
-2. In Render: **New → Web Service → connect this GitHub repo**.
+1. The repository is already connected to the existing Render service. Reuse that service; do not create a duplicate.
+2. In the existing Render service, confirm the repository and set the **Root Directory** to `backend`.
 3. Set the **Root Directory** to `backend`.
 4. Build command: `pip install -r requirements.txt`
 5. Start command: `uvicorn app.main:app --host 0.0.0.0 --port $PORT`
    (Render sets `$PORT` automatically.)
 6. Add environment variables (from `.env.example`):
+   - `APP_ENV=production`
    - `DATABASE_URL` — your Supabase connection string
    - `JWT_SECRET` — generate one with `openssl rand -hex 32`
    - `FRONTEND_ORIGINS` — your deployed frontend URL(s), comma-separated
      (e.g. `https://yourname.github.io`). Using `*` works for testing but
      should be locked down before going live.
-7. Deploy. Render will give you a URL like
-   `https://health-management-api.onrender.com`.
+7. Deploy the existing service. Its previously configured URL is `https://health-management-llck.onrender.com`; verify the actual service URL in Render before changing frontend configuration.
 
 ## Connecting the frontend
 
-Once deployed, open `js/auth.js` in the frontend repo and update:
-
-```js
-const API_BASE = "https://health-management-api.onrender.com/api";
-```
-
-That's the only change needed — signup/login on the site should work
-immediately after that, since the frontend was already built against this
-exact API contract.
+The frontend currently targets `https://health-management-llck.onrender.com/api`. Do not change this URL unless the existing Render service's verified public URL changes.
 
 Note: Render's free tier spins down after inactivity, so the first request
 after a while can take 30–60 seconds to wake up. That's expected.
