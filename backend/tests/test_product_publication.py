@@ -17,7 +17,7 @@ from types import SimpleNamespace
 from app.config import settings
 from app.database import Base, SessionLocal, engine
 from app.main import app
-from app.models import Product, Supplier, SupplierProduct, User
+from app.models import Product, Supplier, SupplierOffer, SupplierProduct, User
 from app.security import create_access_token, hash_password
 
 client = TestClient(app)
@@ -151,6 +151,15 @@ def test_physical_product_requires_verified_supplier_and_product_review_before_a
             is_available=True,
         )
         db.add(source)
+        db.commit()
+        db.refresh(source)
+        offer = SupplierOffer(
+            supplier_product_id=source.id,
+            currency="AUD",
+            wholesale_price=5.00,
+            status="confirmed",
+        )
+        db.add(offer)
         db.commit()
         source_id = source.id
         supplier_id = supplier.id
