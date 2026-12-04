@@ -8,7 +8,7 @@ from ..config import settings
 from ..database import get_db
 from ..deps import get_current_user, require_permission, require_role
 from ..models import Order, Product, Supplier, SupplierOffer, SupplierProduct, User
-from ..schemas import AdminProductOut, ProductCreate, ProductOut, ProductUpdate
+from ..schemas import StripePriceSyncRequest, AdminProductOut, ProductCreate, ProductOut, ProductUpdate
 
 router = APIRouter(tags=["products"])
 
@@ -258,15 +258,26 @@ def preview_stripe_price_sync(
         "already_configured": len(products) - len(missing),
         "products_remain_hidden": True,
         "payment_links_required": False,
+        "currency_confirmation_required": True,
+        "products": [
+            {"id": p.id, "name": p.name, "price": float(p.price), "has_price_id": bool(p.stripe_price_id)}
+            for p in products
+        ],
     }
 
 
 @router.post("/admin/products/stripe-prices/sync")
 def sync_stripe_prices(
+    payload: StripePriceSyncRequest,
     db: Session = Depends(get_db),
     _current_user: User = Depends(require_role("super_admin")),
 ):
     """Create/reuse one-time AUD Prices for the catalogue; never publish products."""
+    if not payload.confirm_catalogue_prices_are_aud:
+        raise HTTPException(
+            status_code=409,
+            detail="Explicit confirmation is required that every catalogue price has been checked and is intended to be AUD.",
+        )
     if not settings.STRIPE_SECRET_KEY:
         raise HTTPException(status_code=503, detail="Stripe secret key is not configured on the backend.")
     key = settings.STRIPE_SECRET_KEY
