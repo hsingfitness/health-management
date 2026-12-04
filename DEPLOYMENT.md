@@ -1,25 +1,29 @@
 # Deployment Guide
 
-This guide separates completed code from account configuration and live
-verification. The frontend is published; the production backend and database
-must still be checked independently.
+This guide describes the current architecture and separates deployed code
+from configuration and end-to-end verification. Reuse the existing services;
+do not create duplicates.
 
-## Where things stand right now
+## Current status (checked 4 December 2026)
 
-| Piece                          | Status                                                          |
-|---------------------------------|------------------------------------------------------------------|
-| Frontend (this repo, root)      | ✅ **Already live** via GitHub Pages: `https://hsingfitness.github.io/health-management/` |
-| Backend API (`backend/`)        | ✅ Code and deployment instructions ready. Live service status must be confirmed in Render. |
-| Database                        | ✅ Existing Supabase project restored; six application tables inspected, RLS enabled, and direct browser-role table access revoked. Render connection still unverified. |
-| Stripe (combined checkout)      | ⬜ Credentials and live checkout not verified. (The site's per-product Payment Links are separate from the backend's combined-cart checkout.) |
-| Assessment reports               | ✅ Rule-based report generation is built in; no Gemini key needed. |
+| Component | Current status |
+|---|---|
+| Frontend | Source changes are on the GitHub Pages publishing branch. The live page could not be independently fetched during the latest check. |
+| Backend | Existing Render service is **live** on the latest backend commit. One instance, free plan, root directory `backend`. |
+| Database | Existing Supabase project is used by the backend. Browser-role direct table access is disabled. Detailed health submissions are not stored as patient-history records. Production DB connectivity still needs a successful `/api/health` check. |
+| Health intake | One-off submission through an authenticated, in-memory relay to the connected super-admin browser; no database queue or persistent medical-history table. |
+| Stripe | Server-side Checkout Sessions and webhook verification are implemented. End-to-end payment settlement has not been verified. |
+| Product catalogue | 23 catalogue entries are currently inactive and have no Stripe Price IDs. Do not activate or sell them yet. |
+| Assessment plans | Current backend prices are USD $200 for Member and USD $100 for VIP. The currency and tier-price relationship require business confirmation before sale. |
 
-The Supabase database project has been restored and inspected. The remaining production work is to connect and verify the existing Render backend. Reuse existing resources; do not create duplicates.
+The current Render service is `https://health-management-llck.onrender.com`.
+Its latest confirmed live deploy uses commit
+`ba93f7da1294e64b66d01ffb317d5d6211b218ec`.
 
 ## Step 1 — Supabase (database)
 
 1. Reuse the existing `health-management` project (`fcmjcwiqsgffkuuobamd`, region `ap-northeast-1`); it has been restored and reports `ACTIVE_HEALTHY`. Do not create another project.
-2. The six application tables (`users`, `products`, `categories`, `orders`, `reports`, `suppliers`) exist and match the backend models. The supplier table and security migration have been applied.
+2. The application uses commerce and supplier tables such as `users`, `products`, `categories`, `orders`, `suppliers`, `supplier_products`, `supplier_offers`, and supplier purchase orders. The legacy `public.reports` patient-history table was removed after confirming it contained no rows. Do not recreate it. Health submissions are transiently relayed to the connected operator browser instead.
 3. Direct table privileges for browser roles `anon` and `authenticated` have been revoked. The application uses FastAPI Bearer-token authentication and a private PostgreSQL connection; it does not currently use Supabase Auth. Do not create permissive browser policies or expose a privileged key.
 4. When configuring Render, obtain the exact **Session pooler** URI from **Project Settings → Database → Connection string → URI**. Use the provider's current connection details.
 5. Keep the URI private. Add it directly to Render's environment variables; never paste it into GitHub, source code, or this chat.
@@ -31,8 +35,9 @@ The six tables have RLS enabled. There are no direct browser-role policies becau
 backend service unless the existing one is confirmed absent.** The frontend
 currently points to `https://health-management-llck.onrender.com/api`.
 
-1. Open [Render](https://render.com) and find the service whose URL is
-   `https://health-management-llck.onrender.com`.
+1. Open [Render](https://render.com) and inspect the existing service whose
+   URL is `https://health-management-llck.onrender.com`. It is already
+   deployed; do not create a second service.
 2. If it exists, open that service and check its **Root Directory** is
    `backend`, its build command is `pip install -r requirements.txt`, and
    its start command is `uvicorn app.main:app --host 0.0.0.0 --port $PORT`.
@@ -55,12 +60,21 @@ while can take 30–60 seconds. Normal, not a bug.
 
 ## Step 3 — Stripe (optional, for the combined-cart checkout endpoint)
 
-1. [dashboard.stripe.com](https://dashboard.stripe.com) → Developers → API
-   keys → copy the **secret key** → set as `STRIPE_SECRET_KEY` on Render.
-2. Developers → Webhooks → **Add endpoint**:
-   `https://health-management-llck.onrender.com/api/payments/webhook` (use the actual URL of the existing Render service if it differs),
-   listening for `checkout.session.completed`. Copy the signing secret it
-   gives you → set as `STRIPE_WEBHOOK_SECRET` on Render.
+1. Keep Stripe in **test mode** until a complete test purchase and webhook
+   settlement have been verified. Set `STRIPE_SECRET_KEY` directly in the
+   existing Render service's environment settings; never place it in source
+   code or this repository.
+2. Configure the webhook endpoint:
+   `https://health-management-llck.onrender.com/api/payments/webhook`
+   with events `checkout.session.completed` and
+   `checkout.session.async_payment_succeeded`. Store its signing secret as
+   `STRIPE_WEBHOOK_SECRET` in Render.
+3. The backend uses server-side Checkout Sessions. Marketplace Stripe Price
+   IDs are stored in each product's database field `stripe_price_id`;
+   separate Stripe Payment Links are not required by this checkout flow.
+4. Do not create catalogue prices until GST treatment is confirmed and the
+   individual product has passed supplier, identity, fulfilment and
+   Australian regulatory checks.
 
 
 
@@ -93,82 +107,27 @@ issues at this stage are a missing/mistyped environment variable.
 
 ## Deployment completion status
 
-Do not mark the whole platform as live merely because the frontend is
-published. Confirm each component independently:
+Do not describe the entire platform as fully operational until each layer
+has been independently verified:
 
-1. ✅ Frontend pages — GitHub Pages deployment succeeds.
-2. ✅ Source code — saved in GitHub.
-3. ⬜ Backend API — code and Render configuration exist; confirm the
-   intended Render service is healthy.
-4. ✅ Supabase project restored and database schema secured; ⬜ production database — set `DATABASE_URL` on the intended Render service and verify connectivity.
-5. ⬜ Login and supplier CRM — test against the production database after
-   the backend and database are connected.
-6. ⬜ Combined-cart Stripe payments — optional until Stripe secrets and
-   webhook are configured; existing per-product Payment Links are separate.
-7. ✅ Rule-based health report generation — implemented in the application.
-8. ⬜ End-to-end production deployment — mark complete only after the
-   production checks in Step 5 pass.
+1. ✅ Backend code deployed to the existing Render service.
+2. ⬜ Production database connectivity — verify `/api/health` returns
+   `{"status":"ok","database":"connected"}`.
+3. ⬜ Authentication, account flows and supplier CRM — complete production
+   tests against the connected database.
+4. ⬜ Health intake — test with the super-admin receiver connected, explicit
+   consent, successful local encrypted-file download and local decryption.
+   The operator must keep the admin receiver open; offline submissions fail
+   rather than being queued.
+5. ⬜ Stripe — confirm Render secrets are configured without exposing them,
+   complete a test checkout, and verify webhook settlement and order status.
+6. ⬜ Marketplace — all 23 products remain inactive until each product
+   passes the readiness gates above.
+7. ⬜ Assessment plans — confirm the intended currency and Member/VIP price
+   relationship before accepting payment.
+8. ⬜ Frontend live verification — confirm the public GitHub Pages site
+   displays the latest source changes.
 
-
-## Marketplace Stripe Price IDs
-
-Marketplace checkout requires `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, and `STRIPE_PRICE_<PRODUCT_ID_WITH_UNDERSCORES_IN_UPPERCASE>` for each product (for example `STRIPE_PRICE_OMEGA_3_FISH_OIL`). The frontend never sends prices or Stripe Price IDs.
-
-
-### Default marketplace product → Stripe Price ID mapping
-
-| Product ID | Environment variable |
-|---|---|
-| `omega-3-fish-oil` | `STRIPE_PRICE_OMEGA_3_FISH_OIL` |
-| `vitamin-d3-5000iu` | `STRIPE_PRICE_VITAMIN_D3_5000IU` |
-| `zinc-selenium-complex` | `STRIPE_PRICE_ZINC_SELENIUM_COMPLEX` |
-| `vegan-protein-blend` | `STRIPE_PRICE_VEGAN_PROTEIN_BLEND` |
-| `magnesium-glycinate-400mg` | `STRIPE_PRICE_MAGNESIUM_GLYCINATE_400MG` |
-| `organic-ashwagandha` | `STRIPE_PRICE_ORGANIC_ASHWAGANDHA` |
-| `ginseng-root-extract` | `STRIPE_PRICE_GINSENG_ROOT_EXTRACT` |
-| `turmeric-curcumin-95` | `STRIPE_PRICE_TURMERIC_CURCUMIN_95` |
-| `milk-thistle-liver-support` | `STRIPE_PRICE_MILK_THISTLE_LIVER_SUPPORT` |
-| `smart-blood-pressure-monitor` | `STRIPE_PRICE_SMART_BLOOD_PRESSURE_MONITOR` |
-| `continuous-glucose-tracker` | `STRIPE_PRICE_CONTINUOUS_GLUCOSE_TRACKER` |
-| `sleep-quality-sensor` | `STRIPE_PRICE_SLEEP_QUALITY_SENSOR` |
-| `body-composition-scale` | `STRIPE_PRICE_BODY_COMPOSITION_SCALE` |
-| `high-protein-chicken-bowl` | `STRIPE_PRICE_HIGH_PROTEIN_CHICKEN_BOWL` |
-| `keto-meal-plan-weekly` | `STRIPE_PRICE_KETO_MEAL_PLAN_WEEKLY` |
-| `organic-vegetable-box` | `STRIPE_PRICE_ORGANIC_VEGETABLE_BOX` |
-| `low-sugar-dessert-pack` | `STRIPE_PRICE_LOW_SUGAR_DESSERT_PACK` |
-| `aromatherapy-diffuser-kit` | `STRIPE_PRICE_AROMATHERAPY_DIFFUSER_KIT` |
-| `sleep-sound-machine` | `STRIPE_PRICE_SLEEP_SOUND_MACHINE` |
-| `guided-meditation-app-1yr` | `STRIPE_PRICE_GUIDED_MEDITATION_APP_1YR` |
-| `stress-relief-journal-set` | `STRIPE_PRICE_STRESS_RELIEF_JOURNAL_SET` |
-
-
-## Step 6 — Activate the Supplier CRM
-
-The Supplier CRM is part of the existing backend and admin dashboard. It uses the same Supabase database and the existing login system.
-
-1. Push the latest repository changes and let GitHub Pages deploy the updated `admin.html` and `js/admin.js`.
-2. Redeploy the Render backend from the same `main` branch. The `suppliers` table is already created in Supabase and matches the backend model. Production startup refuses to run with SQLite, a default/short JWT secret, or wildcard CORS. The Render blueprint now specifies `/api/health` as its database-aware health check.
-3. Confirm the Render service is healthy by opening `https://YOUR-BACKEND.onrender.com/api/health` and checking for `{"status":"ok","database":"connected"}`.
-4. Create your own account through the website signup page. Then, in Supabase SQL Editor, promote that account to the initial super admin. Replace the email with the exact email used to sign up:
-
-```sql
-UPDATE public.users
-SET role = 'super_admin', permissions = '{}'::json
-WHERE email = 'YOUR-LOGIN-EMAIL';
-```
-
-5. Sign out and sign back in so the new role is loaded. Open `https://hsingfitness.github.io/health-management/admin.html`.
-6. Open **Suppliers**. The super admin can preview and confirm CSV imports, add or edit supplier records, and archive records. Operator accounts need the `manage_suppliers` permission.
-7. Download the CSV template from the Suppliers panel or use the research file at `phase1/supplier-prospects-australia-v1.csv`. Preview the file first. The importer skips duplicate and invalid rows and does not mark suppliers as verified.
-
-**Before importing real leads:** take a database backup, review each source URL, and confirm that public contact channels are current. A CRM record is a research lead, not proof of manufacturing capability, licence status, product quality, or regulatory compliance.
-
-### Supplier CRM verification
-
-- Backend endpoints are under `/api/admin/suppliers` and require the `manage_suppliers` permission, except CSV import confirmation and archive actions, which require a super admin.
-- The preview endpoint is read-only. Import confirmation rechecks duplicate records on the server.
-- Imported records default to `unverified` and `researching`.
-- Do not enter customer health information or private personal contact details in this CRM.
 
 
 ### Health checks
