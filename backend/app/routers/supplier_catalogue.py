@@ -94,6 +94,22 @@ def _catalogue_csv_preview(payload: SupplierCatalogueCSVImportRequest, db: Sessi
         currency = (row.get("currency") or "AUD").upper()
         if len(currency) != 3 or not currency.isalpha():
             errors.append("Currency must be a three-letter code.")
+        lead_time_days = None
+        if row.get("lead_time_days"):
+            try:
+                lead_time_days = int(row["lead_time_days"])
+                if lead_time_days < 0 or lead_time_days > 365:
+                    raise ValueError()
+            except ValueError:
+                errors.append("Lead time must be a whole number from 0 to 365.")
+                lead_time_days = None
+        gst_value = (row.get("price_includes_gst") or "").strip().casefold()
+        if gst_value in {"yes", "true", "1"}:
+            price_includes_gst = True
+        elif gst_value in {"no", "false", "0"}:
+            price_includes_gst = False
+        else:
+            price_includes_gst = None
 
         product_type = row.get("product_type") or "unclassified"
         if product_type not in {"food", "complementary_medicine", "cosmetic", "medical_device", "other", "unclassified"}:
@@ -117,7 +133,9 @@ def _catalogue_csv_preview(payload: SupplierCatalogueCSVImportRequest, db: Sessi
                 "pack_size": row.get("pack_size") or None,
                 "barcode": row.get("barcode") or None,
                 "product_url": row.get("product_url") or None,
+                "ingredients": [item.strip() for item in (row.get("ingredients") or "").split(";") if item.strip()],
                 "product_type": product_type,
+                "regulatory_identifier": row.get("regulatory_identifier") or None,
                 "regulatory_status": "not_assessed",
                 "notes": "Imported from supplier catalogue CSV; regulatory claims not independently verified.",
             },
@@ -128,6 +146,8 @@ def _catalogue_csv_preview(payload: SupplierCatalogueCSVImportRequest, db: Sessi
                 "minimum_order_value": min_value,
                 "delivery_method": row.get("delivery_method") or None,
                 "currency": currency,
+                "price_includes_gst": price_includes_gst,
+                "lead_time_days": lead_time_days,
                 "status": "unconfirmed",
                 "source": "Supplier catalogue CSV import",
                 "notes": "Imported terms require supplier confirmation.",
