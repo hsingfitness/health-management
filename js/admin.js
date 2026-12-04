@@ -89,7 +89,6 @@
         await initSuppliers(me);
         initOrders();
         if (isSuperAdmin) initPurchaseOrders();
-        initReports();
     }
 
     function initTabs() {
@@ -1370,7 +1369,7 @@
 
         const PERMISSION_LABELS = {
             manage_products: "Products",
-            manage_reports: "Reports & Delivery",
+            manage_reports: "Orders & Delivery",
             manage_suppliers: "Supplier CRM"
         };
 
