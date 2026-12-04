@@ -100,6 +100,7 @@ def _map_supplier_csv(csv_text: str, db: Session) -> dict:
 
     preview_rows = []
     seen_in_file = set()
+    seen_domains_in_file = {}
     for row_number, raw in enumerate(raw_rows, start=2):
         row = {str(k or "").strip().lower(): (v or "").strip() for k, v in raw.items() if k is not None}
         company = row.get("company_name", "").strip()
@@ -125,8 +126,12 @@ def _map_supplier_csv(csv_text: str, db: Session) -> dict:
             duplicate = existing_domains[domain].company_name
         elif name_key and name_key in seen_in_file:
             duplicate = "Another row in this CSV"
+        elif domain and domain in seen_domains_in_file:
+            duplicate = seen_domains_in_file[domain]
         if name_key:
             seen_in_file.add(name_key)
+        if domain and not duplicate:
+            seen_domains_in_file[domain] = company
 
         raw_segment = row.get("segment", "").strip().casefold()
         segment = SEGMENT_MAP.get(raw_segment, "brand_owner")
