@@ -114,6 +114,7 @@ def test_stripe_price_sync_creates_aud_price_and_keeps_product_hidden(monkeypatc
     headers = create_admin_headers()
     monkeypatch.setattr(settings, "STRIPE_SECRET_KEY", "sk_test_placeholder")
     monkeypatch.setattr(settings, "STRIPE_WEBHOOK_SECRET", "whsec_test_placeholder")
+    monkeypatch.setattr(stripe.Account, "retrieve", lambda: {"id": "acct_test_hm", "livemode": False, "business_profile": {"name": "Health Management"}})
 
     created = client.post(
         "/api/admin/products",
