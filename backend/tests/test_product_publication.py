@@ -158,6 +158,7 @@ def test_physical_product_requires_verified_supplier_and_product_review_before_a
             currency="AUD",
             wholesale_price=5.00,
             status="confirmed",
+            last_confirmed_at=__import__("datetime").datetime.utcnow(),
         )
         db.add(offer)
         db.commit()
