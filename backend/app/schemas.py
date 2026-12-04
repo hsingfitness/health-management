@@ -380,6 +380,10 @@ class SupplierProductCreate(BaseModel):
     notes: str | None = Field(default=None, max_length=2000)
 
 
+class SupplierProductMappingUpdate(BaseModel):
+    marketplace_product_id: str | None = Field(default=None, max_length=80)
+
+
 class SupplierProductOut(SupplierProductCreate):
     id: str
     source_updated_at: datetime | None = None
