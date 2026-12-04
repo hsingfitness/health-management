@@ -244,6 +244,13 @@ def test_supplier_crud_filter_and_archive_permissions():
     assert update_response.json()["company_name"] == "Example Health Group"
     assert update_response.json()["contact_status"] == "contacted"
 
+    verification_response = client.patch(
+        f"/api/admin/suppliers/{supplier_id}",
+        headers=operator_headers,
+        json={"verification_status": "verified"},
+    )
+    assert verification_response.status_code == 403
+
     assert client.post(
         f"/api/admin/suppliers/{supplier_id}/archive",
         headers=operator_headers,
