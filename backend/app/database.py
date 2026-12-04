@@ -38,6 +38,11 @@ COLUMN_MIGRATIONS = {
         ("delivery_status", "VARCHAR(20) NOT NULL DEFAULT 'pending'"),
         ("stripe_payment_intent_id", "VARCHAR(255)"),
         ("access_token", "VARCHAR(255)"),
+        ("shipping_carrier", "VARCHAR(120)"),
+        ("tracking_number", "VARCHAR(160)"),
+        ("tracking_url", "VARCHAR(1000)"),
+        ("shipped_at", "TIMESTAMP"),
+        ("delivered_at", "TIMESTAMP"),
     ],
     "products": [
         ("name_i18n", "JSON NOT NULL DEFAULT '{}'"),
