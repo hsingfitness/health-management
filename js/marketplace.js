@@ -32,6 +32,7 @@
 
     const ADD_TO_CART_TEXT = { zh: "加入购物车", ja: "カートに追加", ko: "장바구니에 담기" };
     const ITEM_UNIT = { zh: "件", ja: "件", ko: "개" };
+    const AUD_FORMATTER = new Intl.NumberFormat("en-AU", { style: "currency", currency: "AUD" });
     const CATALOGUE_MESSAGES = {
         empty: {
             en: "No approved products are available yet. Please check back soon.",
@@ -112,7 +113,7 @@
                 <p>${escapeHtml(p.description)}</p>
                 ${lockedRow}
                 <div class="product-card__footer">
-                    <strong>$${Number(p.price).toFixed(2)}</strong>
+                    <strong>${AUD_FORMATTER.format(Number(p.price))}</strong>
                     <button class="cart-button" type="button" data-add-to-cart
                         data-id="${escapeHtml(p.id)}"
                         data-name="${escapeHtml(p.name)}"
