@@ -475,3 +475,31 @@ def test_integration_status_is_super_admin_only_and_does_not_disclose_secret_det
     }
     assert "gmail_address_value_preview" not in payload
     assert "gmail_app_password_length" not in payload
+
+
+
+def test_contact_form_does_not_disclose_smtp_exception_details(monkeypatch):
+    reset_db()
+
+    from app.routers import contact as contact_router
+
+    def fail_smtp(*args, **kwargs):
+        raise RuntimeError("smtp.internal.example password=secret-value")
+
+    monkeypatch.setattr(contact_router.smtplib, "SMTP_SSL", fail_smtp)
+    monkeypatch.setattr(contact_router.settings, "GMAIL_ADDRESS", "contact@example.com")
+    monkeypatch.setattr(contact_router.settings, "GMAIL_APP_PASSWORD", "test-app-password")
+
+    response = client.post(
+        "/api/contact",
+        json={
+            "name": "Test Visitor",
+            "email": "visitor@example.com",
+            "subject": "Test",
+            "message": "Hello",
+        },
+    )
+    assert response.status_code == 502
+    assert response.json()["detail"] == "Couldn't send the message right now. Please try again later."
+    assert "smtp.internal.example" not in response.text
+    assert "secret-value" not in response.text
