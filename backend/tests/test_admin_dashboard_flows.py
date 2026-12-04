@@ -923,7 +923,7 @@ def test_supplier_purchase_order_requires_paid_order_confirmed_offer_and_safe_st
             segment="wholesaler",
             country="Australia",
             product_categories=["food"],
-            verification_status="unverified",
+            verification_status="verified",
             contact_status="researching",
         )
         db.add(supplier)
