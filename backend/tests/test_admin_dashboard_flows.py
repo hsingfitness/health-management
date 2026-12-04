@@ -354,7 +354,7 @@ def test_supplier_csv_import_rejects_missing_required_header_and_oversized_input
     missing_header = client.post(
         "/api/admin/suppliers/import/preview",
         headers=headers,
-        json={"csv_text": "name,website\\nExample,https://example.com"},
+        json={"csv_text": "name,website\nExample,https://example.com"},
     )
     assert missing_header.status_code == 422
 
@@ -863,8 +863,8 @@ def test_supplier_catalogue_csv_preview_and_import_creates_unconfirmed_offer():
 
     csv_text = (
         "product_name,supplier_sku,brand,category,pack_size,product_type,"
-        "wholesale_price,minimum_order_quantity,order_unit,delivery_method\\n"
-        "Organic Oat Powder,OAT-001,Example Brand,food ingredients,1 kg,food,18.50,5,bag,courier\\n"
+        "wholesale_price,minimum_order_quantity,order_unit,delivery_method\n"
+        "Organic Oat Powder,OAT-001,Example Brand,food ingredients,1 kg,food,18.50,5,bag,courier\n"
     )
     preview = client.post(
         "/api/admin/supplier-catalogue/import/preview",
