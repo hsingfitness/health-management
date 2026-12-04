@@ -81,7 +81,9 @@
 
         if (isSuperAdmin) {
             document.getElementById("operators-tab-btn").hidden = false;
+            document.getElementById("local-health-intake").hidden = false;
             initOperators(me);
+            initLocalHealthReceiver();
         }
 
         await initCategories();
@@ -89,6 +91,85 @@
         await initSuppliers(me);
         initOrders();
         if (isSuperAdmin) initPurchaseOrders();
+    }
+
+    let localHealthSocket = null;
+    let localHealthReconnectTimer = null;
+
+    function initLocalHealthReceiver() {
+        const status = document.getElementById("local-health-receiver-status");
+        const inbox = document.getElementById("local-health-inbox");
+        const connect = () => {
+            if (!getToken()) return;
+            const wsBase = API_BASE.replace(/^http:/, "ws:").replace(/^https:/, "wss:");
+            const socket = new WebSocket(wsBase + "/reports/local-receiver", "health-intake");
+            localHealthSocket = socket;
+            socket.addEventListener("open", () => {
+                socket.send(JSON.stringify({ token: getToken() }));
+                status.textContent = "Authenticating…";
+            });
+            socket.addEventListener("message", (event) => {
+                let message;
+                try { message = JSON.parse(event.data); } catch (_) { return; }
+                if (message.type === "receiver_connected") {
+                    status.textContent = "Connected — ready to receive";
+                    status.style.color = "#16834a";
+                } else if (message.type === "health_submission") {
+                    renderLocalHealthSubmission(message, inbox, socket);
+                }
+            });
+            socket.addEventListener("close", () => {
+                status.textContent = "Disconnected — submissions cannot be received";
+                status.style.color = "#b45309";
+                if (localHealthSocket === socket) {
+                    localHealthSocket = null;
+                    clearTimeout(localHealthReconnectTimer);
+                    localHealthReconnectTimer = setTimeout(connect, 5000);
+                }
+            });
+            socket.addEventListener("error", () => {
+                status.textContent = "Connection error — reconnecting";
+            });
+        };
+        connect();
+    }
+
+    function renderLocalHealthSubmission(message, inbox, socket) {
+        const empty = inbox.querySelector(".admin-muted");
+        if (empty) empty.remove();
+        const card = document.createElement("div");
+        card.className = "admin-form";
+        const heading = document.createElement("p");
+        heading.textContent = "New submission received: " + new Date(message.received_at).toLocaleString() + " (" + message.tier + ")";
+        const save = document.createElement("button");
+        save.type = "button";
+        save.className = "button button-primary";
+        save.textContent = "Download to this computer and confirm receipt";
+        save.addEventListener("click", () => {
+            const file = {
+                submission_id: message.submission_id,
+                received_at: message.received_at,
+                tier: message.tier,
+                data: message.data
+            };
+            const blob = new Blob([JSON.stringify(file, null, 2)], { type: "application/json" });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement("a");
+            link.href = url;
+            link.download = "health-submission-" + message.submission_id + ".json";
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            URL.revokeObjectURL(url);
+            if (socket.readyState === WebSocket.OPEN) {
+                socket.send(JSON.stringify({ type: "ack", submission_id: message.submission_id }));
+            }
+            save.disabled = true;
+            save.textContent = "Download initiated — receipt confirmed";
+        });
+        card.appendChild(heading);
+        card.appendChild(save);
+        inbox.prepend(card);
     }
 
     function initTabs() {
