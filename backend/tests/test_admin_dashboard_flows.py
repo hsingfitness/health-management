@@ -1028,6 +1028,7 @@ def test_supplier_purchase_order_requires_paid_order_confirmed_offer_and_safe_st
         )
         db.add(offer)
         db.commit()
+        offer_id = offer.id
         headers = auth_headers(admin.id)
         supplier_id, product_id, order_id = supplier.id, product.id, paid_order.id
 
@@ -1057,6 +1058,25 @@ def test_supplier_purchase_order_requires_paid_order_confirmed_offer_and_safe_st
         },
     )
     assert duplicate.status_code == 409
+
+    # A supplier price change after draft creation must block submission.
+    with SessionLocal() as db:
+        current_offer = db.query(SupplierOffer).filter(SupplierOffer.id == offer_id).first()
+        current_offer.wholesale_price = 9.00
+        db.commit()
+
+    stale_price = client.patch(
+        f"/api/admin/purchase-orders/{po_id}/status",
+        headers=headers,
+        json={"status": "submitted"},
+    )
+    assert stale_price.status_code == 409
+    assert "price has changed" in stale_price.json()["detail"]
+
+    with SessionLocal() as db:
+        current_offer = db.query(SupplierOffer).filter(SupplierOffer.id == offer_id).first()
+        current_offer.wholesale_price = 8.25
+        db.commit()
 
     submitted = client.patch(
         f"/api/admin/purchase-orders/{po_id}/status",
