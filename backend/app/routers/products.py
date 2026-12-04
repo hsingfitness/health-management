@@ -35,6 +35,25 @@ def _validate_supplier_readiness(db: Session, product_id: str, content_type: str
     """Physical listings require a verified supplier and type-appropriate regulatory evidence."""
     if not is_active or content_type == "digital_text":
         return
+    missing_artg_identifier = (
+        db.query(SupplierProduct)
+        .filter(
+            SupplierProduct.marketplace_product_id == product_id,
+            SupplierProduct.product_type == "complementary_medicine",
+            SupplierProduct.regulatory_status == "verified_for_scope",
+            or_(
+                SupplierProduct.regulatory_identifier.is_(None),
+                SupplierProduct.regulatory_identifier == "",
+            ),
+        )
+        .first()
+    )
+    if missing_artg_identifier is not None:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="A complementary medicine requires a verified ARTG identifier before publication.",
+        )
+
     approved_source = (
         db.query(SupplierProduct)
         .join(Supplier, Supplier.id == SupplierProduct.supplier_id)
