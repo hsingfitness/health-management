@@ -108,6 +108,65 @@ class Report(Base):
     created_at = Column(DateTime, default=datetime.utcnow)
 
 
+def fk_supplier_column(nullable=False):
+    if engine.dialect.name == "postgresql":
+        return Column(UUID(as_uuid=False), ForeignKey("suppliers.id"), nullable=nullable)
+    return Column(String(36), ForeignKey("suppliers.id"), nullable=nullable)
+
+
+class SupplierProduct(Base):
+    """A supplier's source catalogue item, independent of marketplace publication."""
+    __tablename__ = "supplier_products"
+
+    id = uuid_column()
+    supplier_id = fk_supplier_column(nullable=False)
+    supplier_sku = Column(String(120), nullable=True, index=True)
+    name = Column(String(240), nullable=False)
+    brand = Column(String(160), nullable=True)
+    category = Column(String(120), nullable=True, index=True)
+    description = Column(String(2000), nullable=True)
+    pack_size = Column(String(160), nullable=True)
+    barcode = Column(String(80), nullable=True, index=True)
+    product_url = Column(String(1000), nullable=True)
+    image_url = Column(String(1000), nullable=True)
+    ingredients = Column(JSON, nullable=False, default=list)
+    product_type = Column(String(40), nullable=False, default="unclassified")
+    regulatory_identifier = Column(String(120), nullable=True)
+    regulatory_status = Column(String(40), nullable=False, default="not_assessed")
+    source_updated_at = Column(DateTime, nullable=True)
+    is_available = Column(Boolean, nullable=False, default=True)
+    marketplace_product_id = Column(String(80), ForeignKey("products.id"), nullable=True)
+    notes = Column(String(2000), nullable=True)
+    created_at = Column(DateTime, nullable=False, default=datetime.utcnow)
+    updated_at = Column(DateTime, nullable=False, default=datetime.utcnow, onupdate=datetime.utcnow)
+
+
+class SupplierOffer(Base):
+    """Supplier-specific commercial terms; one catalogue product may have multiple offers."""
+    __tablename__ = "supplier_offers"
+
+    id = uuid_column()
+    supplier_product_id = Column(UUID(as_uuid=False), ForeignKey("supplier_products.id"), nullable=False) if engine.dialect.name == "postgresql" else Column(String(36), ForeignKey("supplier_products.id"), nullable=False)
+    currency = Column(String(3), nullable=False, default="AUD")
+    wholesale_price = Column(Numeric(12, 4), nullable=True)
+    price_includes_gst = Column(Boolean, nullable=True)
+    minimum_order_quantity = Column(Numeric(12, 3), nullable=True)
+    minimum_order_value = Column(Numeric(12, 2), nullable=True)
+    order_unit = Column(String(80), nullable=True)
+    delivery_method = Column(String(500), nullable=True)
+    delivery_regions = Column(JSON, nullable=False, default=list)
+    lead_time_days = Column(Integer, nullable=True)
+    price_breaks = Column(JSON, nullable=False, default=list)
+    valid_from = Column(DateTime, nullable=True)
+    valid_until = Column(DateTime, nullable=True)
+    last_confirmed_at = Column(DateTime, nullable=True)
+    source = Column(String(500), nullable=True)
+    status = Column(String(40), nullable=False, default="unconfirmed")
+    notes = Column(String(2000), nullable=True)
+    created_at = Column(DateTime, nullable=False, default=datetime.utcnow)
+    updated_at = Column(DateTime, nullable=False, default=datetime.utcnow, onupdate=datetime.utcnow)
+
+
 class Supplier(Base):
     """Internal supplier CRM record; contains public business information only."""
     __tablename__ = "suppliers"
