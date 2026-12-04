@@ -527,6 +527,16 @@ def test_checkout_does_not_disclose_stripe_exception_details(monkeypatch):
         db.commit()
 
     monkeypatch.setattr(settings, "STRIPE_SECRET_KEY", "sk_test_placeholder")
+    monkeypatch.setattr(
+        payments_router.stripe.Price,
+        "retrieve",
+        lambda price_id: {
+            "active": True,
+            "type": "one_time",
+            "currency": "aud",
+            "unit_amount": 1250,
+        },
+    )
 
     def fail_checkout_session(*args, **kwargs):
         raise payments_router.stripe.error.APIConnectionError(
@@ -612,3 +622,144 @@ def test_stripe_webhook_only_marks_settled_payments_as_paid(monkeypatch):
 
     with SessionLocal() as db:
         assert db.query(Order).filter(Order.id == paid_id).one().status == "paid"
+
+
+
+def test_marketplace_checkout_records_aud_and_uses_matching_stripe_price(monkeypatch):
+    from types import SimpleNamespace
+    from app.routers import payments as payments_router
+    from app.config import settings
+
+    reset_db()
+    with SessionLocal() as db:
+        db.add(Product(
+            id="aud-marketplace-item",
+            name="AUD Marketplace Item",
+            description="Test item",
+            name_i18n={"en": "AUD Marketplace Item"},
+            description_i18n={"en": "Test item"},
+            price=12.50,
+            category="wellness",
+            icon="item",
+            stripe_price_id="price_aud_123",
+            is_active=True,
+        ))
+        db.commit()
+
+    monkeypatch.setattr(settings, "STRIPE_SECRET_KEY", "sk_test_placeholder")
+    monkeypatch.setattr(
+        payments_router.stripe.Price,
+        "retrieve",
+        lambda price_id: {
+            "active": True,
+            "type": "one_time",
+            "currency": "aud",
+            "unit_amount": 1250,
+        },
+    )
+    monkeypatch.setattr(
+        payments_router.stripe.checkout.Session,
+        "create",
+        lambda **kwargs: SimpleNamespace(id="cs_test_aud", url="https://checkout.stripe.com/test"),
+    )
+
+    response = client.post(
+        "/api/payments/create-checkout-session",
+        json={
+            "type": "marketplace",
+            "items": [{"product_id": "aud-marketplace-item", "quantity": 1}],
+        },
+    )
+    assert response.status_code == 200
+
+    with SessionLocal() as db:
+        order = db.query(Order).filter(Order.stripe_session_id == "cs_test_aud").first()
+        assert order is not None
+        assert order.currency == "aud"
+        assert float(order.amount_total) == 12.50
+
+
+def test_marketplace_checkout_rejects_non_aud_stripe_price(monkeypatch):
+    from app.routers import payments as payments_router
+    from app.config import settings
+
+    reset_db()
+    with SessionLocal() as db:
+        db.add(Product(
+            id="usd-marketplace-item",
+            name="Wrong Currency Item",
+            description="Test item",
+            name_i18n={"en": "Wrong Currency Item"},
+            description_i18n={"en": "Test item"},
+            price=12.50,
+            category="wellness",
+            icon="item",
+            stripe_price_id="price_usd_123",
+            is_active=True,
+        ))
+        db.commit()
+
+    monkeypatch.setattr(settings, "STRIPE_SECRET_KEY", "sk_test_placeholder")
+    monkeypatch.setattr(
+        payments_router.stripe.Price,
+        "retrieve",
+        lambda price_id: {
+            "active": True,
+            "type": "one_time",
+            "currency": "usd",
+            "unit_amount": 1250,
+        },
+    )
+
+    response = client.post(
+        "/api/payments/create-checkout-session",
+        json={
+            "type": "marketplace",
+            "items": [{"product_id": "usd-marketplace-item", "quantity": 1}],
+        },
+    )
+    assert response.status_code == 503
+    assert "does not match the AUD catalogue" in response.json()["detail"]
+
+
+def test_marketplace_checkout_rejects_stripe_amount_mismatch(monkeypatch):
+    from app.routers import payments as payments_router
+    from app.config import settings
+
+    reset_db()
+    with SessionLocal() as db:
+        db.add(Product(
+            id="wrong-amount-item",
+            name="Wrong Amount Item",
+            description="Test item",
+            name_i18n={"en": "Wrong Amount Item"},
+            description_i18n={"en": "Test item"},
+            price=12.50,
+            category="wellness",
+            icon="item",
+            stripe_price_id="price_wrong_amount",
+            is_active=True,
+        ))
+        db.commit()
+
+    monkeypatch.setattr(settings, "STRIPE_SECRET_KEY", "sk_test_placeholder")
+    monkeypatch.setattr(
+        payments_router.stripe.Price,
+        "retrieve",
+        lambda price_id: {
+            "active": True,
+            "type": "one_time",
+            "currency": "aud",
+            "unit_amount": 999,
+        },
+    )
+
+    response = client.post(
+        "/api/payments/create-checkout-session",
+        json={
+            "type": "marketplace",
+            "items": [{"product_id": "wrong-amount-item", "quantity": 1}],
+        },
+    )
+    assert response.status_code == 503
+    assert "does not match the AUD catalogue" in response.json()["detail"]
