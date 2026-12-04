@@ -344,3 +344,62 @@ class SupplierOut(BaseModel):
 
 class SupplierCSVImportRequest(BaseModel):
     csv_text: str = Field(min_length=1, max_length=1_000_000)
+
+
+class SupplierProductCreate(BaseModel):
+    supplier_id: str = Field(min_length=36, max_length=36)
+    supplier_sku: str | None = Field(default=None, max_length=120)
+    name: str = Field(min_length=1, max_length=240)
+    brand: str | None = Field(default=None, max_length=160)
+    category: str | None = Field(default=None, max_length=120)
+    description: str | None = Field(default=None, max_length=2000)
+    pack_size: str | None = Field(default=None, max_length=160)
+    barcode: str | None = Field(default=None, max_length=80)
+    product_url: str | None = Field(default=None, max_length=1000)
+    image_url: str | None = Field(default=None, max_length=1000)
+    ingredients: list[str] = Field(default_factory=list)
+    product_type: str = Field(default="unclassified", pattern="^(food|complementary_medicine|cosmetic|medical_device|other|unclassified)$")
+    regulatory_identifier: str | None = Field(default=None, max_length=120)
+    regulatory_status: str = Field(default="not_assessed", pattern="^(not_assessed|evidence_requested|partially_checked|verified_for_scope|not_applicable)$")
+    is_available: bool = True
+    marketplace_product_id: str | None = Field(default=None, max_length=80)
+    notes: str | None = Field(default=None, max_length=2000)
+
+
+class SupplierProductOut(SupplierProductCreate):
+    id: str
+    source_updated_at: datetime | None = None
+    created_at: datetime
+    updated_at: datetime
+
+    class Config:
+        from_attributes = True
+
+
+class SupplierOfferCreate(BaseModel):
+    supplier_product_id: str = Field(min_length=36, max_length=36)
+    currency: str = Field(default="AUD", pattern="^[A-Z]{3}$")
+    wholesale_price: float | None = Field(default=None, ge=0)
+    price_includes_gst: bool | None = None
+    minimum_order_quantity: float | None = Field(default=None, ge=0)
+    minimum_order_value: float | None = Field(default=None, ge=0)
+    order_unit: str | None = Field(default=None, max_length=80)
+    delivery_method: str | None = Field(default=None, max_length=500)
+    delivery_regions: list[str] = Field(default_factory=list)
+    lead_time_days: int | None = Field(default=None, ge=0, le=365)
+    price_breaks: list[dict] = Field(default_factory=list)
+    valid_from: datetime | None = None
+    valid_until: datetime | None = None
+    last_confirmed_at: datetime | None = None
+    source: str | None = Field(default=None, max_length=500)
+    status: str = Field(default="unconfirmed", pattern="^(unconfirmed|confirmed|expired|withdrawn)$")
+    notes: str | None = Field(default=None, max_length=2000)
+
+
+class SupplierOfferOut(SupplierOfferCreate):
+    id: str
+    created_at: datetime
+    updated_at: datetime
+
+    class Config:
+        from_attributes = True
