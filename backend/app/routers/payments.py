@@ -214,10 +214,12 @@ async def stripe_webhook(request: Request, db: Session = Depends(get_db)):
         event = stripe.Webhook.construct_event(payload, sig_header, settings.STRIPE_WEBHOOK_SECRET)
     except (ValueError, stripe.error.SignatureVerificationError):
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid webhook signature.")
-    if event["type"] == "checkout.session.completed":
+    if event["type"] in ("checkout.session.completed", "checkout.session.async_payment_succeeded"):
         session = event["data"]["object"]
         order = db.query(Order).filter(Order.stripe_session_id == session["id"]).first()
-        if order:
+        # A completed Checkout flow is not necessarily a settled payment
+        # when delayed payment methods are enabled.
+        if order and session.get("payment_status") == "paid":
             _finalize_order(order, db, session)
     return {"received": True}
 
