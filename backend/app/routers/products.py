@@ -179,14 +179,11 @@ def update_product(
 def _stripe_account_identity(key: str) -> dict:
     stripe.api_key = key
     account = stripe.Account.retrieve()
-    expected_livemode = key.startswith("sk_live_")
-    if bool(account.get("livemode")) != expected_livemode:
-        raise HTTPException(status_code=503, detail="Stripe account mode does not match the configured secret key.")
     business_profile = account.get("business_profile") or {}
     return {
         "account_id": account.get("id"),
         "account_name": business_profile.get("name") or "",
-        "mode": "live" if expected_livemode else "test",
+        "mode": "live" if key.startswith("sk_live_") else "test",
     }
 
 def _stripe_lookup_key(product: Product) -> str:
