@@ -11,11 +11,13 @@ os.environ["DATABASE_URL"] = f"sqlite:///{TEST_DB}"
 os.environ.setdefault("JWT_SECRET", "test-secret")
 
 from fastapi.testclient import TestClient
+import stripe
+from types import SimpleNamespace
 
 from app.config import settings
 from app.database import Base, SessionLocal, engine
 from app.main import app
-from app.models import User
+from app.models import Product, User
 from app.security import create_access_token, hash_password
 
 client = TestClient(app)
@@ -103,3 +105,45 @@ def test_product_cannot_be_activated_until_stripe_is_configured(monkeypatch):
     assert activated.status_code == 200
     assert activated.json()["is_active"] is True
     assert len(client.get("/api/products").json()) == 1
+
+
+
+def test_stripe_price_sync_creates_aud_price_and_keeps_product_hidden(monkeypatch):
+    Base.metadata.drop_all(bind=engine)
+    Base.metadata.create_all(bind=engine)
+    headers = create_admin_headers()
+    monkeypatch.setattr(settings, "STRIPE_SECRET_KEY", "sk_test_placeholder")
+    monkeypatch.setattr(settings, "STRIPE_WEBHOOK_SECRET", "whsec_test_placeholder")
+
+    created = client.post(
+        "/api/admin/products",
+        headers=headers,
+        json={
+            "id": "stripe-sync-item",
+            "name_i18n": {"en": "Stripe Sync Item"},
+            "description_i18n": {"en": "Test item"},
+            "price": 12.34,
+        },
+    )
+    assert created.status_code == 201
+
+    fake_price = {"id": "price_test_created", "active": True, "type": "one_time", "currency": "aud", "unit_amount": 1234}
+    monkeypatch.setattr(stripe.Price, "list", lambda **kwargs: SimpleNamespace(data=[]))
+    monkeypatch.setattr(stripe.Price, "create", lambda **kwargs: type("FakePrice", (dict,), {"id": property(lambda self: self["id"])})(fake_price))
+
+    preview = client.get("/api/admin/products/stripe-prices/preview", headers=headers)
+    assert preview.status_code == 200
+    assert preview.json()["mode"] == "test"
+    assert preview.json()["missing_price_ids"] == 1
+    assert preview.json()["products_remain_hidden"] is True
+
+    response = client.post("/api/admin/products/stripe-prices/sync", headers=headers)
+    assert response.status_code == 200
+    assert response.json()["created"] == 1
+    assert response.json()["errors"] == []
+
+    with SessionLocal() as db:
+        product = db.query(Product).filter(Product.id == "stripe-sync-item").first()
+        assert product.stripe_price_id == "price_test_created"
+        assert product.is_active is False
+    assert client.get("/api/products").json() == []
