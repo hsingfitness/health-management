@@ -981,35 +981,52 @@
             const supplierSelect = document.getElementById("po-supplier");
             supplierSelect.innerHTML = '<option value="">Select supplier</option>' +
                 suppliers.map((s) => '<option value="' + escapeHtml(s.id) + '">' + escapeHtml(s.company_name) + '</option>').join("");
-            orderSelect.addEventListener("change", () => { if (supplierSelect.value) supplierSelect.dispatchEvent(new Event("change")); });
+            const linesContainer = document.getElementById("po-lines");
+            let cachedProducts = [];
+            const updateLineOptions = () => {
+                const selectedOrder = paidOrders.find((o) => o.id === orderSelect.value);
+                const orderedProductIds = new Set((selectedOrder?.items || []).map((item) => item.product_id || item.id).filter(Boolean));
+                linesContainer.querySelectorAll(".po-product-select").forEach((select) => {
+                    const previous = select.value;
+                    select.innerHTML = '<option value="">Select mapped supplier product</option>' +
+                        cachedProducts.filter((p) => p.is_available && p.marketplace_product_id && orderedProductIds.has(p.marketplace_product_id)).map((p) =>
+                            '<option value="' + escapeHtml(p.id) + '">' + escapeHtml(p.name) +
+                            (p.supplier_sku ? ' — ' + escapeHtml(p.supplier_sku) : '') + '</option>'
+                        ).join("");
+                    if ([...select.options].some((option) => option.value === previous)) select.value = previous;
+                    select.disabled = !supplierSelect.value || !orderSelect.value;
+                });
+            };
+            orderSelect.addEventListener("change", updateLineOptions);
             supplierSelect.addEventListener("change", async () => {
-                const productSelect = document.getElementById("po-product");
-                productSelect.disabled = true;
-                productSelect.innerHTML = '<option value="">Loading products…</option>';
-                document.getElementById("po-offer-summary").textContent = "Choose a supplier product to check its confirmed offer.";
+                linesContainer.querySelectorAll(".po-product-select").forEach((select) => {
+                    select.disabled = true;
+                    select.innerHTML = '<option value="">Loading products…</option>';
+                });
                 if (!supplierSelect.value) {
-                    productSelect.innerHTML = '<option value="">Select supplier first</option>';
+                    cachedProducts = [];
+                    updateLineOptions();
                     return;
                 }
                 try {
-                    const products = await authedRequest("/admin/supplier-catalogue/products?supplier_id=" + encodeURIComponent(supplierSelect.value) + "&limit=500");
-                    const selectedOrder = paidOrders.find((o) => o.id === orderSelect.value);
-                    const orderedProductIds = new Set((selectedOrder?.items || []).map((item) => item.product_id || item.id).filter(Boolean));
-                    productSelect.innerHTML = '<option value="">Select mapped supplier product</option>' +
-                        products.filter((p) => p.is_available && p.marketplace_product_id && orderedProductIds.has(p.marketplace_product_id)).map((p) => '<option value="' + escapeHtml(p.id) + '">' +
-                            escapeHtml(p.name) + (p.supplier_sku ? ' — ' + escapeHtml(p.supplier_sku) : '') + '</option>').join("");
-                    productSelect.disabled = false;
+                    cachedProducts = await authedRequest("/admin/supplier-catalogue/products?supplier_id=" +
+                        encodeURIComponent(supplierSelect.value) + "&limit=500");
+                    updateLineOptions();
                 } catch (err) {
-                    productSelect.innerHTML = '<option value="">Could not load products</option>';
+                    linesContainer.querySelectorAll(".po-product-select").forEach((select) => {
+                        select.innerHTML = '<option value="">Could not load products</option>';
+                    });
                 }
             });
-            const productSelect = document.getElementById("po-product");
-            productSelect.addEventListener("change", async () => {
-                const summary = document.getElementById("po-offer-summary");
+            linesContainer.addEventListener("change", async (event) => {
+                if (!event.target.matches(".po-product-select")) return;
+                const select = event.target;
+                const summary = select.closest(".po-line").querySelector(".po-line-offer-summary");
                 summary.textContent = "Checking confirmed AUD offer…";
-                if (!productSelect.value) { summary.textContent = "Choose a supplier product to check its confirmed offer."; return; }
+                if (!select.value) { summary.textContent = "Choose a supplier product to check its confirmed offer."; return; }
                 try {
-                    const offers = await authedRequest("/admin/supplier-catalogue/offers?supplier_product_id=" + encodeURIComponent(productSelect.value) + "&status=confirmed");
+                    const offers = await authedRequest("/admin/supplier-catalogue/offers?supplier_product_id=" +
+                        encodeURIComponent(select.value) + "&status=confirmed");
                     const valid = offers.filter((o) => o.currency === "AUD" && o.wholesale_price !== null && o.wholesale_price !== undefined);
                     if (!valid.length) { summary.textContent = "No confirmed AUD wholesale offer. This product cannot be ordered yet."; return; }
                     const offer = valid[0];
@@ -1020,20 +1037,37 @@
                     summary.textContent = "Could not verify the supplier offer.";
                 }
             });
+            document.getElementById("po-add-line").addEventListener("click", () => {
+                const line = document.createElement("div");
+                line.className = "po-line admin-form__grid";
+                line.innerHTML = '<div><label>Supplier catalogue product</label><select class="po-product-select" required disabled><option value="">Select supplier first</option></select></div>' +
+                    '<div><label>Quantity</label><input class="po-quantity-input" type="number" min="0.001" max="100000" step="0.001" value="1" required></div>' +
+                    '<div class="admin-form__span2"><p class="po-line-offer-summary" role="status">Choose a supplier product to check its confirmed offer.</p></div>' +
+                    '<div class="admin-form__span2"><button type="button" class="button button-outline po-remove-line">Remove line</button></div>';
+                linesContainer.appendChild(line);
+                updateLineOptions();
+                line.querySelector(".po-remove-line").addEventListener("click", () => line.remove());
+            });
             document.getElementById("purchase-order-form").addEventListener("submit", async (event) => {
                 event.preventDefault();
                 const message = document.getElementById("po-create-message");
                 message.textContent = "";
+                const lines = [...linesContainer.querySelectorAll(".po-line")].map((line) => ({
+                    supplier_product_id: line.querySelector(".po-product-select").value,
+                    quantity: Number(line.querySelector(".po-quantity-input").value)
+                }));
+                if (!orderSelect.value || !supplierSelect.value || !lines.length ||
+                    lines.some((line) => !line.supplier_product_id || !Number.isFinite(line.quantity) || line.quantity <= 0) ||
+                    new Set(lines.map((line) => line.supplier_product_id)).size !== lines.length) {
+                    message.textContent = "Select a paid order, supplier, unique product lines and valid quantities.";
+                    return;
+                }
                 const payload = {
                     order_id: orderSelect.value,
                     supplier_id: supplierSelect.value,
-                    lines: [{ supplier_product_id: productSelect.value, quantity: Number(document.getElementById("po-quantity").value) }],
+                    lines,
                     notes: document.getElementById("po-notes").value.trim() || null
                 };
-                if (!payload.order_id || !payload.supplier_id || !payload.lines[0].supplier_product_id || !Number.isFinite(payload.lines[0].quantity) || payload.lines[0].quantity <= 0) {
-                    message.textContent = "Select a paid order, supplier, product and valid quantity.";
-                    return;
-                }
                 try {
                     await authedRequest("/admin/purchase-orders", { method: "POST", body: JSON.stringify(payload) });
                     message.textContent = "Draft purchase order created. It has not been sent to the supplier.";
