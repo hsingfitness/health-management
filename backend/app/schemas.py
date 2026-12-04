@@ -382,6 +382,7 @@ class SupplierProductCreate(BaseModel):
 
 class SupplierProductMappingUpdate(BaseModel):
     marketplace_product_id: str | None = Field(default=None, max_length=80)
+    regulatory_status: str | None = Field(default=None, pattern="^(not_assessed|evidence_requested|partially_checked|verified_for_scope|not_applicable)$")
 
 
 class SupplierProductOut(SupplierProductCreate):
