@@ -2,6 +2,7 @@ import csv
 import io
 from datetime import datetime
 from decimal import Decimal, InvalidOperation
+from urllib.parse import urlsplit
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.orm import Session
@@ -15,6 +16,22 @@ router = APIRouter(prefix="/admin/supplier-catalogue", tags=["admin-supplier-cat
 
 
 MAX_CATALOGUE_CSV_ROWS = 200
+
+def _valid_product_url(value: str) -> bool:
+    if not value or any(ch.isspace() or ord(ch) < 32 for ch in value):
+        return False
+    try:
+        parsed = urlsplit(value)
+        return (
+            parsed.scheme.lower() in {"http", "https"}
+            and bool(parsed.hostname)
+            and parsed.username is None
+            and parsed.password is None
+        )
+    except ValueError:
+        return False
+
+
 
 
 def _catalogue_csv_preview(payload: SupplierCatalogueCSVImportRequest, db: Session):
@@ -62,6 +79,21 @@ def _catalogue_csv_preview(payload: SupplierCatalogueCSVImportRequest, db: Sessi
             errors.append("Duplicate supplier SKU.")
         if sku:
             seen_skus.add(sku.casefold())
+
+        field_limits = {
+            "brand": 160,
+            "category": 120,
+            "description": 2000,
+            "pack_size": 160,
+            "barcode": 80,
+            "regulatory_identifier": 120,
+        }
+        for field, max_length in field_limits.items():
+            if len(row.get(field, "")) > max_length:
+                errors.append(f"{field.replace('_', ' ').capitalize()} exceeds {max_length} characters.")
+        product_url = row.get("product_url") or None
+        if product_url and (len(product_url) > 1000 or not _valid_product_url(product_url)):
+            errors.append("Product URL must be a valid HTTP or HTTPS URL without embedded credentials.")
 
         price = None
         if row.get("wholesale_price"):
@@ -111,6 +143,11 @@ def _catalogue_csv_preview(payload: SupplierCatalogueCSVImportRequest, db: Sessi
         else:
             price_includes_gst = None
 
+        if len(row.get("order_unit", "")) > 80:
+            errors.append("Order unit exceeds 80 characters.")
+        if len(row.get("delivery_method", "")) > 500:
+            errors.append("Delivery method exceeds 500 characters.")
+
         product_type = row.get("product_type") or "unclassified"
         if product_type not in {"food", "complementary_medicine", "cosmetic", "medical_device", "other", "unclassified"}:
             warnings.append("Unknown product type; defaulted to unclassified.")
@@ -132,7 +169,7 @@ def _catalogue_csv_preview(payload: SupplierCatalogueCSVImportRequest, db: Sessi
                 "description": row.get("description") or None,
                 "pack_size": row.get("pack_size") or None,
                 "barcode": row.get("barcode") or None,
-                "product_url": row.get("product_url") or None,
+                "product_url": product_url,
                 "ingredients": [item.strip() for item in (row.get("ingredients") or "").split(";") if item.strip()],
                 "product_type": product_type,
                 "regulatory_identifier": row.get("regulatory_identifier") or None,
