@@ -145,7 +145,7 @@ def test_physical_product_requires_verified_supplier_and_product_review_before_a
         source = SupplierProduct(
             supplier_id=supplier.id,
             name="Supplier Physical Item",
-            product_type="food",
+            product_type="complementary_medicine",
             regulatory_status="not_assessed",
             marketplace_product_id="physical-review-item",
             is_available=True,
@@ -187,6 +187,20 @@ def test_physical_product_requires_verified_supplier_and_product_review_before_a
 
     with SessionLocal() as db:
         db.query(SupplierProduct).filter(SupplierProduct.id == source_id).update({"regulatory_status": "verified_for_scope"})
+        db.commit()
+
+    blocked_artg = client.put(
+        "/api/admin/products/physical-review-item",
+        headers=headers,
+        json={"is_active": True},
+    )
+    assert blocked_artg.status_code == 400
+    assert "ARTG" in blocked_artg.json()["detail"]
+
+    with SessionLocal() as db:
+        db.query(SupplierProduct).filter(SupplierProduct.id == source_id).update(
+            {"regulatory_identifier": "AUST L 123456"}
+        )
         db.commit()
 
     activated = client.put(
