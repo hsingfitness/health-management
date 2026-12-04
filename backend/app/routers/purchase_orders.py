@@ -181,6 +181,16 @@ def update_purchase_order_status(
     if payload.status != po.status and payload.status not in allowed.get(po.status, set()):
         raise HTTPException(status_code=409, detail=f"Invalid purchase-order transition: {po.status} to {payload.status}.")
     if payload.status != po.status:
+        if payload.status == "submitted":
+            supplier = db.query(Supplier).filter(Supplier.id == po.supplier_id).first()
+            if not supplier or supplier.verification_status != "verified":
+                raise HTTPException(status_code=409, detail="Supplier verification must be completed before submitting a purchase order.")
+            for item in (po.items or []):
+                offer = db.query(SupplierOffer).filter(SupplierOffer.id == item.get("offer_id")).first()
+                if not offer or offer.status != "confirmed" or offer.currency != "AUD":
+                    raise HTTPException(status_code=409, detail="Every purchase-order line must still have a confirmed AUD offer.")
+                if offer.valid_until and offer.valid_until < datetime.utcnow():
+                    raise HTTPException(status_code=409, detail="A supplier offer has expired; refresh the purchase order before submitting.")
         now = datetime.utcnow()
         po.status = payload.status
         if payload.status == "submitted":
