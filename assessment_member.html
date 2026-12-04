@@ -196,16 +196,16 @@
                 </div>
             </article>
 
+
+
             <article class="assessment-form-card">
                 <div class="assessment-card-heading">
-                    <h2>Upload Reports (Optional)</h2>
+                    <h2>Submission and consent</h2>
+                    <p>Your answers will be sent to the Health Management operator's connected admin browser and downloaded to the operator's computer. The operator must be online. The website does not keep a health-history record. If the receiver is offline, the submission will not be accepted.</p>
                 </div>
-
-                <label class="report-upload" for="health-reports">
-                    <input id="health-reports" name="health_reports" type="file" accept=".pdf,.jpg,.jpeg,.png" multiple>
-                    <span class="upload-icon" aria-hidden="true">⇧</span>
-                    <span class="upload-title">Click or drag to upload reports</span>
-                    <span class="upload-note">Supports PDF, JPG, PNG (Max 10MB)</span>
+                <label class="assessment-consent">
+                    <input type="checkbox" id="health-data-consent" name="consent" required>
+                    I agree to send the health information I entered to the Health Management operator for review and local storage.
                 </label>
             </article>
 
