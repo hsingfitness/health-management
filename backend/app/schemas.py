@@ -272,6 +272,11 @@ class SupplierCreate(BaseModel):
     state: str | None = Field(default=None, max_length=40)
     location: str | None = Field(default=None, max_length=160)
     public_business_contact: str | None = Field(default=None, max_length=255)
+    supplier_portal_url: str | None = Field(default=None, max_length=500)
+    account_required: bool | None = None
+    api_available: bool | None = None
+    csv_available: bool | None = None
+    catalogue_access: str = Field(default="unknown", pattern="^(unknown|public|account_required|provided_on_request|not_available)$")
     source_url: str | None = Field(default=None, max_length=500)
     source_checked_at: datetime | None = None
     product_categories: list[str] = Field(default_factory=list)
