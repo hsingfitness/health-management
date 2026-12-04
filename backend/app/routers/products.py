@@ -1,11 +1,13 @@
 import stripe
+from datetime import datetime
 from fastapi import APIRouter, Depends, HTTPException, Query, status
+from sqlalchemy import or_
 from sqlalchemy.orm import Session
 
 from ..config import settings
 from ..database import get_db
 from ..deps import get_current_user, require_permission, require_role
-from ..models import Order, Product, Supplier, SupplierProduct, User
+from ..models import Order, Product, Supplier, SupplierOffer, SupplierProduct, User
 from ..schemas import AdminProductOut, ProductCreate, ProductOut, ProductUpdate
 
 router = APIRouter(tags=["products"])
@@ -36,12 +38,18 @@ def _validate_supplier_readiness(db: Session, product_id: str, content_type: str
     approved_source = (
         db.query(SupplierProduct)
         .join(Supplier, Supplier.id == SupplierProduct.supplier_id)
+        .join(SupplierOffer, SupplierOffer.supplier_product_id == SupplierProduct.id)
         .filter(
             SupplierProduct.marketplace_product_id == product_id,
             SupplierProduct.is_available.is_(True),
             SupplierProduct.regulatory_status.in_(["verified_for_scope", "not_applicable"]),
             Supplier.verification_status == "verified",
             Supplier.archived_at.is_(None),
+            SupplierOffer.status == "confirmed",
+            SupplierOffer.currency == "AUD",
+            SupplierOffer.wholesale_price.is_not(None),
+            or_(SupplierOffer.valid_from.is_(None), SupplierOffer.valid_from <= datetime.utcnow()),
+            or_(SupplierOffer.valid_until.is_(None), SupplierOffer.valid_until >= datetime.utcnow()),
         )
         .first()
     )
