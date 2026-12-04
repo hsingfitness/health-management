@@ -17,7 +17,7 @@ from types import SimpleNamespace
 from app.config import settings
 from app.database import Base, SessionLocal, engine
 from app.main import app
-from app.models import Product, User
+from app.models import Product, Supplier, SupplierProduct, User
 from app.security import create_access_token, hash_password
 
 client = TestClient(app)
@@ -70,6 +70,7 @@ def test_product_cannot_be_activated_until_stripe_is_configured(monkeypatch):
             "id": "blocked-active-item",
             "name_i18n": {"en": "Blocked Active Item"},
             "price": 10.00,
+            "content_type": "digital_text",
             "is_active": True,
         },
     )
@@ -83,6 +84,7 @@ def test_product_cannot_be_activated_until_stripe_is_configured(monkeypatch):
             "id": "reviewed-item",
             "name_i18n": {"en": "Reviewed Item"},
             "price": 10.00,
+            "content_type": "digital_text",
         },
     )
     assert created.status_code == 201
@@ -106,6 +108,84 @@ def test_product_cannot_be_activated_until_stripe_is_configured(monkeypatch):
     assert activated.json()["is_active"] is True
     assert len(client.get("/api/products").json()) == 1
 
+
+
+def test_physical_product_requires_verified_supplier_and_product_review_before_activation(monkeypatch):
+    Base.metadata.drop_all(bind=engine)
+    Base.metadata.create_all(bind=engine)
+    headers = create_admin_headers()
+    monkeypatch.setattr(settings, "STRIPE_SECRET_KEY", "sk_test_placeholder")
+    monkeypatch.setattr(settings, "STRIPE_WEBHOOK_SECRET", "whsec_test_placeholder")
+
+    created = client.post(
+        "/api/admin/products",
+        headers=headers,
+        json={
+            "id": "physical-review-item",
+            "name_i18n": {"en": "Physical Review Item"},
+            "description_i18n": {"en": "Test physical item"},
+            "price": 10.00,
+            "stripe_price_id": "price_test_physical",
+            "content_type": "physical",
+        },
+    )
+    assert created.status_code == 201
+
+    with SessionLocal() as db:
+        supplier = Supplier(
+            company_name="Pending Supplier",
+            segment="wholesaler",
+            country="Australia",
+            verification_status="unverified",
+            contact_status="researching",
+        )
+        db.add(supplier)
+        db.commit()
+        db.refresh(supplier)
+        source = SupplierProduct(
+            supplier_id=supplier.id,
+            name="Supplier Physical Item",
+            product_type="food",
+            regulatory_status="not_assessed",
+            marketplace_product_id="physical-review-item",
+            is_available=True,
+        )
+        db.add(source)
+        db.commit()
+        source_id = source.id
+        supplier_id = supplier.id
+
+    blocked_supplier = client.put(
+        "/api/admin/products/physical-review-item",
+        headers=headers,
+        json={"is_active": True},
+    )
+    assert blocked_supplier.status_code == 400
+    assert "verified supplier" in blocked_supplier.json()["detail"]
+
+    with SessionLocal() as db:
+        db.query(Supplier).filter(Supplier.id == supplier_id).update({"verification_status": "verified"})
+        db.commit()
+
+    blocked_review = client.put(
+        "/api/admin/products/physical-review-item",
+        headers=headers,
+        json={"is_active": True},
+    )
+    assert blocked_review.status_code == 400
+    assert "product review" in blocked_review.json()["detail"]
+
+    with SessionLocal() as db:
+        db.query(SupplierProduct).filter(SupplierProduct.id == source_id).update({"regulatory_status": "verified_for_scope"})
+        db.commit()
+
+    activated = client.put(
+        "/api/admin/products/physical-review-item",
+        headers=headers,
+        json={"is_active": True},
+    )
+    assert activated.status_code == 200
+    assert activated.json()["is_active"] is True
 
 
 def test_stripe_price_sync_creates_aud_price_and_keeps_product_hidden(monkeypatch):
