@@ -98,6 +98,7 @@ def create_purchase_order(
 
     items = []
     total = 0.0
+    minimum_order_values = []
     for line in payload.lines:
         product = by_id[line.supplier_product_id]
         marketplace_id = product.marketplace_product_id
@@ -128,8 +129,8 @@ def create_purchase_order(
             raise HTTPException(status_code=422, detail=f"Quantity is below the supplier minimum for {product.name}.")
         unit_price = float(offer.wholesale_price)
         line_total = unit_price * line.quantity
-        if offer.minimum_order_value and line_total < float(offer.minimum_order_value):
-            raise HTTPException(status_code=422, detail=f"Line value is below the supplier minimum order value for {product.name}.")
+        if offer.minimum_order_value:
+            minimum_order_values.append(float(offer.minimum_order_value))
         items.append({
             "supplier_product_id": product.id,
             "marketplace_product_id": marketplace_id,
@@ -145,6 +146,10 @@ def create_purchase_order(
             "offer_id": offer.id,
         })
         total += line_total
+
+    required_minimum_order_value = max(minimum_order_values, default=0)
+    if total < required_minimum_order_value:
+        raise HTTPException(status_code=422, detail=f"Purchase order total is below the supplier minimum order value ({required_minimum_order_value:.2f} AUD).")
 
     po = SupplierPurchaseOrder(
         order_id=order.id,
