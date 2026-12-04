@@ -1,0 +1,139 @@
+/* Health Management — unified product design layer */
+:root {
+  --hm-ink: #17324d;
+  --hm-muted: #5d7180;
+  --hm-teal: #087f70;
+  --hm-teal-dark: #06695f;
+  --hm-mint: #eaf5f1;
+  --hm-line: #dce7e8;
+  --hm-surface: #ffffff;
+  --hm-canvas: #f6f9fa;
+  --hm-radius: 22px;
+  --hm-shadow-soft: 0 12px 34px rgba(23,50,77,.07);
+  --hm-shadow-lift: 0 20px 48px rgba(23,50,77,.12);
+}
+html { scroll-behavior: smooth; scroll-padding-top: 100px; }
+body {
+  color: var(--hm-ink);
+  background-color: var(--hm-canvas);
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  line-height: 1.7;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+::selection { color: #fff; background: var(--hm-teal); }
+a { text-underline-offset: .2em; }
+a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible {
+  outline: 3px solid rgba(8,127,112,.32);
+  outline-offset: 3px;
+}
+h1, h2, h3, h4 { color: var(--hm-ink); text-wrap: balance; }
+h1 { letter-spacing: -.045em; }
+h2 { letter-spacing: -.03em; }
+p, li { text-wrap: pretty; }
+.container { width: min(100% - 40px, 1200px); }
+header {
+  border-bottom: 1px solid rgba(220,231,232,.85);
+  background: rgba(255,255,255,.94);
+  box-shadow: 0 6px 24px rgba(23,50,77,.045);
+}
+.nav-container { min-height: 76px; }
+.brand { letter-spacing: -.025em; }
+.brand-name { font-weight: 760; }
+nav a { position: relative; }
+nav a::after {
+  position: absolute; right: 0; bottom: -8px; left: 0;
+  height: 2px; content: ""; transform: scaleX(0); transform-origin: left;
+  border-radius: 2px; background: var(--hm-teal); transition: transform .2s ease;
+}
+nav a:hover::after, nav a.active::after { transform: scaleX(1); }
+.btn, .button, button[type="submit"], .btn-login, .cart-button {
+  border-radius: 999px;
+  font-weight: 700;
+  transition: transform .2s ease, box-shadow .2s ease, background .2s ease;
+}
+.btn:hover, .button:hover, button[type="submit"]:hover, .btn-login:hover, .cart-button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(8,127,112,.17);
+}
+section { scroll-margin-top: 92px; }
+.section-heading, .assessment-intro, .legal-content, .legal-container {
+  max-width: 880px;
+  margin-right: auto;
+  margin-left: auto;
+}
+.section-heading p { max-width: 720px; margin-right: auto; margin-left: auto; }
+.card, .journey-card, .process-grid, .process-node, .control-card, .flow-card,
+.contact-info, .contact-form, .assessment-form-card, .assessment-result,
+.legal-content, .legal-container {
+  border: 1px solid var(--hm-line);
+  border-radius: var(--hm-radius);
+  background: var(--hm-surface);
+  box-shadow: var(--hm-shadow-soft);
+}
+.journey-card, .control-card, .flow-card { padding: clamp(22px,3vw,34px); }
+.journey-card:hover, .control-card:hover, .flow-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--hm-shadow-lift);
+}
+input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+textarea, select {
+  width: 100%;
+  min-height: 48px;
+  border: 1px solid #cbd9dd;
+  border-radius: 12px;
+  padding: 12px 14px;
+  color: var(--hm-ink);
+  background: #fff;
+  font: inherit;
+}
+textarea { min-height: 130px; resize: vertical; }
+label { color: #304b60; font-weight: 650; }
+input::placeholder, textarea::placeholder { color: #8a9aa4; }
+button:disabled { cursor: not-allowed; opacity: .62; transform: none; }
+.assessment-shell, .contact-section { padding-top: clamp(38px,6vw,76px); padding-bottom: clamp(52px,7vw,92px); }
+.assessment-intro { margin-bottom: 28px; }
+.assessment-form-card { margin-bottom: 22px; padding: clamp(20px,3vw,32px); }
+.assessment-card-heading { margin-bottom: 20px; }
+.assessment-tier-badge { border-radius: 999px; }
+.contact-grid { gap: clamp(22px,4vw,44px); }
+.contact-info, .contact-form { padding: clamp(22px,3vw,36px); }
+.legal-content, .legal-container, main.legal-page {
+  max-width: 900px;
+  margin: 38px auto 72px;
+  padding: clamp(24px,4vw,48px);
+}
+.legal-content h2, .legal-container h2, main.legal-page h2 { margin-top: 30px; margin-bottom: 10px; font-size: 1.3rem; }
+.legal-content p, .legal-container p, main.legal-page p { margin: 0 0 14px; color: var(--hm-muted); }
+.legal-content li, .legal-container li, main.legal-page li { margin: 7px 0; color: var(--hm-muted); }
+.marketplace-empty-state {
+  width: 100%;
+  max-width: 760px;
+  margin: 24px auto;
+  padding: 34px 28px !important;
+  border: 1px dashed #b9d4cd;
+  border-radius: 22px;
+  background: linear-gradient(145deg,#fff,#f0f8f5);
+  color: #466578;
+  font-weight: 600;
+  line-height: 1.8;
+}
+footer { margin-top: 0; padding: 30px 0; }
+footer a { text-decoration: none; }
+footer a:hover { text-decoration: underline; }
+@media (max-width: 760px) {
+  .container { width: min(100% - 30px, 1200px); padding-right: 0; padding-left: 0; }
+  .nav-container { min-height: 68px; padding-right: 15px; padding-left: 15px; }
+  .brand { font-size: 1.08rem; gap: 9px; }
+  h1 { letter-spacing: -.035em; }
+  .contact-grid { grid-template-columns: 1fr; }
+  .legal-content, .legal-container, main.legal-page {
+    width: calc(100% - 28px);
+    margin: 22px auto 48px;
+    padding: 22px 18px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
