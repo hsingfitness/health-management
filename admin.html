@@ -296,6 +296,22 @@
                     <strong>Manage Suppliers</strong>.
                 </div>
                 <div id="suppliers-manager" hidden>
+                    <section class="admin-form" id="supplier-import-panel">
+                        <h2>Import suppliers from CSV</h2>
+                        <p>Upload a CSV file (maximum 1 MB and 200 rows). Preview first; only a super admin can confirm the import.</p>
+                        <div class="admin-form__grid">
+                            <div class="admin-form__span2">
+                                <label for="supplier-csv-file">CSV file</label>
+                                <input id="supplier-csv-file" type="file" accept=".csv,text/csv">
+                            </div>
+                        </div>
+                        <div class="admin-form__actions">
+                            <button type="button" class="button button-outline" id="supplier-csv-preview-btn">Preview CSV</button>
+                            <button type="button" class="button button-primary" id="supplier-csv-import-btn" hidden>Confirm import</button>
+                        </div>
+                        <p id="supplier-csv-message" role="status" aria-live="polite"></p>
+                        <div id="supplier-csv-preview" class="admin-table-wrap" hidden></div>
+                    </section>
                     <form id="supplier-form" class="admin-form" novalidate>
                         <h2 id="supplier-form-title">Add a Supplier</h2>
                         <p class="form-error" hidden></p>
