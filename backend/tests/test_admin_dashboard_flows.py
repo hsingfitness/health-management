@@ -503,3 +503,50 @@ def test_contact_form_does_not_disclose_smtp_exception_details(monkeypatch):
     assert response.json()["detail"] == "Couldn't send the message right now. Please try again later."
     assert "smtp.internal.example" not in response.text
     assert "secret-value" not in response.text
+
+
+def test_checkout_does_not_disclose_stripe_exception_details(monkeypatch):
+    reset_db()
+
+    from app.routers import payments as payments_router
+    from app.config import settings
+
+    with SessionLocal() as db:
+        db.add(Product(
+            id="test-marketplace-item",
+            name="Test Item",
+            description="Test item",
+            name_i18n={"en": "Test Item"},
+            description_i18n={"en": "Test item"},
+            price=12.50,
+            category="wellness",
+            icon="item",
+            stripe_price_id="price_test_123",
+            is_active=True,
+        ))
+        db.commit()
+
+    monkeypatch.setattr(settings, "STRIPE_SECRET_KEY", "sk_test_placeholder")
+
+    def fail_checkout_session(*args, **kwargs):
+        raise payments_router.stripe.error.APIConnectionError(
+            "stripe.internal.example secret_key=sk_live_sensitive"
+        )
+
+    monkeypatch.setattr(
+        payments_router.stripe.checkout.Session,
+        "create",
+        fail_checkout_session,
+    )
+
+    response = client.post(
+        "/api/payments/create-checkout-session",
+        json={
+            "type": "marketplace",
+            "items": [{"product_id": "test-marketplace-item", "quantity": 1}],
+        },
+    )
+    assert response.status_code == 502
+    assert response.json()["detail"] == "Payment provider error. Please try again later."
+    assert "stripe.internal.example" not in response.text
+    assert "sk_live_sensitive" not in response.text
