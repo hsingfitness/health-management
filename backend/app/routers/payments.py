@@ -158,7 +158,7 @@ def create_checkout_session(
     except stripe.error.StripeError as e:
         db.delete(order)
         db.commit()
-        raise HTTPException(status_code=status.HTTP_502_BAD_GATEWAY, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_502_BAD_GATEWAY, detail="Payment provider error. Please try again later.")
 
     order.stripe_session_id = session.id
     db.commit()
