@@ -320,6 +320,14 @@
                                 </select>
                             </div>
                             <div><label for="supplier-location">City / location</label><input id="supplier-location" maxlength="160"></div>
+                            <div><label for="supplier-legal-entity">Legal entity (if known)</label><input id="supplier-legal-entity" maxlength="200"></div>
+                            <div><label for="supplier-type">Supplier type</label><input id="supplier-type" maxlength="80" placeholder="e.g. contract manufacturer"></div>
+                            <div><label for="supplier-regulatory-scope">Regulatory scope (unverified notes)</label><input id="supplier-regulatory-scope" maxlength="120" placeholder="e.g. complementary medicines"></div>
+                            <div><label for="supplier-partnership-interest">Partnership interest</label>
+                                <select id="supplier-partnership-interest"><option value="">Not assessed</option><option value="unknown">Unknown</option><option value="interested">Interested</option><option value="follow_up">Follow up</option><option value="not_interested">Not interested</option></select>
+                            </div>
+                            <div><label for="supplier-last-contacted">Last contacted</label><input id="supplier-last-contacted" type="date"></div>
+                            <div><label for="supplier-next-follow-up">Next follow-up</label><input id="supplier-next-follow-up" type="date"></div>
                             <div><label for="supplier-contact">Public business contact</label><input id="supplier-contact" maxlength="255" placeholder="Public email or contact page"></div>
                             <div class="admin-form__span2"><label for="supplier-source">Source URL</label><input id="supplier-source" type="url" maxlength="500"></div>
                             <div><label for="supplier-categories">Product categories</label><input id="supplier-categories" placeholder="vitamins, minerals, skincare"></div>
@@ -335,6 +343,7 @@
                                     <option value="onboarded">Onboarded</option><option value="declined">Declined</option><option value="dormant">Dormant</option>
                                 </select>
                             </div>
+                            <div class="admin-form__span2"><label for="supplier-objection">Objection / blocker</label><textarea id="supplier-objection" rows="2" maxlength="1000"></textarea></div>
                             <div class="admin-form__span2"><label for="supplier-notes">Research notes</label><textarea id="supplier-notes" rows="3" maxlength="4000"></textarea></div>
                         </div>
                         <div class="admin-form__actions">
