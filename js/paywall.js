@@ -2,9 +2,9 @@
    Health Management — Assessment Paywall
    The form is always visible immediately on Member/VIP pages.
    Payment is only checked when the user clicks Submit: if they
-   haven't paid for this tier yet, we save their form answers,
-   send them to login (if needed) then Stripe Checkout, and
-   auto-submit their saved answers once payment is confirmed.
+   haven't paid for this tier yet, they are sent to login/checkout.
+   Health answers are never saved in browser storage; they must be
+   re-entered after returning from checkout.
 ========================================================= */
 
 (function () {
@@ -16,7 +16,6 @@
         vip: "VIP Personalized Risk Model — Upgrade"
     };
     const PLAN_RANK = { free: 0, member: 1, vip: 2 };
-    const PENDING_KEY = "hm_pending_assessment";
 
     function qs(name) {
         return new URLSearchParams(window.location.search).get(name);
@@ -112,32 +111,7 @@
         }
     }
 
-    function savePendingFormData(form) {
-        const fields = ["symptom_details", "breakfast", "lunch", "dinner", "sleep"];
-        const data = {};
-        fields.forEach(function (name) {
-            data[name] = form[name] ? form[name].value : "";
-        });
-        sessionStorage.setItem(PENDING_KEY, JSON.stringify(data));
-    }
-
-    function restorePendingFormData(form) {
-        const raw = sessionStorage.getItem(PENDING_KEY);
-        if (!raw) return false;
-        sessionStorage.removeItem(PENDING_KEY);
-        try {
-            const data = JSON.parse(raw);
-            Object.keys(data).forEach(function (name) {
-                if (form[name]) form[name].value = data[name];
-            });
-            return true;
-        } catch (err) {
-            return false;
-        }
-    }
-
     async function startCheckout(plan, currentPage, form) {
-        if (form) savePendingFormData(form);
         showGate("Redirecting you to secure checkout…", false);
         try {
             const successPath = document.body.dataset.tier
@@ -177,10 +151,8 @@
             hideGate();
             showTierBadge(me ? me.plan : tier);
 
-            const restored = form && restorePendingFormData(form);
-            if (restored && form.requestSubmit) {
-                form.requestSubmit();
-            }
+            // Health answers are deliberately not restored from browser storage.
+            // The user can re-enter the one-off submission after checkout.
         } catch (err) {
             showGate(err.message || "Couldn't confirm your payment.", true);
         }
@@ -200,7 +172,6 @@
         if (!tier || tier === "free") return true;
 
         if (typeof isLoggedIn !== "function" || !isLoggedIn()) {
-            savePendingFormData(form);
             const redirectTarget = document.body.dataset.tier
                 ? currentPage
                 : currentPage + "?unlock=" + encodeURIComponent(tier);
