@@ -26,6 +26,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 
     <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="stylesheet" href="assets/css/home-visual-refresh.css">
 
 </head>
 
@@ -246,56 +247,88 @@ HERO
         <!-- Right -->
 
         <div class="hero-visual">
-
             <div class="hero-scene">
+                <svg class="hero-system-art" viewBox="0 0 620 500" role="img" aria-labelledby="system-art-title system-art-desc">
+                    <title id="system-art-title">The human system: connected daily inputs and body responses</title>
+                    <desc id="system-art-desc">A central human figure connected to food, sleep and movement through a network of body systems.</desc>
+                    <defs>
+                        <linearGradient id="bodyFill" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0" stop-color="#d7eee7"/>
+                            <stop offset="1" stop-color="#a8d4c8"/>
+                        </linearGradient>
+                        <linearGradient id="coreFill" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0" stop-color="#139b83"/>
+                            <stop offset="1" stop-color="#087365"/>
+                        </linearGradient>
+                        <filter id="softShadow" x="-30%" y="-30%" width="160%" height="160%">
+                            <feDropShadow dx="0" dy="7" stdDeviation="8" flood-color="#315b63" flood-opacity=".12"/>
+                        </filter>
+                    </defs>
 
-                <div class="hero-illustration" aria-hidden="true">
-                    <svg viewBox="0 0 260 320" width="100%" height="100%">
-                        <ellipse cx="130" cy="305" rx="90" ry="12" fill="#0B8D73" opacity=".06"/>
-                        <path d="M95 90c-4 26 2 46 2 46l-14 130h96l-10-128s10-22 4-50c-6-28-30-42-42-42s-32 16-36 44z" fill="#123152"/>
-                        <path d="M97 88c5 30 4 40 2 52-2 14-6 24-6 24h74s-4-12-6-26c-2-12-2-22 2-50-8-14-22-24-33-24s-27 10-33 24z" fill="#0FA386"/>
-                        <circle cx="130" cy="60" r="30" fill="#F4C7A1"/>
-                        <path d="M104 52c0-20 14-34 30-34 14 0 26 10 29 24 4-2 7 2 6 8-2 10-8 12-10 12-4 12-14 20-25 20-16 0-30-14-30-30z" fill="#1B2A3C"/>
-                        <path d="M150 44c10 6 16 18 14 30-8-2-12-10-12-10z" fill="#1B2A3C"/>
-                        <rect x="150" y="150" width="30" height="46" rx="10" fill="#123152"/>
-                        <circle cx="165" cy="158" r="6" fill="#0FA386"/>
-                    </svg>
-                </div>
+                    <circle class="orbit" cx="310" cy="246" r="166"/>
+                    <circle class="orbit" cx="310" cy="246" r="126"/>
+                    <path class="connector" d="M170 125 C220 130 225 175 264 193"/>
+                    <path class="connector" d="M450 125 C405 130 395 175 356 193"/>
+                    <path class="connector" d="M174 370 C220 350 234 316 270 298"/>
+                    <path class="connector" d="M448 368 C405 350 388 316 350 298"/>
+                    <path class="connector" d="M310 90 V142 M310 350 V407"/>
+                    
+                    <!-- Central human silhouette -->
+                    <g filter="url(#softShadow)">
+                        <circle cx="310" cy="132" r="31" fill="#f1c7a5" stroke="#fff" stroke-width="5"/>
+                        <path d="M284 127 Q285 94 311 94 Q337 95 339 126 Q328 114 319 111 Q303 123 284 127Z" fill="#24435a"/>
+                        <path d="M271 178 Q310 153 349 178 L367 253 Q372 277 352 292 L345 367 Q310 384 275 367 L268 292 Q248 277 253 253Z" fill="url(#bodyFill)" stroke="#7bb7a9" stroke-width="2"/>
+                        <path d="M269 189 Q241 196 225 253 L211 308 Q208 321 220 326 Q232 330 238 316 L265 258" fill="none" stroke="#9bcdbf" stroke-width="19" stroke-linecap="round"/>
+                        <path d="M351 189 Q379 196 395 253 L409 308 Q412 321 400 326 Q388 330 382 316 L355 258" fill="none" stroke="#9bcdbf" stroke-width="19" stroke-linecap="round"/>
+                        <path d="M287 365 L281 424 Q279 439 293 440 L305 440 L310 370" fill="none" stroke="#7eb9aa" stroke-width="19" stroke-linecap="round"/>
+                        <path d="M333 365 L339 424 Q341 439 327 440 L315 440 L310 370" fill="none" stroke="#7eb9aa" stroke-width="19" stroke-linecap="round"/>
+                    </g>
 
-                <div class="hero-bowl" aria-hidden="true">
-                    <svg viewBox="0 0 160 90" width="100%" height="100%">
-                        <ellipse cx="55" cy="70" rx="50" ry="14" fill="#E3EAF2"/>
-                        <path d="M10 45a45 26 0 0 0 90 0z" fill="#FFFFFF" stroke="#DCE3EC" stroke-width="2"/>
-                        <circle cx="35" cy="38" r="8" fill="#E4572E"/>
-                        <circle cx="55" cy="32" r="7" fill="#F2B705"/>
-                        <circle cx="75" cy="40" r="8" fill="#4C9A2A"/>
-                        <circle cx="45" cy="30" r="5" fill="#8FBF5B"/>
-                        <circle cx="63" cy="34" r="5" fill="#E4572E"/>
-                        <rect x="118" y="20" width="18" height="46" rx="9" fill="#CFE7FF" opacity=".8"/>
-                    </svg>
-                </div>
+                    <!-- Body-system network -->
+                    <path d="M310 169 L282 216 L333 236 L289 276 L329 314 M310 169 L338 205 L282 216 M338 205 L333 236 L355 274" fill="none" stroke="#087f70" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity=".8"/>
+                    <circle class="node-core" cx="310" cy="169" r="7"/>
+                    <circle class="node" cx="282" cy="216" r="7"/>
+                    <circle class="node" cx="338" cy="205" r="7"/>
+                    <circle class="node-core" cx="333" cy="236" r="9"/>
+                    <circle class="node" cx="289" cy="276" r="7"/>
+                    <circle class="node" cx="355" cy="274" r="7"/>
+                    <circle class="node-core" cx="329" cy="314" r="7"/>
 
-                <div class="hero-ai-badge" aria-hidden="true">INFO</div>
+                    <!-- Input cards -->
+                    <g filter="url(#softShadow)">
+                        <rect class="label-card" x="28" y="66" width="166" height="88" rx="16"/>
+                        <circle cx="57" cy="96" r="16" fill="#e4f3ed"/>
+                        <path d="M50 99 Q55 84 66 90 Q66 103 55 106Z" fill="#168c72"/>
+                        <path d="M55 104 Q58 95 64 92" fill="none" stroke="#fff" stroke-width="1.6"/>
+                        <text class="label-title" x="82" y="96">Food &amp; nutrition</text>
+                        <text class="label-sub" x="82" y="115">WHAT WE TAKE IN</text>
+                        <rect class="label-card" x="426" y="66" width="166" height="88" rx="16"/>
+                        <circle cx="455" cy="96" r="16" fill="#eaf0f7"/>
+                        <path d="M447 97 Q455 84 463 97 Q455 109 447 97Z" fill="#486b91"/>
+                        <circle cx="455" cy="97" r="3" fill="#fff"/>
+                        <text class="label-title" x="480" y="96">Sleep &amp; recovery</text>
+                        <text class="label-sub" x="480" y="115">WHEN WE REST</text>
+                        <rect class="label-card" x="28" y="326" width="166" height="88" rx="16"/>
+                        <circle cx="57" cy="356" r="16" fill="#fff1e6"/>
+                        <path d="M49 361 L54 350 L60 356 L66 347" fill="none" stroke="#d47b3c" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                        <text class="label-title" x="82" y="356">Movement</text>
+                        <text class="label-sub" x="82" y="375">HOW WE MOVE</text>
+                        <rect class="label-card" x="426" y="326" width="166" height="88" rx="16"/>
+                        <circle cx="455" cy="356" r="16" fill="#edf1f8"/>
+                        <circle cx="455" cy="356" r="9" fill="none" stroke="#486b91" stroke-width="2"/>
+                        <path d="M455 350 V356 L461 360" fill="none" stroke="#486b91" stroke-width="2" stroke-linecap="round"/>
+                        <text class="label-title" x="480" y="356">Daily patterns</text>
+                        <text class="label-sub" x="480" y="375">LIFE &amp; ENVIRONMENT</text>
+                    </g>
 
-                
-
-                
-
-                <div class="hero-plant" aria-hidden="true">
-                    <svg viewBox="0 0 60 70" width="100%" height="100%">
-                        <path d="M30 40c-6-10-4-24 4-30-2 10 0 20 4 26" fill="none" stroke="#3E9B5B" stroke-width="4" stroke-linecap="round"/>
-                        <path d="M30 40c4-8 14-14 22-12-4 8-12 14-20 16" fill="none" stroke="#4CAE68" stroke-width="4" stroke-linecap="round"/>
-                        <path d="M30 40c-8-6-18-6-24 0 6 6 16 8 22 4" fill="none" stroke="#3E9B5B" stroke-width="4" stroke-linecap="round"/>
-                        <path d="M20 42h20l-3 24H23z" fill="#8B95A1"/>
-                        <path d="M18 42h24l2 8H16z" fill="#AAB3BE"/>
-                    </svg>
-                </div>
-
+                    <g>
+                        <rect x="222" y="452" width="176" height="30" rx="15" fill="#e1f1ec"/>
+                        <circle cx="241" cy="467" r="4" fill="#0b927b"/>
+                        <text class="small-label" x="253" y="470">CONNECTED BODY SYSTEMS</text>
+                    </g>
+                </svg>
             </div>
-
         </div>
-
-    </div>
 
 </section>
 
