@@ -930,7 +930,7 @@ def test_supplier_catalogue_csv_import_handles_utf8_bom_and_keeps_offer_unconfir
         supplier_id = supplier.id
 
     csv_text = "\ufeff" + (
-        "product_name,supplier_sku,product_type,wholesale_price,price_includes_gst,minimum_order_quantity,order_unit\\n"
+        "product_name,supplier_sku,product_type,wholesale_price,price_includes_gst,minimum_order_quantity,order_unit\n"
         "Organic Oat Flour,OAT-001,food,12.50,yes,5,1 kg bag"
     )
     preview = client.post(
