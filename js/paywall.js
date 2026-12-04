@@ -74,8 +74,8 @@
     }
 
     function planLabel(plan) {
-        if (plan === "vip") return "✦ VIP Personalized Analysis unlocked";
-        if (plan === "member") return "✦ Member Customized Analysis unlocked";
+        if (plan === "vip") return "✦ VIP Expanded Wellness Review unlocked";
+        if (plan === "member") return "✦ Member One-off Wellness Review unlocked";
         return null;
     }
 
