@@ -685,6 +685,9 @@ def test_stripe_webhook_only_marks_settled_payments_as_paid(monkeypatch):
         "data": {"object": {
             "id": "cs_test_paid",
             "payment_status": "paid",
+            "amount_total": 1250,
+            "currency": "usd",
+            "metadata": {"order_id": str(paid_id), "purchase_type": "marketplace"},
             "shipping_details": {
                 "name": "Test Recipient",
                 "address": {"line1": "1 Test Street", "city": "Sydney", "state": "NSW", "postal_code": "2000", "country": "AU"},
