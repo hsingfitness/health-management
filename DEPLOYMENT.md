@@ -9,7 +9,7 @@ already built and tested — this is account setup + a few clicks, not code.
 |---------------------------------|------------------------------------------------------------------|
 | Frontend (this repo, root)      | ✅ **Already live** via GitHub Pages: `https://hsingfitness.github.io/health-management/` |
 | Backend API (`backend/`)        | ✅ Code and deployment instructions ready. Live service status must be confirmed in Render. |
-| Database                        | ⬜ No Supabase project created yet.                              |
+| Database                        | ⬜ Supabase project not confirmed; previous setup notes say it had not yet been created. Check the account before creating anything. |
 | Stripe (combined checkout)      | ⬜ No Stripe keys set. (Note: the site's cart *already* works today via a separate, simpler method — per-product Stripe Payment Links in `js/stripe-links.js`. This backend's combined-cart checkout is an upgrade path, not a blocker.) |
 | Assessment reports               | ✅ Rule-based report generation is built in; no Gemini key needed. |
 
@@ -157,7 +157,7 @@ Marketplace checkout requires `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, and 
 The Supplier CRM is part of the existing backend and admin dashboard. It uses the same Supabase database and the existing login system.
 
 1. Push the latest repository changes and let GitHub Pages deploy the updated `admin.html` and `js/admin.js`.
-2. Redeploy the Render backend from the same `main` branch. The backend startup creates the new `suppliers` table if it does not already exist.
+2. Redeploy the Render backend from the same `main` branch. The backend startup creates the new `suppliers` table if it does not already exist. Production startup now refuses to run with SQLite, a default/short JWT secret, or wildcard CORS.
 3. Confirm the Render service is healthy by opening `https://YOUR-BACKEND.onrender.com/` and checking for `{"status":"ok"}`.
 4. Create your own account through the website signup page. Then, in Supabase SQL Editor, promote that account to the initial super admin. Replace the email with the exact email used to sign up:
 
