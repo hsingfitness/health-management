@@ -79,7 +79,15 @@ def update_supplier(
     if supplier is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Supplier not found.")
 
-    for field, value in payload.model_dump(exclude_unset=True).items():
+    changes = payload.model_dump(exclude_unset=True)
+    # Verification is a governance decision, not an ordinary CRM edit.
+    # Only a super admin may mark a supplier as verified or rejected.
+    if changes.get("verification_status") in {"verified", "rejected"} and _current_user.role != "super_admin":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Only a super admin can make a final supplier verification decision.",
+        )
+    for field, value in changes.items():
         setattr(supplier, field, value)
     supplier.updated_at = datetime.utcnow()
     db.commit()
