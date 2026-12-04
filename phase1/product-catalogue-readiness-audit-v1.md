@@ -93,3 +93,27 @@ The records are intentionally retained and inactive. No catalogue records were d
 ## Current outcome
 
 The public marketplace remains empty by design. All 23 catalogue records are retained but inactive. Payment code has been updated to use AUD for marketplace orders and to reject Stripe Prices that are inactive, recurring, not AUD, or priced differently from the database. Stripe account connection and secure server-side key configuration are still required before real Stripe Prices can be created and end-to-end payments tested.
+
+
+## Follow-up checkout and storefront audit — 4 December 2026
+
+### Confirmed safeguards
+- Stripe bulk price sync now applies the supplier/product-readiness check before creating or reusing a Stripe Price. Unreviewed physical catalogue entries are skipped with an explanatory error.
+- The regression test verifies that an unreviewed physical product cannot create a Stripe Price.
+- Backend CI passed after this change, and the latest Render deployment for commit `ba93f7da1294e64b66d01ffb317d5d6211b218ec` is live.
+- Render logs show the updated API process completed startup and the service health route at `/` returned HTTP 200.
+- The assessment pages were corrected to say that file uploads are not supported. The member-page upsell no longer promises priority support that is not implemented.
+
+### Additional commercial decision required
+The assessment-plan checkout is separate from marketplace checkout:
+- Backend plan checkout currently charges `plan-member` at USD 200.00 and `plan-vip` at USD 100.00.
+- The frontend displays dollar amounts without identifying USD, while the marketplace is explicitly AUD.
+- VIP is ranked above Member but currently costs less than Member. This may be intentional, but the displayed offer hierarchy and prices need confirmation.
+- Do not silently convert these plan amounts to AUD or change their values. Before enabling plan sales, confirm the intended currency, exact Member/VIP prices, and what each paid tier actually includes.
+- The pages and backend currently describe a one-off wellness summary, not a clinical service. Keep that distinction clear.
+
+### Remaining checkout validation
+- Verify Render's Stripe key and webhook-secret presence through the authenticated admin integration-status endpoint; never expose secret values.
+- Complete a Stripe test-mode purchase and verify the webhook, paid-order settlement and order access flow.
+- Confirm GST registration and tax treatment before creating catalogue prices or enabling sales.
+- Do not activate any product or switch to Stripe live mode until its individual release gates pass.
