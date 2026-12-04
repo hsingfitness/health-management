@@ -14,9 +14,7 @@ must still be checked independently.
 | Stripe (combined checkout)      | ⬜ No Stripe keys set. (Note: the site's cart *already* works today via a separate, simpler method — per-product Stripe Payment Links in `js/stripe-links.js`. This backend's combined-cart checkout is an upgrade path, not a blocker.) |
 | Assessment reports               | ✅ Rule-based report generation is built in; no Gemini key needed. |
 
-The remaining production work depends on whether the required Supabase and
-Render resources already exist. Reuse existing resources where possible;
-do not create duplicates.
+The Supabase database project has been restored and inspected. The remaining production work is to connect and verify the existing Render backend. Reuse existing resources; do not create duplicates.
 
 ## Step 1 — Supabase (database)
 
@@ -105,8 +103,7 @@ published. Confirm each component independently:
 2. ✅ Source code — saved in GitHub.
 3. ⬜ Backend API — code and Render configuration exist; confirm the
    intended Render service is healthy.
-4. ⬜ Production database — create or identify the Supabase project, set
-   `DATABASE_URL` on the intended Render service, and verify connectivity.
+4. ✅ Supabase project restored and database schema secured; ⬜ production database — set `DATABASE_URL` on the intended Render service and verify connectivity.
 5. ⬜ Login and supplier CRM — test against the production database after
    the backend and database are connected.
 6. ⬜ Combined-cart Stripe payments — optional until Stripe secrets and
@@ -153,7 +150,7 @@ Marketplace checkout requires `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, and 
 The Supplier CRM is part of the existing backend and admin dashboard. It uses the same Supabase database and the existing login system.
 
 1. Push the latest repository changes and let GitHub Pages deploy the updated `admin.html` and `js/admin.js`.
-2. Redeploy the Render backend from the same `main` branch. The backend startup creates the new `suppliers` table if it does not already exist. Production startup now refuses to run with SQLite, a default/short JWT secret, or wildcard CORS.
+2. Redeploy the Render backend from the same `main` branch. The `suppliers` table is already created in Supabase and also matches the backend model. Production startup refuses to run with SQLite, a default/short JWT secret, or wildcard CORS.
 3. Confirm the Render service is healthy by opening `https://YOUR-BACKEND.onrender.com/` and checking for `{"status":"ok"}`.
 4. Create your own account through the website signup page. Then, in Supabase SQL Editor, promote that account to the initial super admin. Replace the email with the exact email used to sign up:
 
