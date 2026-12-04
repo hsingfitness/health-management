@@ -5,28 +5,32 @@ load_dotenv()
 
 
 class Settings:
-    # Set APP_ENV=production on Render to enable strict startup checks.
-    APP_ENV: str = os.getenv("APP_ENV", "development").strip().lower()
+    def __init__(self):
+        # Set APP_ENV=production on Render to enable strict startup checks.
+        self.APP_ENV = os.getenv("APP_ENV", "development").strip().lower()
 
-    # PostgreSQL connection string from Supabase.
-    # Prefer the Supabase Session pooler URI for Render deployments.
-    DATABASE_URL: str = os.getenv("DATABASE_URL", "sqlite:///./dev.db")
+        # PostgreSQL connection string from Supabase.
+        # Prefer the Supabase Session pooler URI for Render deployments.
+        self.DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///./dev.db")
 
-    # Secret used to sign JWTs. Production must use a unique random value.
-    JWT_SECRET: str = os.getenv("JWT_SECRET", "dev-secret-change-me-before-deploying-to-production-please")
-    JWT_ALGORITHM: str = "HS256"
-    JWT_EXPIRES_MINUTES: int = int(os.getenv("JWT_EXPIRES_MINUTES", "10080"))
+        # Secret used to sign JWTs. Production must use a unique random value.
+        self.JWT_SECRET = os.getenv(
+            "JWT_SECRET",
+            "dev-secret-change-me-before-deploying-to-production-please",
+        )
+        self.JWT_ALGORITHM = "HS256"
+        self.JWT_EXPIRES_MINUTES = int(os.getenv("JWT_EXPIRES_MINUTES", "10080"))
 
-    # Comma-separated list of allowed frontend origins.
-    FRONTEND_ORIGINS: str = os.getenv("FRONTEND_ORIGINS", "*")
+        # Comma-separated list of allowed frontend origins.
+        self.FRONTEND_ORIGINS = os.getenv("FRONTEND_ORIGINS", "*")
 
-    # Stripe (used once payments are wired up)
-    STRIPE_SECRET_KEY: str = os.getenv("STRIPE_SECRET_KEY", "")
-    STRIPE_WEBHOOK_SECRET: str = os.getenv("STRIPE_WEBHOOK_SECRET", "")
+        # Stripe (used once payments are wired up)
+        self.STRIPE_SECRET_KEY = os.getenv("STRIPE_SECRET_KEY", "")
+        self.STRIPE_WEBHOOK_SECRET = os.getenv("STRIPE_WEBHOOK_SECRET", "")
 
-    # Gmail SMTP (used to forward contact-form submissions to your inbox)
-    GMAIL_ADDRESS: str = os.getenv("GMAIL_ADDRESS", "")
-    GMAIL_APP_PASSWORD: str = os.getenv("GMAIL_APP_PASSWORD", "")
+        # Gmail SMTP (used to forward contact-form submissions to your inbox)
+        self.GMAIL_ADDRESS = os.getenv("GMAIL_ADDRESS", "")
+        self.GMAIL_APP_PASSWORD = os.getenv("GMAIL_APP_PASSWORD", "")
 
     def validate(self) -> None:
         """Fail fast rather than silently running an unsafe production setup."""
