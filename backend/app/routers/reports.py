@@ -198,6 +198,11 @@ async def local_receiver(websocket: WebSocket):
                 _active_receiver = None
 
 
+@router.get("/intake-version")
+def intake_version():
+    return {"version": 2, "delivery": "ephemeral-local-relay"}
+
+
 @router.post("/generate", response_model=ReportOut, status_code=status.HTTP_200_OK)
 async def generate_report(
     payload: ReportRequest,
