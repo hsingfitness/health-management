@@ -393,3 +393,33 @@ def test_manual_supplier_create_rejects_duplicate_company_or_website():
         json={**payload, "company_name": "Different Trading Name", "website": "https://example-health.com.au/contact"},
     )
     assert same_domain.status_code == 409
+
+def test_supplier_csv_preview_detects_duplicate_domains_with_different_company_names():
+    reset_db()
+    csv_text = """company_name,website,segment
+Example Brand One,https://shared-domain.com,brand_owner
+Example Brand Two,https://www.shared-domain.com/contact,manufacturer
+"""
+    with SessionLocal() as db:
+        admin = create_admin(db, email="supplier-domain-dedupe@example.com")
+        headers = auth_headers(admin.id)
+
+    preview = client.post(
+        "/api/admin/suppliers/import/preview",
+        headers=headers,
+        json={"csv_text": csv_text},
+    )
+    assert preview.status_code == 200
+    data = preview.json()
+    assert data["ready_count"] == 1
+    assert data["duplicate_count"] == 1
+    assert data["rows"][1]["duplicate_of"] == "Example Brand One"
+
+    imported = client.post(
+        "/api/admin/suppliers/import",
+        headers=headers,
+        json={"csv_text": csv_text},
+    )
+    assert imported.status_code == 200
+    assert imported.json()["imported_count"] == 1
+    assert imported.json()["skipped_count"] == 1
