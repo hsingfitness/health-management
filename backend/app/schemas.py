@@ -235,6 +235,7 @@ class AdminOrderOut(BaseModel):
     tracking_url: str | None = None
     shipped_at: datetime | None = None
     delivered_at: datetime | None = None
+    shipping_details: dict | None = None
     created_at: datetime
 
 
