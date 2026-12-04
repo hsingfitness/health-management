@@ -74,7 +74,6 @@
                 <button type="button" class="admin-tab" data-tab="suppliers" role="tab" id="suppliers-tab-btn" hidden>Suppliers</button>
                 <button type="button" class="admin-tab" data-tab="purchase-orders" role="tab" id="purchase-orders-tab-btn" hidden>Purchase Orders</button>
                 <button type="button" class="admin-tab" data-tab="orders" role="tab" id="orders-tab-btn" hidden>Orders</button>
-                <button type="button" class="admin-tab" data-tab="reports" role="tab" id="reports-tab-btn" hidden>Reports</button>
                 <button type="button" class="admin-tab" data-tab="operators" role="tab" id="operators-tab-btn" hidden>Operators</button>
             </div>
 
@@ -505,27 +504,6 @@
                 </div>
             </section>
 
-            <!-- ============ REPORTS TAB (view_reports permission) ============ -->
-            <section id="tab-reports" class="admin-panel" hidden>
-                <div class="admin-table-wrap">
-                    <table class="admin-table" id="reports-table">
-                        <thead>
-                            <tr>
-                                <th>Submitted</th>
-                                <th>Customer</th>
-                                <th>Tier</th>
-                                <th>Risk Level</th>
-                                <th>Summary</th>
-                                <th></th>
-                            </tr>
-                        </thead>
-                        <tbody id="reports-tbody">
-                            <tr><td colspan="6" class="admin-table__loading">Loading reports…</td></tr>
-                        </tbody>
-                    </table>
-                </div>
-            </section>
-
             <!-- ============ OPERATORS TAB (super admin only) ============ -->
             <section id="tab-operators" class="admin-panel" hidden>
 
@@ -559,7 +537,7 @@
                         <div class="admin-form__checkbox">
                             <label>
                                 <input type="checkbox" id="operator-perm-manage-reports">
-                                Can review, modify and release assessment reports
+                                Can manage orders and delivery
                             </label>
                         </div>
                         <div class="admin-form__checkbox">
