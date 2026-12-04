@@ -292,6 +292,8 @@
         document.getElementById("catalogue-refresh-btn").addEventListener("click", loadSupplierCatalogue);
         document.getElementById("supplier-product-form").addEventListener("submit", onSupplierProductSubmit);
         document.getElementById("supplier-offer-form").addEventListener("submit", onSupplierOfferSubmit);
+        document.getElementById("supplier-catalogue-csv-preview-btn").addEventListener("click", previewSupplierCatalogueCsv);
+        document.getElementById("supplier-catalogue-csv-import-btn").addEventListener("click", importSupplierCatalogueCsv);
         populateSupplierCatalogueSelect();
         if (supplierAdminUser.role !== "super_admin") {
             document.getElementById("supplier-csv-import-btn").hidden = true;
@@ -306,6 +308,56 @@
         if (current && cachedSuppliers.some((s) => s.id === current)) select.value = current;
         else if (cachedSuppliers.length === 1) select.value = cachedSuppliers[0].id;
         if (select.value) loadSupplierCatalogue();
+    }
+
+    async function previewSupplierCatalogueCsv() {
+        const supplierId = document.getElementById("catalogue-supplier-select").value;
+        const file = document.getElementById("supplier-catalogue-csv-file").files?.[0];
+        const message = document.getElementById("supplier-catalogue-csv-message");
+        const preview = document.getElementById("supplier-catalogue-csv-preview");
+        const importButton = document.getElementById("supplier-catalogue-csv-import-btn");
+        pendingSupplierCatalogueCsvText = null;
+        importButton.hidden = true;
+        preview.hidden = true;
+        if (!supplierId || !file) { message.textContent = "Select a supplier and choose a CSV file."; return; }
+        if (file.size > 1000000) { message.textContent = "The CSV exceeds the 1 MB limit."; return; }
+        try {
+            const csvText = await file.text();
+            const result = await authedRequest("/admin/supplier-catalogue/import/preview", {
+                method: "POST", body: JSON.stringify({supplier_id:supplierId,csv_text:csvText})
+            });
+            pendingSupplierCatalogueCsvText = csvText;
+            message.textContent = result.total_rows + " rows; " + result.ready_count + " ready; " +
+                result.error_count + " errors; " + result.offer_count + " rows include draft wholesale terms.";
+            preview.innerHTML = '<table class="admin-table"><thead><tr><th>Row</th><th>Product</th><th>SKU</th><th>Decision</th><th>Notes</th></tr></thead><tbody>' +
+                result.rows.map((row) => '<tr><td>' + row.row_number + '</td><td>' + escapeHtml(row.product_name || "—") +
+                '</td><td>' + escapeHtml(row.supplier_sku || "—") + '</td><td>' + (row.will_import ? "Ready" : "Skip") +
+                '</td><td>' + escapeHtml([...(row.errors || []), ...(row.warnings || [])].join(" ")) + '</td></tr>').join("") +
+                '</tbody></table>';
+            preview.hidden = false;
+            if (result.ready_count > 0 && supplierAdminUser.role === "super_admin") importButton.hidden = false;
+        } catch (err) { message.textContent = "Preview failed: " + err.message; }
+    }
+
+    async function importSupplierCatalogueCsv() {
+        const supplierId = document.getElementById("catalogue-supplier-select").value;
+        const message = document.getElementById("supplier-catalogue-csv-message");
+        const button = document.getElementById("supplier-catalogue-csv-import-btn");
+        if (!pendingSupplierCatalogueCsvText || supplierAdminUser.role !== "super_admin") return;
+        if (!confirm("Import valid product rows for this supplier? Wholesale prices and terms will be saved as unconfirmed offers.")) return;
+        button.disabled = true;
+        try {
+            const result = await authedRequest("/admin/supplier-catalogue/import", {
+                method: "POST", body: JSON.stringify({supplier_id:supplierId,csv_text:pendingSupplierCatalogueCsvText})
+            });
+            message.textContent = result.imported_products + " products and " + result.imported_offers +
+                " unconfirmed offers imported; " + result.skipped_rows + " rows skipped.";
+            pendingSupplierCatalogueCsvText = null;
+            button.hidden = true;
+            document.getElementById("supplier-catalogue-csv-file").value = "";
+            await loadSupplierCatalogue();
+        } catch (err) { message.textContent = "Import failed: " + err.message; }
+        finally { button.disabled = false; }
     }
 
     async function loadSupplierCatalogue() {
