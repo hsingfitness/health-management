@@ -14,7 +14,7 @@ from fastapi.testclient import TestClient
 
 from app.database import Base, SessionLocal, engine
 from app.main import app
-from app.models import Order, Product, Report, User
+from app.models import Order, Product, Report, Supplier, User
 from app.security import create_access_token, hash_password
 
 client = TestClient(app)
@@ -180,3 +180,93 @@ def test_reports_tab_lists_real_reports_with_customer_and_detail_payload():
     assert payload["summary"] == "Stable report summary"
     assert payload["recommendations"] == ["Hydrate", "Walk after lunch"]
     assert payload["tier"] == "vip"
+
+    
+def test_supplier_crud_filter_and_archive_permissions():
+    reset_db()
+    with SessionLocal() as db:
+        admin = create_admin(db, email="supplier-admin@example.com")
+        operator = create_admin(
+            db,
+            name="Supplier Operator",
+            email="supplier-operator@example.com",
+            role="operator",
+            permissions={"manage_suppliers": True},
+        )
+        restricted = create_admin(
+            db,
+            name="Restricted Operator",
+            email="restricted-operator@example.com",
+            role="operator",
+            permissions={"manage_reports": True},
+        )
+        admin_headers = auth_headers(admin.id)
+        operator_headers = auth_headers(operator.id)
+        restricted_headers = auth_headers(restricted.id)
+
+    assert client.get("/api/admin/suppliers").status_code == 401
+    assert client.get("/api/admin/suppliers", headers=restricted_headers).status_code == 403
+
+    create_response = client.post(
+        "/api/admin/suppliers",
+        headers=admin_headers,
+        json={
+            "company_name": "Example Nutraceuticals",
+            "website": "https://example.com",
+            "segment": "manufacturer",
+            "country": "Australia",
+            "state": "NSW",
+            "location": "Sydney",
+            "public_business_contact": "info@example.com",
+            "source_url": "https://example.com/contact",
+            "product_categories": ["vitamins", "minerals"],
+            "fit_score": 70,
+            "contact_status": "ready_to_contact",
+        },
+    )
+    assert create_response.status_code == 201
+    supplier_id = create_response.json()["id"]
+    assert create_response.json()["verification_status"] == "unverified"
+
+    list_response = client.get(
+        "/api/admin/suppliers?contact_status=ready_to_contact&search=Example",
+        headers=operator_headers,
+    )
+    assert list_response.status_code == 200
+    assert len(list_response.json()) == 1
+
+    update_response = client.patch(
+        f"/api/admin/suppliers/{supplier_id}",
+        headers=operator_headers,
+        json={"company_name": "Example Health Group", "contact_status": "contacted"},
+    )
+    assert update_response.status_code == 200
+    assert update_response.json()["company_name"] == "Example Health Group"
+    assert update_response.json()["contact_status"] == "contacted"
+
+    assert client.post(
+        f"/api/admin/suppliers/{supplier_id}/archive",
+        headers=operator_headers,
+    ).status_code == 403
+
+    archive_response = client.post(
+        f"/api/admin/suppliers/{supplier_id}/archive",
+        headers=admin_headers,
+    )
+    assert archive_response.status_code == 200
+    assert archive_response.json()["archived_at"] is not None
+
+    assert client.get(
+        f"/api/admin/suppliers/{supplier_id}",
+        headers=admin_headers,
+    ).status_code == 404
+    assert client.get("/api/admin/suppliers", headers=admin_headers).json() == []
+    archived_response = client.get(
+        "/api/admin/suppliers?include_archived=true",
+        headers=admin_headers,
+    )
+    assert archived_response.status_code == 200
+    assert len(archived_response.json()) == 1
+
+    with SessionLocal() as db:
+        assert db.query(Supplier).count() == 1
