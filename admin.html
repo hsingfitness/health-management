@@ -87,6 +87,15 @@
 
                 <div id="products-manager" hidden>
 
+                    <section class="admin-form" id="stripe-catalogue-setup">
+                        <h2>Stripe catalogue setup</h2>
+                        <p>Create one-time AUD Prices for catalogue products using the Stripe account configured on the backend. This does not publish products or take customer payments. The website uses Stripe Checkout Sessions, so separate Payment Links are not required.</p>
+                        <div class="admin-form__actions">
+                            <button type="button" class="button button-outline" id="stripe-price-sync-btn" hidden>Create missing Stripe Prices</button>
+                        </div>
+                        <p id="stripe-price-sync-message" role="status" aria-live="polite"></p>
+                    </section>
+
                     <form id="product-form" class="admin-form" novalidate>
                         <h2 id="product-form-title">Add a Product</h2>
                         <p class="form-error" hidden></p>
@@ -99,7 +108,7 @@
                                 <input type="text" id="product-id" placeholder="e.g. vitamin-c-1000mg" required>
                             </div>
                             <div>
-                                <label for="product-price">Price (USD)</label>
+                                <label for="product-price">Price (AUD)</label>
                                 <input type="number" id="product-price" min="0.01" step="0.01" placeholder="19.99" required>
                             </div>
                             <div>
