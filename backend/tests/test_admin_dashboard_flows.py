@@ -210,48 +210,39 @@ def test_unpaid_order_cannot_be_shipped_and_paid_order_cannot_be_canceled():
     assert blocked_cancel.status_code == 409
 
 
-def test_reports_tab_lists_real_reports_with_customer_and_detail_payload():
+def test_health_reports_are_one_off_and_never_persisted():
     reset_db()
     with SessionLocal() as db:
-        admin = create_admin(db, role="operator", permissions={"manage_reports": True})
-        customer = User(
-            name="Report Customer",
-            email="report@example.com",
+        user = User(
+            name="Assessment User",
+            email="assessment@example.com",
             password_hash=hash_password("password123"),
         )
-        db.add(customer)
+        admin = create_admin(db, email="assessment-admin@example.com")
+        db.add(user)
         db.commit()
-        db.refresh(customer)
-        report = Report(
-            user_id=customer.id,
-            input={
-                "symptom_details": "Tired after lunch",
-                "breakfast": "Oats",
-                "lunch": "Salad",
-                "dinner": "Soup",
-                "sleep": "7 hours",
-            },
-            output={
-                "summary": "Stable report summary",
-                "risk_level": "low",
-                "recommendations": ["Hydrate", "Walk after lunch"],
-                "tier": "vip",
-            },
-        )
-        db.add(report)
-        db.commit()
-        headers = auth_headers(admin.id)
+        db.refresh(user)
+        user_headers = auth_headers(user.id)
+        admin_headers = auth_headers(admin.id)
 
-    response = client.get("/api/admin/reports", headers=headers)
+    payload = {
+        "symptom_details": "Tired after lunch",
+        "breakfast": "Oats",
+        "lunch": "Salad",
+        "dinner": "Soup",
+        "sleep": "7 hours",
+    }
+    response = client.post("/api/reports/generate", json=payload, headers=user_headers)
     assert response.status_code == 200
-    payload = response.json()[0]
-    assert payload["customer_email"] == "report@example.com"
-    assert payload["input"]["symptom_details"] == "Tired after lunch"
-    assert payload["summary"] == "Stable report summary"
-    assert payload["recommendations"] == ["Hydrate", "Walk after lunch"]
-    assert payload["tier"] == "vip"
+    assert response.json()["summary"]
+    with SessionLocal() as db:
+        assert db.query(Report).count() == 0
 
-    
+    history_response = client.get("/api/reports", headers=user_headers)
+    assert history_response.status_code == 410
+    admin_response = client.get("/api/admin/reports", headers=admin_headers)
+    assert admin_response.status_code == 410
+
 def test_supplier_crud_filter_and_archive_permissions():
     reset_db()
     with SessionLocal() as db:
