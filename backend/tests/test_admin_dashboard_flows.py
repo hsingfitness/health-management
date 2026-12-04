@@ -841,3 +841,53 @@ def test_supplier_catalogue_creation_requires_super_admin():
         json={"supplier_id": "00000000-0000-0000-0000-000000000000", "name": "Blocked Item"},
     )
     assert response.status_code == 403
+
+
+def test_supplier_catalogue_csv_preview_and_import_creates_unconfirmed_offer():
+    reset_db()
+    with SessionLocal() as db:
+        admin = create_admin(db)
+        supplier = Supplier(
+            company_name="CSV Catalogue Supplier",
+            segment="wholesaler",
+            country="Australia",
+            product_categories=["food"],
+            verification_status="unverified",
+            contact_status="researching",
+        )
+        db.add(supplier)
+        db.commit()
+        db.refresh(supplier)
+        headers = auth_headers(admin.id)
+        supplier_id = supplier.id
+
+    csv_text = (
+        "product_name,supplier_sku,brand,category,pack_size,product_type,"
+        "wholesale_price,minimum_order_quantity,order_unit,delivery_method\\n"
+        "Organic Oat Powder,OAT-001,Example Brand,food ingredients,1 kg,food,18.50,5,bag,courier\\n"
+    )
+    preview = client.post(
+        "/api/admin/supplier-catalogue/import/preview",
+        headers=headers,
+        json={"supplier_id": supplier_id, "csv_text": csv_text},
+    )
+    assert preview.status_code == 200
+    assert preview.json()["ready_count"] == 1
+    assert preview.json()["offer_count"] == 1
+
+    imported = client.post(
+        "/api/admin/supplier-catalogue/import",
+        headers=headers,
+        json={"supplier_id": supplier_id, "csv_text": csv_text},
+    )
+    assert imported.status_code == 200
+    assert imported.json()["imported_products"] == 1
+    assert imported.json()["imported_offers"] == 1
+
+    with SessionLocal() as db:
+        product = db.query(SupplierProduct).filter(SupplierProduct.supplier_id == supplier_id).first()
+        offer = db.query(SupplierOffer).filter(SupplierOffer.supplier_product_id == product.id).first()
+        assert product.name == "Organic Oat Powder"
+        assert float(offer.wholesale_price) == 18.5
+        assert float(offer.minimum_order_quantity) == 5
+        assert offer.status == "unconfirmed"
