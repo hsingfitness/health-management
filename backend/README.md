@@ -42,6 +42,7 @@ rule out illness. Matched terms are only prompts for seeking professional
 review; they do not determine medical severity. The paid tier does not use a
 validated clinical model or AI model. Do not market this feature as medical
 risk prediction, diagnosis, or personalised clinical assessment.
+Guest assessment submissions are processed for the immediate response but are not stored. Authenticated users' reports are saved to their account history.
 
 ## Local development
 
