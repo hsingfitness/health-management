@@ -319,6 +319,8 @@ def update_supplier_product_mapping(
             if marketplace_product is None:
                 raise HTTPException(status_code=404, detail="Marketplace product not found.")
         product.marketplace_product_id = payload.marketplace_product_id
+    if "regulatory_identifier" in payload.model_fields_set:
+        product.regulatory_identifier = payload.regulatory_identifier
     if "regulatory_status" in payload.model_fields_set and payload.regulatory_status is not None:
         product.regulatory_status = payload.regulatory_status
     db.commit()
