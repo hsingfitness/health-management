@@ -72,6 +72,7 @@
                 <button type="button" class="admin-tab is-active" data-tab="products" role="tab">Products</button>
                 <button type="button" class="admin-tab" data-tab="categories" role="tab">Categories</button>
                 <button type="button" class="admin-tab" data-tab="suppliers" role="tab" id="suppliers-tab-btn" hidden>Suppliers</button>
+                <button type="button" class="admin-tab" data-tab="purchase-orders" role="tab" id="purchase-orders-tab-btn" hidden>Purchase Orders</button>
                 <button type="button" class="admin-tab" data-tab="orders" role="tab" id="orders-tab-btn" hidden>Orders</button>
                 <button type="button" class="admin-tab" data-tab="reports" role="tab" id="reports-tab-btn" hidden>Reports</button>
                 <button type="button" class="admin-tab" data-tab="operators" role="tab" id="operators-tab-btn" hidden>Operators</button>
@@ -444,6 +445,31 @@
                             <tbody id="suppliers-tbody"><tr><td colspan="7" class="admin-table__loading">Loading suppliers…</td></tr></tbody>
                         </table>
                     </div>
+                </div>
+            </section>
+
+            <section id="tab-purchase-orders" class="admin-panel" hidden>
+                <section class="admin-form">
+                    <h2>Create supplier purchase order</h2>
+                    <p>Purchase orders can only use paid customer orders and confirmed AUD supplier offers. Creating a draft does not send it to the supplier.</p>
+                    <form id="purchase-order-form" novalidate>
+                        <div class="admin-form__grid">
+                            <div><label for="po-customer-order">Paid customer order</label><select id="po-customer-order" required><option value="">Loading paid orders…</option></select></div>
+                            <div><label for="po-supplier">Supplier</label><select id="po-supplier" required><option value="">Select supplier</option></select></div>
+                            <div><label for="po-product">Supplier catalogue product</label><select id="po-product" required disabled><option value="">Select supplier first</option></select></div>
+                            <div><label for="po-quantity">Quantity</label><input id="po-quantity" type="number" min="0.001" max="100000" step="0.001" value="1" required></div>
+                            <div class="admin-form__span2"><p id="po-offer-summary" role="status">Choose a supplier product to check its confirmed offer.</p></div>
+                            <div class="admin-form__span2"><label for="po-notes">Internal notes</label><textarea id="po-notes" rows="2" maxlength="2000"></textarea></div>
+                        </div>
+                        <div class="admin-form__actions"><button type="submit" class="button button-primary">Create draft purchase order</button></div>
+                        <p id="po-create-message" role="status" aria-live="polite"></p>
+                    </form>
+                </section>
+                <div class="admin-table-wrap">
+                    <table class="admin-table">
+                        <thead><tr><th>PO</th><th>Customer order</th><th>Supplier</th><th>Items</th><th>Total (AUD)</th><th>Status</th><th>Update status</th></tr></thead>
+                        <tbody id="purchase-orders-tbody"><tr><td colspan="7" class="admin-table__loading">Loading purchase orders…</td></tr></tbody>
+                    </table>
                 </div>
             </section>
 
