@@ -20,7 +20,15 @@ function renderAssessmentResult(report) {
     const panel = document.getElementById("assessment-result");
     if (!panel) return;
 
-    document.getElementById("result-risk-level").textContent = report.risk_level;
+    const riskLabels = {
+        zh: { "Not assessed": "未评估", "Potential warning terms detected": "检测到可能的警示关键词", "Symptoms warrant review": "症状描述提示需要进一步评估" },
+        ja: { "Not assessed": "未評価", "Potential warning terms detected": "注意が必要なキーワードを検出", "Symptoms warrant review": "症状の内容について確認が必要です" },
+        ko: { "Not assessed": "평가되지 않음", "Potential warning terms detected": "주의가 필요한 키워드가 감지됨", "Symptoms warrant review": "증상 내용에 대한 추가 검토가 필요함" }
+    };
+    let language = "en";
+    try { language = window.localStorage.getItem("hm_lang") || "en"; } catch (err) {}
+    document.getElementById("result-risk-level").textContent =
+        (riskLabels[language] && riskLabels[language][report.risk_level]) || report.risk_level;
     document.getElementById("result-summary").textContent = report.summary;
     document.getElementById("result-disclaimer").textContent = report.disclaimer;
 
