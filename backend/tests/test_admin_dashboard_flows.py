@@ -14,6 +14,7 @@ from fastapi.testclient import TestClient
 
 from app.database import Base, SessionLocal, engine
 from app.main import app
+from app.routers import reports as reports_router
 from sqlalchemy import inspect
 
 from app.models import Order, Product, Supplier, SupplierProduct, SupplierOffer, SupplierPurchaseOrder, User
@@ -212,7 +213,7 @@ def test_unpaid_order_cannot_be_shipped_and_paid_order_cannot_be_canceled():
     assert blocked_cancel.status_code == 409
 
 
-def test_health_reports_are_one_off_and_never_persisted():
+def test_health_reports_are_one_off_and_never_persisted(monkeypatch):
     reset_db()
     with SessionLocal() as db:
         user = User(
@@ -227,12 +228,18 @@ def test_health_reports_are_one_off_and_never_persisted():
         user_headers = auth_headers(user.id)
         admin_headers = auth_headers(admin.id)
 
+    async def accept_in_memory(*args, **kwargs):
+        return None
+
+    monkeypatch.setattr(reports_router, "_deliver_to_local_receiver", accept_in_memory)
+
     payload = {
         "symptom_details": "Tired after lunch",
         "breakfast": "Oats",
         "lunch": "Salad",
         "dinner": "Soup",
         "sleep": "7 hours",
+        "consent": True,
     }
     response = client.post("/api/reports/generate", json=payload, headers=user_headers)
     assert response.status_code == 200
