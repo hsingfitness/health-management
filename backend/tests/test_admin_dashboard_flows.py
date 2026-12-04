@@ -138,6 +138,76 @@ def test_orders_tab_lists_real_orders_and_updates_delivery_status():
     )
     assert update_response.status_code == 200
     assert update_response.json()["delivery_status"] == "shipped"
+    assert update_response.json()["shipped_at"] is not None
+
+    tracking_response = client.patch(
+        f"/api/admin/orders/{order_id}/delivery",
+        json={
+            "delivery_status": "shipped",
+            "shipping_carrier": "Australia Post",
+            "tracking_number": "TRACK123",
+            "tracking_url": "https://auspost.com.au/mypost/track/#/details/TRACK123",
+        },
+        headers=headers,
+    )
+    assert tracking_response.status_code == 200
+    assert tracking_response.json()["shipping_carrier"] == "Australia Post"
+    assert tracking_response.json()["tracking_number"] == "TRACK123"
+
+    delivered_response = client.patch(
+        f"/api/admin/orders/{order_id}/delivery",
+        json={"delivery_status": "delivered"},
+        headers=headers,
+    )
+    assert delivered_response.status_code == 200
+    assert delivered_response.json()["delivered_at"] is not None
+
+    blocked_regression = client.patch(
+        f"/api/admin/orders/{order_id}/delivery",
+        json={"delivery_status": "shipped"},
+        headers=headers,
+    )
+    assert blocked_regression.status_code == 409
+
+
+def test_unpaid_order_cannot_be_shipped_and_paid_order_cannot_be_canceled():
+    reset_db()
+    with SessionLocal() as db:
+        admin = create_admin(db, role="operator", permissions={"manage_reports": True})
+        unpaid = Order(
+            items=[{"id": "physical-item", "name": "Physical item", "qty": 1, "price": 10}],
+            amount_total=10,
+            currency="aud",
+            status="pending",
+            delivery_status="pending",
+        )
+        paid = Order(
+            items=[{"id": "physical-item", "name": "Physical item", "qty": 1, "price": 10}],
+            amount_total=10,
+            currency="aud",
+            status="paid",
+            delivery_status="pending",
+        )
+        db.add_all([unpaid, paid])
+        db.commit()
+        db.refresh(unpaid)
+        db.refresh(paid)
+        headers = auth_headers(admin.id)
+        unpaid_id, paid_id = unpaid.id, paid.id
+
+    blocked_ship = client.patch(
+        f"/api/admin/orders/{unpaid_id}/delivery",
+        json={"delivery_status": "shipped"},
+        headers=headers,
+    )
+    assert blocked_ship.status_code == 409
+
+    blocked_cancel = client.patch(
+        f"/api/admin/orders/{paid_id}/delivery",
+        json={"delivery_status": "canceled"},
+        headers=headers,
+    )
+    assert blocked_cancel.status_code == 409
 
 
 def test_reports_tab_lists_real_reports_with_customer_and_detail_payload():
