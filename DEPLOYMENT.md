@@ -1,7 +1,8 @@
 # Deployment Guide
 
-This is the final step: getting everything live. Everything below is
-already built and tested — this is account setup + a few clicks, not code.
+This guide separates completed code from account configuration and live
+verification. The frontend is published; the production backend and database
+must still be checked independently.
 
 ## Where things stand right now
 
@@ -13,9 +14,9 @@ already built and tested — this is account setup + a few clicks, not code.
 | Stripe (combined checkout)      | ⬜ No Stripe keys set. (Note: the site's cart *already* works today via a separate, simpler method — per-product Stripe Payment Links in `js/stripe-links.js`. This backend's combined-cart checkout is an upgrade path, not a blocker.) |
 | Assessment reports               | ✅ Rule-based report generation is built in; no Gemini key needed. |
 
-So the only thing standing between "code complete" and "fully live" is
-deploying `backend/` and filling in a handful of API keys. About 15–20
-minutes, most of it waiting for accounts to provision.
+The remaining production work depends on whether the required Supabase and
+Render resources already exist. Reuse existing resources where possible;
+do not create duplicates.
 
 ## Step 1 — Supabase (database)
 
@@ -61,11 +62,11 @@ while can take 30–60 seconds. Normal, not a bug.
 1. [dashboard.stripe.com](https://dashboard.stripe.com) → Developers → API
    keys → copy the **secret key** → set as `STRIPE_SECRET_KEY` on Render.
 2. Developers → Webhooks → **Add endpoint**:
-   `https://health-management-api.onrender.com/api/payments/webhook`,
+   `https://health-management-llck.onrender.com/api/payments/webhook` (use the actual URL of the existing Render service if it differs),
    listening for `checkout.session.completed`. Copy the signing secret it
    gives you → set as `STRIPE_WEBHOOK_SECRET` on Render.
 
-today — see the note in the status table above.
+
 
 ## Step 4 — Confirm the frontend API address
 
@@ -76,7 +77,7 @@ const API_BASE = "https://health-management-llck.onrender.com/api";
 ```
 
 Do not replace this with the example URL above. First confirm that this is
- the Render service you intend to use and that its root health endpoint
+the Render service you intend to use and that its root health endpoint
 returns `{"status":"ok"}`. If Render gives you a different service URL,
 update `API_BASE` to that service's `/api` address, then commit and push.
 GitHub Pages will publish the frontend change automatically.
