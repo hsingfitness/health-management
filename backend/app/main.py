@@ -1,9 +1,11 @@
-from fastapi import FastAPI, HTTPException
+from fastapi import Depends, FastAPI, HTTPException
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 from fastapi.middleware.cors import CORSMiddleware
 
 from .config import settings
+from .deps import require_role
+from .models import User
 from .database import Base, SessionLocal, engine, run_column_migrations, run_data_backfills
 from .routers import admin, auth, categories, contact, payments, products, reports, suppliers
 from .seed import reorganize_into_health_goals, seed_categories, seed_products
@@ -68,7 +70,7 @@ def database_health_check():
 
 
 @app.get("/api/status")
-def integration_status():
+def integration_status(_admin: User = Depends(require_role("super_admin"))):
     """
     Reports which optional integrations have credentials configured,
     without ever exposing the actual secret values. Useful for diagnosing
@@ -78,12 +80,5 @@ def integration_status():
         "database": bool(settings.DATABASE_URL and not settings.DATABASE_URL.startswith("sqlite")),
         "stripe_configured": bool(settings.STRIPE_SECRET_KEY),
         "stripe_webhook_configured": bool(settings.STRIPE_WEBHOOK_SECRET),
-        "gmail_address_set": bool(settings.GMAIL_ADDRESS),
-        "gmail_address_value_preview": (
-            settings.GMAIL_ADDRESS[:3] + "***" + settings.GMAIL_ADDRESS[-8:]
-            if settings.GMAIL_ADDRESS and "@" in settings.GMAIL_ADDRESS
-            else None
-        ),
-        "gmail_app_password_set": bool(settings.GMAIL_APP_PASSWORD),
-        "gmail_app_password_length": len(settings.GMAIL_APP_PASSWORD) if settings.GMAIL_APP_PASSWORD else 0,
+        "gmail_configured": bool(settings.GMAIL_ADDRESS and settings.GMAIL_APP_PASSWORD),
     }
