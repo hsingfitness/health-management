@@ -244,7 +244,7 @@ function renderNavAuth() {
                 ${user.name || "Account"}
             </button>
             <div class="account-menu__dropdown">
-                <a href="${rootPath("assessment.html")}">My Assessments</a>
+                <a href="${rootPath("assessment.html")}">Health Assessment</a>
                 <a href="${rootPath("marketplace.html")}">My Orders</a>
                 ${isAdmin ? `<a href="${rootPath("admin.html")}">Admin Dashboard</a>` : ""}
                 <button type="button" id="logout-btn">Log Out</button>
