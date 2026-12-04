@@ -16,7 +16,7 @@ PLAN_PRODUCT_IDS = {"plan-member": "member", "plan-vip": "vip"}
 PLAN_PRICES = {"plan-member": 200.00, "plan-vip": 100.00}
 PLAN_NAMES = {
     "plan-member": "Member Health Dashboard — One-off unlock",
-    "plan-vip": "VIP Personalized Risk Model — Upgrade",
+    "plan-vip": "VIP Wellness Review — Upgrade",
 }
 MAX_MARKETPLACE_QUANTITY = 99
 
