@@ -273,10 +273,6 @@ def update_supplier_product_mapping(
     product = db.query(SupplierProduct).filter(SupplierProduct.id == supplier_product_id).first()
     if product is None:
         raise HTTPException(status_code=404, detail="Supplier catalogue product not found.")
-    if payload.marketplace_product_id:
-        marketplace_product = db.query(Product).filter(Product.id == payload.marketplace_product_id).first()
-        if marketplace_product is None:
-            raise HTTPException(status_code=404, detail="Marketplace product not found.")
     if "marketplace_product_id" in payload.model_fields_set:
         if payload.marketplace_product_id:
             marketplace_product = db.query(Product).filter(Product.id == payload.marketplace_product_id).first()
