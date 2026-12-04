@@ -1,7 +1,7 @@
 import uuid
 from datetime import datetime
 
-from sqlalchemy import Column, String, DateTime, Numeric, JSON, ForeignKey, Boolean, Integer
+from sqlalchemy import Column, String, DateTime, Numeric, JSON, ForeignKey, Boolean, Integer, UniqueConstraint
 from sqlalchemy.dialects.postgresql import UUID
 
 from .database import Base, engine
@@ -207,3 +207,25 @@ class Supplier(Base):
     archived_at = Column(DateTime, nullable=True)
     created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)
+
+
+
+class SupplierPurchaseOrder(Base):
+    """Internal purchase order linking a paid customer order to one supplier."""
+    __tablename__ = "supplier_purchase_orders"
+    __table_args__ = (UniqueConstraint("order_id", "supplier_id", name="uq_supplier_po_order_supplier"),)
+
+    id = uuid_column()
+    order_id = Column(UUID(as_uuid=False), ForeignKey("orders.id"), nullable=False, index=True) if engine.dialect.name == "postgresql" else Column(String(36), ForeignKey("orders.id"), nullable=False, index=True)
+    supplier_id = fk_supplier_column(nullable=False)
+    items = Column(JSON, nullable=False, default=list)
+    currency = Column(String(3), nullable=False, default="AUD")
+    amount_total = Column(Numeric(14, 4), nullable=False, default=0)
+    status = Column(String(30), nullable=False, default="draft")
+    supplier_reference = Column(String(160), nullable=True)
+    submitted_at = Column(DateTime, nullable=True)
+    acknowledged_at = Column(DateTime, nullable=True)
+    fulfilled_at = Column(DateTime, nullable=True)
+    notes = Column(String(2000), nullable=True)
+    created_at = Column(DateTime, nullable=False, default=datetime.utcnow)
+    updated_at = Column(DateTime, nullable=False, default=datetime.utcnow, onupdate=datetime.utcnow)
