@@ -1,3 +1,6 @@
+import uuid
+from datetime import datetime
+
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
@@ -155,16 +158,25 @@ def generate_report(
         "tier": tier,
     }
 
-    report = Report(
-        user_id=str(current_user.id) if current_user else None,
-        input=payload.model_dump(),
-        output=output,
-    )
-    db.add(report)
-    db.commit()
-    db.refresh(report)
+    # Guest submissions are processed in memory only. Persisting symptom,
+    # nutrition, and sleep details without an account would retain sensitive
+    # health information without providing a report-history benefit.
+    if current_user is not None:
+        report = Report(
+            user_id=str(current_user.id),
+            input=payload.model_dump(),
+            output=output,
+        )
+        db.add(report)
+        db.commit()
+        db.refresh(report)
+        report_id = str(report.id)
+        created_at = report.created_at
+    else:
+        report_id = str(uuid.uuid4())
+        created_at = datetime.utcnow()
 
-    return ReportOut(id=str(report.id), created_at=report.created_at, **output)
+    return ReportOut(id=report_id, created_at=created_at, **output)
 
 
 @router.get("", response_model=list[ReportOut])
