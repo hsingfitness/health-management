@@ -9,8 +9,9 @@ from ..schemas import ReportOut, ReportRequest
 router = APIRouter(prefix="/reports", tags=["reports"])
 
 DISCLAIMER = (
-    "This is a general wellness summary, not a medical diagnosis. "
-    "Please consult a qualified healthcare provider for any health concerns."
+    "This is general wellness information, not a medical assessment or diagnosis. "
+    "This tool cannot rule out illness or an emergency. If symptoms are severe, sudden, "
+    "or life-threatening, contact your local emergency service."
 )
 
 URGENT_TERMS = (
@@ -47,11 +48,13 @@ def _contains_any(text: str, terms: tuple[str, ...]) -> bool:
 
 
 def _risk_level(symptom_details: str) -> str:
+    # Keyword matching is not clinical triage. A lack of matched English
+    # terms must never be presented as evidence that symptoms are low risk.
     if _contains_any(symptom_details, URGENT_TERMS):
-        return "See a doctor soon"
+        return "Potential warning terms detected"
     if _contains_any(symptom_details, MODERATE_TERMS):
-        return "Moderate"
-    return "Low"
+        return "Symptoms warrant review"
+    return "Not assessed"
 
 
 def _missing_meals(payload: ReportRequest) -> list[str]:
@@ -78,18 +81,31 @@ def _build_summary(payload: ReportRequest, risk_level: str, tier: str) -> str:
     else:
         sleep_note = " Adding sleep duration and sleep quality next time will make the review more useful."
 
-    if tier == "customized":
-        return (
-            f"Based on the symptoms you described, this rule-based wellness review rates the current concern as {risk_level.lower()}. "
-            "It looks at your symptom note together with your meal and sleep entries, without using an AI model or outside service."
-            f"{meal_note}{sleep_note} Track whether symptoms improve, stay the same, or get worse over the next day."
+    if risk_level == "Not assessed":
+        assessment_note = (
+            "This tool could not assess your medical risk. No keyword match does not mean that "
+            "your symptoms are harmless or that a health problem has been ruled out."
+        )
+    elif risk_level == "Potential warning terms detected":
+        assessment_note = (
+            "Some words in your description matched a safety prompt. This is not a diagnosis; "
+            "please seek prompt professional assessment, and contact emergency services for severe "
+            "or sudden symptoms."
+        )
+    else:
+        assessment_note = (
+            "Some words in your description matched a review prompt. This is not a diagnosis "
+            "or a measure of medical severity."
         )
 
-    return (
-        f"Based on the symptoms you described, this rule-based wellness review rates the current concern as {risk_level.lower()}. "
-        "It uses only the information you entered and does not call an AI model or external report service."
-        f"{meal_note}{sleep_note}"
+    tier_note = (
+        " The review uses simple text rules and the information you entered; it does not use "
+        "a validated clinical model, an AI model, or an external report service."
     )
+    if tier == "customized":
+        tier_note += " Meal and sleep entries are included as lifestyle context, not as clinical evidence."
+
+    return f"{assessment_note}{tier_note}{meal_note}{sleep_note}"
 
 
 def _build_recommendations(payload: ReportRequest, risk_level: str, tier: str) -> list[str]:
@@ -103,10 +119,12 @@ def _build_recommendations(payload: ReportRequest, risk_level: str, tier: str) -
         recommendations.append("Fill in all meals next time so the wellness review can better reflect your day.")
     if not payload.sleep.strip():
         recommendations.append("Record sleep duration and sleep quality, since poor sleep can affect energy, appetite, and recovery.")
-    if risk_level == "See a doctor soon":
-        recommendations.insert(0, "Because your symptoms include potential red flags, consider contacting a healthcare professional promptly.")
-    elif risk_level == "Moderate":
-        recommendations.append("If symptoms persist, worsen, or interfere with normal activities, arrange a medical check-in.")
+    if risk_level == "Potential warning terms detected":
+        recommendations.insert(0, "Some warning-related words were detected. Seek prompt professional assessment; contact emergency services if symptoms are severe, sudden, or life-threatening.")
+    elif risk_level == "Symptoms warrant review":
+        recommendations.append("Arrange a medical review if symptoms persist, worsen, are unusual, or interfere with normal activities.")
+    else:
+        recommendations.insert(0, "This tool has not assessed your medical risk. Do not use this result to decide that symptoms are safe to ignore.")
 
     if tier == "customized":
         recommendations.extend(
