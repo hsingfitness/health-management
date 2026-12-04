@@ -2,6 +2,7 @@ import os
 import sys
 from pathlib import Path
 from types import SimpleNamespace
+from decimal import Decimal
 
 BACKEND_ROOT = Path(__file__).resolve().parents[1]
 if str(BACKEND_ROOT) not in sys.path:
@@ -21,8 +22,6 @@ def make_order():
         currency="aud",
     )
 
-
-from decimal import Decimal
 
 
 def make_session(**overrides):
