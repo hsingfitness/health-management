@@ -1,4 +1,5 @@
 import secrets
+from decimal import Decimal, ROUND_HALF_UP
 
 import stripe
 from fastapi import APIRouter, Depends, HTTPException, Request, status
@@ -201,6 +202,23 @@ def create_checkout_session(
     return CheckoutResponse(checkout_url=session.url, order_id=str(order.id), order_access_token=order.access_token)
 
 
+def _session_matches_order(order: Order, session: dict) -> bool:
+    """Only settle an order when the paid Stripe session matches its stored total."""
+    amount_total = session.get("amount_total")
+    currency = session.get("currency")
+    metadata = session.get("metadata") or {}
+    if not isinstance(amount_total, int) or isinstance(amount_total, bool):
+        return False
+    expected_amount = int((Decimal(str(order.amount_total)) * 100).quantize(Decimal("1"), rounding=ROUND_HALF_UP))
+    return (
+        session.get("payment_status") == "paid"
+        and amount_total == expected_amount
+        and isinstance(currency, str)
+        and currency.lower() == str(order.currency).lower()
+        and metadata.get("order_id") == str(order.id)
+    )
+
+
 def _finalize_order(order: Order, db: Session, session: dict | None = None) -> None:
     if order.status == "paid":
         return
@@ -240,7 +258,7 @@ def verify_order(order_id: str, request: Request, db: Session = Depends(get_db),
         stripe.api_key = settings.STRIPE_SECRET_KEY
         try:
             session = stripe.checkout.Session.retrieve(order.stripe_session_id)
-            if session.get("payment_status") == "paid":
+            if _session_matches_order(order, session):
                 _finalize_order(order, db, session)
         except stripe.error.StripeError:
             pass
@@ -263,7 +281,7 @@ async def stripe_webhook(request: Request, db: Session = Depends(get_db)):
         order = db.query(Order).filter(Order.stripe_session_id == session["id"]).first()
         # A completed Checkout flow is not necessarily a settled payment
         # when delayed payment methods are enabled.
-        if order and session.get("payment_status") == "paid":
+        if order and _session_matches_order(order, session):
             _finalize_order(order, db, session)
     return {"received": True}
 
