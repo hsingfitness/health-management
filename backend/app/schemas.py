@@ -193,7 +193,7 @@ class CategoryUpdate(BaseModel):
 
 # ---------- Admin: operator management ----------
 
-ALLOWED_PERMISSIONS = ["manage_products", "manage_reports"]
+ALLOWED_PERMISSIONS = ["manage_products", "manage_reports", "manage_suppliers"]
 
 
 class OperatorOut(BaseModel):
@@ -252,3 +252,90 @@ class AdminReportOut(BaseModel):
     recommendations: list[str]
     tier: str
     created_at: datetime
+
+
+# ---------- Admin: supplier CRM ----------
+
+SUPPLIER_CONTACT_STATUSES = [
+    "researching", "ready_to_contact", "contacted", "replied",
+    "meeting", "pilot_discussion", "onboarded", "declined", "dormant",
+]
+SUPPLIER_VERIFICATION_STATUSES = ["unverified", "in_review", "verified", "rejected"]
+
+
+class SupplierCreate(BaseModel):
+    company_name: str = Field(min_length=1, max_length=200)
+    legal_entity: str | None = Field(default=None, max_length=200)
+    website: str | None = Field(default=None, max_length=500)
+    segment: str = Field(default="brand_owner", max_length=80)
+    country: str = Field(default="Australia", max_length=80)
+    state: str | None = Field(default=None, max_length=40)
+    location: str | None = Field(default=None, max_length=160)
+    public_business_contact: str | None = Field(default=None, max_length=255)
+    source_url: str | None = Field(default=None, max_length=500)
+    source_checked_at: datetime | None = None
+    product_categories: list[str] = Field(default_factory=list)
+    supplier_type: str | None = Field(default=None, max_length=80)
+    fit_score: int = Field(default=0, ge=0, le=100)
+    regulatory_scope: str | None = Field(default=None, max_length=120)
+    verification_status: str = Field(default="unverified", pattern="^(unverified|in_review|verified|rejected)$")
+    contact_status: str = Field(default="researching", pattern="^(researching|ready_to_contact|contacted|replied|meeting|pilot_discussion|onboarded|declined|dormant)$")
+    last_contacted_at: datetime | None = None
+    next_follow_up_at: datetime | None = None
+    objection: str | None = Field(default=None, max_length=1000)
+    partnership_interest: str | None = Field(default=None, max_length=80)
+    notes: str | None = Field(default=None, max_length=4000)
+
+
+class SupplierUpdate(BaseModel):
+    legal_entity: str | None = Field(default=None, max_length=200)
+    website: str | None = Field(default=None, max_length=500)
+    segment: str | None = Field(default=None, max_length=80)
+    country: str | None = Field(default=None, max_length=80)
+    state: str | None = Field(default=None, max_length=40)
+    location: str | None = Field(default=None, max_length=160)
+    public_business_contact: str | None = Field(default=None, max_length=255)
+    source_url: str | None = Field(default=None, max_length=500)
+    source_checked_at: datetime | None = None
+    product_categories: list[str] | None = None
+    supplier_type: str | None = Field(default=None, max_length=80)
+    fit_score: int | None = Field(default=None, ge=0, le=100)
+    regulatory_scope: str | None = Field(default=None, max_length=120)
+    verification_status: str | None = Field(default=None, pattern="^(unverified|in_review|verified|rejected)$")
+    contact_status: str | None = Field(default=None, pattern="^(researching|ready_to_contact|contacted|replied|meeting|pilot_discussion|onboarded|declined|dormant)$")
+    last_contacted_at: datetime | None = None
+    next_follow_up_at: datetime | None = None
+    objection: str | None = Field(default=None, max_length=1000)
+    partnership_interest: str | None = Field(default=None, max_length=80)
+    notes: str | None = Field(default=None, max_length=4000)
+
+
+class SupplierOut(BaseModel):
+    id: str
+    company_name: str
+    legal_entity: str | None = None
+    website: str | None = None
+    segment: str
+    country: str
+    state: str | None = None
+    location: str | None = None
+    public_business_contact: str | None = None
+    source_url: str | None = None
+    source_checked_at: datetime | None = None
+    product_categories: list[str]
+    supplier_type: str | None = None
+    fit_score: int
+    regulatory_scope: str | None = None
+    verification_status: str
+    contact_status: str
+    last_contacted_at: datetime | None = None
+    next_follow_up_at: datetime | None = None
+    objection: str | None = None
+    partnership_interest: str | None = None
+    notes: str | None = None
+    archived_at: datetime | None = None
+    created_at: datetime
+    updated_at: datetime
+
+    class Config:
+        from_attributes = True
