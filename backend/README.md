@@ -16,6 +16,11 @@ signup/login (JWT-based), Stripe checkout, and rule-based assessment report gene
 | GET    | `/api/payments/orders` | yes (Bearer) | List the current user's past orders. |
 | POST   | `/api/reports/generate` | optional | Generate a rule-based wellness report from the assessment form. Saves to history if logged in. |
 | GET    | `/api/reports` | yes (Bearer) | List the current user's past reports. |
+| GET    | `/api/admin/suppliers` | yes + `manage_suppliers` | List and filter supplier CRM records. |
+| POST   | `/api/admin/suppliers` | yes + `manage_suppliers` | Create a supplier record. |
+| GET    | `/api/admin/suppliers/{id}` | yes + `manage_suppliers` | Read one active supplier record. |
+| PATCH  | `/api/admin/suppliers/{id}` | yes + `manage_suppliers` | Update supplier research and contact status. |
+| POST   | `/api/admin/suppliers/{id}/archive` | super admin | Soft-archive a supplier record.
 
 `signup` and `login` both return:
 ```json
@@ -140,3 +145,19 @@ Marketplace checkout requires `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, and 
 | `sleep-sound-machine` | `STRIPE_PRICE_SLEEP_SOUND_MACHINE` |
 | `guided-meditation-app-1yr` | `STRIPE_PRICE_GUIDED_MEDITATION_APP_1YR` |
 | `stress-relief-journal-set` | `STRIPE_PRICE_STRESS_RELIEF_JOURNAL_SET` |
+
+
+## Supplier CRM
+
+The supplier CRM is an internal business-development tool, not a public marketplace endpoint. It stores public business contact channels, source URLs, supplier segment, product categories, verification status, contact status, follow-up notes, and a prioritisation score.
+
+Operators must be explicitly granted `manage_suppliers` by a super admin. Only a super admin can archive records. Archived records remain in the database and are excluded from the normal list by default.
+
+The CRM must contain business information only. Do not enter customer health data, private personal contact details, passwords, or other sensitive information. A fit score is an internal prioritisation aid, not a regulatory or quality certification. Verify product and therapeutic-goods claims separately before listing or advertising products.
+
+Run backend tests locally:
+
+```bash
+cd backend
+pytest -q
+```
