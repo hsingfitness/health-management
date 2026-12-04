@@ -28,7 +28,7 @@ Its latest confirmed live deploy uses commit
 4. When configuring Render, obtain the exact **Session pooler** URI from **Project Settings → Database → Connection string → URI**. Use the provider's current connection details.
 5. Keep the URI private. Add it directly to Render's environment variables; never paste it into GitHub, source code, or this chat.
 
-The six tables have RLS enabled. There are no direct browser-role policies because direct browser table access is intentionally disabled; FastAPI performs application authentication and authorization. Do not run `backend/schema.sql` manually.
+Application tables have RLS enabled. There are no direct browser-role policies because direct browser table access is intentionally disabled; FastAPI performs application authentication and authorization. Do not run `backend/schema.sql` manually.
 ## Step 2 — Render (backend API)
 
 **First inspect the existing Render account/service. Do not create a second
@@ -51,9 +51,12 @@ currently points to `https://health-management-llck.onrender.com/api`.
    - `JWT_SECRET` — a long random value generated locally (for example, `openssl rand -hex 32`)
    - `FRONTEND_ORIGINS` — `https://hsingfitness.github.io` (the API uses Bearer-token authentication, not cross-site cookies)
    - `STRIPE_SECRET_KEY` / `STRIPE_WEBHOOK_SECRET` — see Step 3 (optional; skip for now if you just want login/reports working first)
-5. Deploy or redeploy the intended service. Keep its existing URL if it is
-   already the one used by the frontend.
-6. Visit `https://health-management-llck.onrender.com/api/health` — it should return `{"status":"ok","database":"connected"}`. This verifies the API can query PostgreSQL, not just that the process is running.
+5. The current service auto-deploys from `main` when backend files change.
+   Do not trigger a duplicate deployment after a commit has already started one.
+6. Visit `https://health-management-llck.onrender.com/api/health`. It should
+   return `{"status":"ok","database":"connected"}`. The endpoint exists in
+   the API, but Render's current `healthCheckPath` setting is blank, so this
+   manual request is required to verify database connectivity.
 
 Render's free tier spins down after inactivity — the first request after a
 while can take 30–60 seconds. Normal, not a bug.
@@ -105,6 +108,59 @@ On the live site:
 If anything fails, check the Render service's **Logs** tab first — most
 issues at this stage are a missing/mistyped environment variable.
 
+## Marketplace product payment readiness
+
+The current checkout reads the Stripe Price ID from
+`products.stripe_price_id`; it does **not** read per-product
+`STRIPE_PRICE_...` environment variables. The server verifies that each
+Stripe Price is active, one-time, AUD-denominated, and exactly matches the
+catalogue amount before creating Checkout.
+
+Current catalogue audit:
+- 23 products exist.
+- All 23 are inactive.
+- All 23 have no Stripe Price ID.
+- All 23 are therefore unavailable for purchase.
+- Stripe Payment Links are not required by the current server-side checkout.
+
+Before creating a Stripe Price for any product:
+1. Confirm GST registration and whether displayed prices include GST.
+2. Verify the exact product, supplier, brand/model/formulation and pack size.
+3. Complete the applicable Australian therapeutic-goods, medical-device,
+   food or consumer-law checks.
+4. Confirm stock, fulfilment, shipping, returns and the final AUD retail price.
+5. Create a **one-time AUD** Stripe Price in test mode, save its ID to
+   `products.stripe_price_id`, test checkout and webhook settlement, and
+   only then consider activating that individual product.
+
+## Step 6 — Supplier CRM
+
+The Supplier CRM is part of the existing backend and admin dashboard. It
+uses the same Supabase database and existing login system.
+
+1. Open `https://hsingfitness.github.io/health-management/admin.html`.
+2. The super-admin can preview and confirm CSV imports, add or edit supplier
+   records, and archive records. Operator accounts need the
+   `manage_suppliers` permission.
+3. Download the CSV template from the Suppliers panel or use
+   `phase1/supplier-prospects-australia-v1.csv`. Preview the file first.
+   Imported records default to unverified; import is not proof of supplier
+   legitimacy, manufacturing capability, licence status, product quality
+   or regulatory compliance.
+4. Before importing real leads, take a database backup, review each source
+   URL, and confirm public business contact channels are current.
+5. Do not enter customer health information or private personal contact
+   details in this CRM.
+
+### Supplier CRM verification
+
+- Supplier endpoints are under `/api/admin/suppliers` and require the
+  `manage_suppliers` permission, except CSV import confirmation and archive
+  actions, which require a super admin.
+- The preview endpoint is read-only. Import confirmation rechecks duplicate
+  records on the server.
+- Imported records default to `unverified` and `researching`.
+
 ## Deployment completion status
 
 Do not describe the entire platform as fully operational until each layer
@@ -132,4 +188,9 @@ has been independently verified:
 
 ### Health checks
 
-Render is configured to use `/api/health` as its health-check path. This endpoint executes `SELECT 1` against PostgreSQL and returns `{"status":"ok","database":"connected"}` only when the database connection is working. The root `/` endpoint remains a lightweight process check.
+The API endpoint `/api/health` executes `SELECT 1` against PostgreSQL and
+returns `{"status":"ok","database":"connected"}` only when the database
+connection works. The root `/` endpoint is only a lightweight process
+check. As of the latest Render service inspection, the service's
+`healthCheckPath` setting is blank; do not assume Render is monitoring
+database connectivity until that setting is configured and verified.
