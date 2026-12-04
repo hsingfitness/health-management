@@ -198,3 +198,15 @@ footer a:hover { text-decoration: underline; }
   .process-step { padding: 19px; }
   .process-step__icon { margin: 12px 0 8px; }
 }
+
+
+.account-note {
+  margin: 12px 0 22px;
+  padding: 13px 15px;
+  border: 1px solid #d7e8e2;
+  border-radius: 13px;
+  background: #f1f8f5;
+  color: #557080;
+  font-size: .9rem;
+  line-height: 1.65;
+}
