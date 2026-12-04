@@ -423,3 +423,16 @@ Example Brand Two,https://www.shared-domain.com/contact,manufacturer
     assert imported.status_code == 200
     assert imported.json()["imported_count"] == 1
     assert imported.json()["skipped_count"] == 1
+
+def test_cors_preflight_does_not_enable_cross_origin_credentials():
+    response = client.options(
+        "/",
+        headers={
+            "Origin": "https://example-client.invalid",
+            "Access-Control-Request-Method": "GET",
+            "Access-Control-Request-Headers": "authorization,content-type",
+        },
+    )
+    assert response.status_code == 200
+    assert response.headers.get("access-control-allow-origin") == "*"
+    assert response.headers.get("access-control-allow-credentials") is None
