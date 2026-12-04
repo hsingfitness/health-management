@@ -533,7 +533,8 @@
             }
             const approved = confirm(
                 "Create " + preview.missing_price_ids + " one-time AUD Stripe Prices in " +
-                preview.mode.toUpperCase() + " mode?\n\n" +
+                preview.mode.toUpperCase() + " mode for " +
+                (preview.account_name || "Stripe account") + " (" + preview.account_id + ")?\n\n" +
                 "This uses the Stripe account configured on the backend. Products will remain hidden. " +
                 "No customer payments will be taken."
             );
