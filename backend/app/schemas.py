@@ -135,6 +135,10 @@ class AdminProductOut(BaseModel):
         from_attributes = True
 
 
+class StripePriceSyncRequest(BaseModel):
+    confirm_catalogue_prices_are_aud: bool = False
+
+
 class ProductCreate(BaseModel):
     id: str = Field(min_length=1, max_length=80, pattern=r"^[a-z0-9]+(-[a-z0-9]+)*$")
     name_i18n: dict[str, str] = Field(min_length=1)  # must have at least one language, ideally "en"
