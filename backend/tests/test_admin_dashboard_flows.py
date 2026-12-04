@@ -14,7 +14,7 @@ from fastapi.testclient import TestClient
 
 from app.database import Base, SessionLocal, engine
 from app.main import app
-from app.models import Order, Product, Report, Supplier, SupplierProduct, SupplierOffer, User
+from app.models import Order, Product, Report, Supplier, SupplierProduct, SupplierOffer, SupplierPurchaseOrder, User
 from app.security import create_access_token, hash_password
 
 client = TestClient(app)
@@ -912,6 +912,115 @@ def test_supplier_catalogue_product_and_offer_workflow():
     )
     assert listed_offers.status_code == 200
     assert len(listed_offers.json()) == 1
+
+
+def test_supplier_purchase_order_requires_paid_order_confirmed_offer_and_safe_status_flow():
+    reset_db()
+    with SessionLocal() as db:
+        admin = create_admin(db)
+        supplier = Supplier(
+            company_name="PO Test Supplier",
+            segment="wholesaler",
+            country="Australia",
+            product_categories=["food"],
+            verification_status="unverified",
+            contact_status="researching",
+        )
+        db.add(supplier)
+        db.commit()
+        db.refresh(supplier)
+        product = SupplierProduct(
+            supplier_id=supplier.id,
+            supplier_sku="PO-001",
+            name="Test Oat Flour",
+            product_type="food",
+            regulatory_status="not_assessed",
+            is_available=True,
+        )
+        paid_order = Order(
+            items=[{"id": "marketplace-item", "name": "Marketplace Item", "qty": 1, "price": 20}],
+            amount_total=20,
+            currency="aud",
+            status="paid",
+            delivery_status="pending",
+        )
+        db.add_all([product, paid_order])
+        db.commit()
+        db.refresh(product)
+        db.refresh(paid_order)
+        offer = SupplierOffer(
+            supplier_product_id=product.id,
+            currency="AUD",
+            wholesale_price=8.25,
+            minimum_order_quantity=2,
+            status="confirmed",
+            last_confirmed_at=__import__("datetime").datetime.utcnow(),
+        )
+        db.add(offer)
+        db.commit()
+        headers = auth_headers(admin.id)
+        supplier_id, product_id, order_id = supplier.id, product.id, paid_order.id
+
+    response = client.post(
+        "/api/admin/purchase-orders",
+        headers=headers,
+        json={
+            "order_id": order_id,
+            "supplier_id": supplier_id,
+            "lines": [{"supplier_product_id": product_id, "quantity": 3}],
+        },
+    )
+    assert response.status_code == 201
+    po = response.json()
+    assert po["currency"] == "AUD"
+    assert po["amount_total"] == 24.75
+    assert po["items"][0]["quantity"] == 3
+    po_id = po["id"]
+
+    duplicate = client.post(
+        "/api/admin/purchase-orders",
+        headers=headers,
+        json={
+            "order_id": order_id,
+            "supplier_id": supplier_id,
+            "lines": [{"supplier_product_id": product_id, "quantity": 3}],
+        },
+    )
+    assert duplicate.status_code == 409
+
+    submitted = client.patch(
+        f"/api/admin/purchase-orders/{po_id}/status",
+        headers=headers,
+        json={"status": "submitted", "supplier_reference": "SUP-PO-001"},
+    )
+    assert submitted.status_code == 200
+    assert submitted.json()["submitted_at"] is not None
+
+    acknowledged = client.patch(
+        f"/api/admin/purchase-orders/{po_id}/status",
+        headers=headers,
+        json={"status": "acknowledged"},
+    )
+    assert acknowledged.status_code == 200
+
+    fulfilled = client.patch(
+        f"/api/admin/purchase-orders/{po_id}/status",
+        headers=headers,
+        json={"status": "fulfilled"},
+    )
+    assert fulfilled.status_code == 200
+    assert fulfilled.json()["fulfilled_at"] is not None
+
+    invalid_regression = client.patch(
+        f"/api/admin/purchase-orders/{po_id}/status",
+        headers=headers,
+        json={"status": "submitted"},
+    )
+    assert invalid_regression.status_code == 409
+
+    listed = client.get("/api/admin/purchase-orders", headers=headers)
+    assert listed.status_code == 200
+    assert len(listed.json()) == 1
 
 
 def test_supplier_catalogue_creation_requires_super_admin():
