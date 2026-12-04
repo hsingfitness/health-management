@@ -268,6 +268,10 @@
 
     async function initSuppliers(me) {
         supplierAdminUser = me;
+        if (me.role !== "super_admin") {
+            document.getElementById("supplier-product-form").hidden = true;
+            document.getElementById("supplier-offer-form").hidden = true;
+        }
         try {
             await loadSuppliers();
             document.getElementById("suppliers-tab-btn").hidden = false;
