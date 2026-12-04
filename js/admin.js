@@ -1140,9 +1140,19 @@
             button.addEventListener("click", async (event) => {
                 const row = event.target.closest("tr");
                 const select = row.querySelector(".po-status-select");
+                const nextStatus = select.value;
+                const confirmations = {
+                    submitted: "Have you actually sent this purchase order to the supplier using an agreed channel? This action only records the status in Health Management; it does not send an email or place an order.",
+                    acknowledged: "Has the supplier actually acknowledged this purchase order? This action only records the supplier's response.",
+                    fulfilled: "Has the supplier actually fulfilled this purchase order? This action only records the fulfilment status."
+                };
+                if (confirmations[nextStatus] && !window.confirm(confirmations[nextStatus])) {
+                    await refreshPurchaseOrders();
+                    return;
+                }
                 try {
                     await authedRequest("/admin/purchase-orders/" + encodeURIComponent(row.dataset.id) + "/status", {
-                        method: "PATCH", body: JSON.stringify({ status: select.value })
+                        method: "PATCH", body: JSON.stringify({ status: nextStatus })
                     });
                     await refreshPurchaseOrders();
                 } catch (err) { alert(err.message); await refreshPurchaseOrders(); }
