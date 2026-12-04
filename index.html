@@ -306,72 +306,33 @@ PROCESS / FLOWCHART
 
         </div>
 
-        <div class="process-grid">
-
-            <div class="pg-bio process-group">
-
-                <span class="process-group__label" data-i18n="process.bio">User-provided Information</span>
-
-                <div class="process-node">
-                    <span class="process-node__icon" aria-hidden="true">⌚</span>
-                    <span data-i18n="process.wearable">Symptoms and current concerns</span>
-                </div>
-
-                <div class="process-node">
-                    <span class="process-node__icon" aria-hidden="true">📷</span>
-                    <span data-i18n="process.imageRecognition">Diet, sleep and lifestyle details</span>
-                </div>
-
-            </div>
-
-            <div class="pg-arrow pg-arrow--down pg-arrow-bio-medtest" aria-hidden="true">&darr;</div>
-
-            <div class="pg-medtest process-node">
-                <span class="process-node__icon" aria-hidden="true">🧪</span>
-                <span data-i18n="process.medicalTesting">Optional test results</span>
-            </div>
-
-            <div class="pg-arrow pg-arrow--right pg-arrow-bio-health" aria-hidden="true">&rarr;</div>
-            <div class="pg-arrow pg-arrow--right pg-arrow-medtest-clinic" aria-hidden="true">&rarr;</div>
-
-            <div class="pg-symptom process-node process-node--standalone">
-                <span class="process-node__icon" aria-hidden="true">📝</span>
-                <span data-i18n="process.symptomReporting">Symptom Reporting</span>
-            </div>
-
-            <div class="pg-arrow pg-arrow--down pg-arrow-symptom-health" aria-hidden="true">&darr;</div>
-
-            <div class="pg-health process-node process-node--analysis">
-                <span class="process-node__icon" aria-hidden="true">🔎📈</span>
-                <span data-i18n="process.healthAnalysis">One-off Wellness Summary</span>
-            </div>
-
-            <div class="pg-arrow pg-arrow--updown pg-arrow-health-clinic" aria-hidden="true">&updownarrow;</div>
-
-            <div class="pg-clinic process-node process-node--clinic">
-                <span class="process-node__icon" aria-hidden="true">🏥</span>
-                <span data-i18n="process.medicalClinic">Consult a qualified healthcare professional when needed</span>
-            </div>
-
-            <div class="pg-arrow pg-arrow--right pg-arrow-health-guidance" aria-hidden="true">&rarr;</div>
-
-            <div class="pg-guidance process-node process-node--guidance">
-                <strong data-i18n="process.personalizedGuidance">General Wellness Information</strong>
-                <ul>
-                    <li data-i18n="process.nutritionPlans">Nutrition Education</li>
-                    <li data-i18n="process.exerciseRecommendations">Exercise Education</li>
-                    <li data-i18n="process.medicalAdvice">Seek professional medical advice when appropriate</li>
-                </ul>
-            </div>
-
-            <div class="pg-arrow pg-arrow--right pg-arrow-guidance-cloud" aria-hidden="true">&rarr;</div>
-
-            <div class="pg-cloud process-node process-node--cloud">
-                <span class="process-node__icon" aria-hidden="true">📲☁️</span>
-                <span data-i18n="process.cloudDelivery">Local Download to Operator</span>
-            </div>
-
+        <div class="process-grid process-grid--steps">
+            <article class="process-step">
+                <span class="process-step__number">01</span>
+                <span class="process-step__icon" aria-hidden="true">✎</span>
+                <h3 data-i18n="process.step1.title">Choose what to share</h3>
+                <p data-i18n="process.step1.body">Enter only the health and lifestyle information relevant to this request. Review the notice and give consent before submitting.</p>
+            </article>
+            <article class="process-step">
+                <span class="process-step__number">02</span>
+                <span class="process-step__icon" aria-hidden="true">↗</span>
+                <h3 data-i18n="process.step2.title">Send one time</h3>
+                <p data-i18n="process.step2.body">Your submission is relayed in memory to the operator's connected browser. If the receiver is offline, the submission is not accepted or queued.</p>
+            </article>
+            <article class="process-step">
+                <span class="process-step__number">03</span>
+                <span class="process-step__icon" aria-hidden="true">▣</span>
+                <h3 data-i18n="process.step3.title">Download locally</h3>
+                <p data-i18n="process.step3.body">The operator downloads an encrypted file to a local computer. The website does not save your answers as a health-history record.</p>
+            </article>
+            <article class="process-step">
+                <span class="process-step__number">04</span>
+                <span class="process-step__icon" aria-hidden="true">⌁</span>
+                <h3 data-i18n="process.step4.title">Receive general information</h3>
+                <p data-i18n="process.step4.body">The response is general, rule-based wellness information for education. It is not diagnosis, treatment or clinical triage.</p>
+            </article>
         </div>
+        <p class="process-note" data-i18n="process.note"><strong>Important:</strong> For medical concerns, speak with a qualified healthcare professional. In an emergency in Australia, call 000.</p>
 
     </div>
 
