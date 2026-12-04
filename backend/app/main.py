@@ -32,7 +32,9 @@ origins = (
 app.add_middleware(
     CORSMiddleware,
     allow_origins=origins,
-    allow_credentials=True,
+    # Authentication uses explicit Bearer tokens, not cross-site cookies.
+    # Keeping credentials disabled makes wildcard CORS safe for local/dev defaults.
+    allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
 )
