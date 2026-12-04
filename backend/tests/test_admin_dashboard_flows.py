@@ -14,7 +14,9 @@ from fastapi.testclient import TestClient
 
 from app.database import Base, SessionLocal, engine
 from app.main import app
-from app.models import Order, Product, Report, Supplier, SupplierProduct, SupplierOffer, SupplierPurchaseOrder, User
+from sqlalchemy import inspect
+
+from app.models import Order, Product, Supplier, SupplierProduct, SupplierOffer, SupplierPurchaseOrder, User
 from app.security import create_access_token, hash_password
 
 client = TestClient(app)
@@ -236,7 +238,7 @@ def test_health_reports_are_one_off_and_never_persisted():
     assert response.status_code == 200
     assert response.json()["summary"]
     with SessionLocal() as db:
-        assert db.query(Report).count() == 0
+        assert not inspect(engine).has_table("reports")
 
     history_response = client.get("/api/reports", headers=user_headers)
     assert history_response.status_code == 410
