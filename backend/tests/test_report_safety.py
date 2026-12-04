@@ -16,6 +16,7 @@ from sqlalchemy import inspect, text
 from app.database import Base, SessionLocal, engine
 from app.main import app
 from app.models import User
+from app.routers import reports as reports_router
 from app.routers.reports import (
     DISCLAIMER,
     _build_recommendations,
@@ -57,11 +58,19 @@ def _reset_test_db_without_health_history_table():
     Base.metadata.create_all(bind=engine)
 
 
-def test_guest_assessment_is_one_off_and_not_persisted():
-    _reset_test_db_without_health_history_table()
+def test_guest_assessment_is_one_off_and_not_persisted(monkeypatch):
+    with engine.begin() as connection:
+        connection.execute(text("DROP TABLE IF EXISTS reports"))
+    Base.metadata.drop_all(bind=engine)
+    Base.metadata.create_all(bind=engine)
+
+    async def accept_in_memory(*args, **kwargs):
+        return None
+
+    monkeypatch.setattr(reports_router, "_deliver_to_local_receiver", accept_in_memory)
     response = client.post(
         "/api/reports/generate",
-        json={"symptom_details": "A personal symptom description"},
+        json={"symptom_details": "A personal symptom description", "consent": True},
     )
     assert response.status_code == 200
     assert response.json()["id"]
@@ -69,8 +78,16 @@ def test_guest_assessment_is_one_off_and_not_persisted():
     assert client.get("/api/reports").status_code == 410
 
 
-def test_authenticated_assessment_is_one_off_and_not_persisted():
-    _reset_test_db_without_health_history_table()
+def test_authenticated_assessment_is_one_off_and_not_persisted(monkeypatch):
+    with engine.begin() as connection:
+        connection.execute(text("DROP TABLE IF EXISTS reports"))
+    Base.metadata.drop_all(bind=engine)
+    Base.metadata.create_all(bind=engine)
+
+    async def accept_in_memory(*args, **kwargs):
+        return None
+
+    monkeypatch.setattr(reports_router, "_deliver_to_local_receiver", accept_in_memory)
     with SessionLocal() as db:
         user = User(
             name="Assessment User",
@@ -85,9 +102,17 @@ def test_authenticated_assessment_is_one_off_and_not_persisted():
     response = client.post(
         "/api/reports/generate",
         headers=headers,
-        json={"symptom_details": "A personal symptom description"},
+        json={"symptom_details": "A personal symptom description", "consent": True},
     )
     assert response.status_code == 200
     assert response.json()["id"]
     assert not inspect(engine).has_table("reports")
     assert client.get("/api/reports", headers=headers).status_code == 410
+
+
+def test_health_submission_requires_explicit_consent():
+    response = client.post(
+        "/api/reports/generate",
+        json={"symptom_details": "A personal symptom description"},
+    )
+    assert response.status_code == 422
