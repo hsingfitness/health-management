@@ -1588,3 +1588,47 @@ def test_customer_order_history_is_scoped_and_returns_tracking_without_shipping_
     assert "Other Customer Item" not in response.text
     assert "Guest Item" not in response.text
 
+def test_guest_order_verification_requires_header_token_and_returns_tracking_only():
+    reset_db()
+    token = "guest-order-access-token-for-test"
+    with SessionLocal() as db:
+        order = Order(
+            user_id=None,
+            items=[{"id": "guest-item", "name": "Guest Item", "qty": 1}],
+            amount_total=18.5,
+            currency="aud",
+            status="paid",
+            delivery_status="shipped",
+            shipping_carrier="Australia Post",
+            tracking_number="GUEST-TRACK-456",
+            tracking_url="https://auspost.com.au/mypost/track/#/details/GUEST-TRACK-456",
+            shipping_details={"name": "Private Guest", "address": {"line1": "Private Road"}},
+            access_token=token,
+        )
+        db.add(order)
+        db.commit()
+        order_id = str(order.id)
+
+    # Query-string credentials are deliberately rejected to prevent URL leakage.
+    query_response = client.post(f"/api/payments/orders/{order_id}/verify?token={token}")
+    assert query_response.status_code == 404
+
+    missing_response = client.post(f"/api/payments/orders/{order_id}/verify")
+    assert missing_response.status_code == 404
+
+    response = client.post(
+        f"/api/payments/orders/{order_id}/verify",
+        headers={"X-Order-Access-Token": token},
+    )
+    assert response.status_code == 200
+    data = response.json()
+    assert data["id"] == order_id
+    assert data["status"] == "paid"
+    assert data["delivery_status"] == "shipped"
+    assert data["shipping_carrier"] == "Australia Post"
+    assert data["tracking_number"] == "GUEST-TRACK-456"
+    assert data["tracking_url"].startswith("https://")
+    assert "shipping_details" not in data
+    assert "Private Guest" not in response.text
+    assert "Private Road" not in response.text
+
