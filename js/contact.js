@@ -56,6 +56,17 @@ document.addEventListener("DOMContentLoaded", function () {
         return "";
     }
 
+    function formatProviderMessage(data) {
+        if (!data || typeof data !== "object") return "";
+        const body = data.body && typeof data.body === "object" ? data.body : {};
+        const error = data.error;
+        const errorMessage = typeof error === "string"
+            ? error
+            : error && typeof error.message === "string" ? error.message : "";
+        return [data.message, body.message, errorMessage]
+            .find(function (value) { return typeof value === "string" && value.trim(); }) || "";
+    }
+
     contactForm.addEventListener("submit", async function (event) {
         event.preventDefault();
 
@@ -107,11 +118,15 @@ document.addEventListener("DOMContentLoaded", function () {
             try {
                 data = await response.json();
             } catch (err) {
-                /* successful contact requests return no JSON body */
+                // The JSON API must return an explicit success response.
             }
 
-            if (!response.ok) {
-                throw new Error(formatErrorDetail(data && data.detail) || t("sendFailed", "Couldn't send your message right now. Please try again later."));
+            if (!response.ok || !data || data.success !== true) {
+                throw new Error(
+                    formatErrorDetail(data && data.detail) ||
+                    formatProviderMessage(data) ||
+                    t("sendFailed", "Couldn't send your message right now. Please try again later.")
+                );
             }
 
             contactForm.reset();
