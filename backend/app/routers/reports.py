@@ -3,6 +3,7 @@ import uuid
 from datetime import datetime
 
 from fastapi import APIRouter, Depends, HTTPException, WebSocket, WebSocketDisconnect, status
+from starlette.concurrency import run_in_threadpool
 
 from ..config import settings
 from ..database import SessionLocal
@@ -160,7 +161,7 @@ async def local_receiver(websocket: WebSocket):
 
     try:
         client_ip = websocket.client.host if websocket.client else "unknown"
-        enforce_rate_limit("receiver-auth", client_ip, 10, 900)
+        await run_in_threadpool(enforce_rate_limit, "receiver-auth", client_ip, 10, 900)
     except HTTPException:
         await websocket.close(code=1013)
         return
