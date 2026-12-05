@@ -79,9 +79,44 @@ def test_redis_outage_fails_closed_when_rate_limiting_is_configured(monkeypatch)
     assert error.value.headers["Retry-After"] == "30"
 
 
-def test_rate_limiting_is_explicitly_inactive_without_redis_url(monkeypatch):
+def test_local_fallback_enforces_limit_without_redis(monkeypatch):
     monkeypatch.setattr(settings, "RATE_LIMIT_REDIS_URL", "")
+    monkeypatch.setattr(rate_limit, "_local_counters", {})
+    monkeypatch.setattr(rate_limit, "_local_calls", 0)
+
     rate_limit.enforce_rate_limit("login", "203.0.113.9", 1, 60)
+    with pytest.raises(HTTPException) as error:
+        rate_limit.enforce_rate_limit("login", "203.0.113.9", 1, 60)
+
+    assert error.value.status_code == 429
+    assert error.value.headers["Retry-After"] == "60"
+
+
+def test_local_fallback_resets_after_window(monkeypatch):
+    now = [100.0]
+    monkeypatch.setattr(settings, "RATE_LIMIT_REDIS_URL", "")
+    monkeypatch.setattr(rate_limit, "_local_counters", {})
+    monkeypatch.setattr(rate_limit, "_local_calls", 0)
+    monkeypatch.setattr(rate_limit.time, "monotonic", lambda: now[0])
+
+    rate_limit.enforce_rate_limit("login", "203.0.113.9", 1, 60)
+    with pytest.raises(HTTPException):
+        rate_limit.enforce_rate_limit("login", "203.0.113.9", 1, 60)
+
+    now[0] = 161.0
+    rate_limit.enforce_rate_limit("login", "203.0.113.9", 1, 60)
+
+
+def test_local_fallback_keeps_counter_storage_bounded(monkeypatch):
+    monkeypatch.setattr(settings, "RATE_LIMIT_REDIS_URL", "")
+    monkeypatch.setattr(rate_limit, "_local_counters", {})
+    monkeypatch.setattr(rate_limit, "_local_calls", 0)
+    monkeypatch.setattr(rate_limit, "_LOCAL_MAX_ENTRIES", 2)
+
+    for ip in ("203.0.113.1", "203.0.113.2", "203.0.113.3"):
+        rate_limit.enforce_rate_limit("login", ip, 5, 60)
+
+    assert len(rate_limit._local_counters) <= 2
 
 
 def test_assessment_endpoint_enforces_shared_limit_without_storing_health_text(monkeypatch):
