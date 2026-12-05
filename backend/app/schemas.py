@@ -84,6 +84,11 @@ class OrderOut(BaseModel):
     currency: str
     status: str
     delivery_status: str = "pending"
+    shipping_carrier: str | None = None
+    tracking_number: str | None = None
+    tracking_url: str | None = None
+    shipped_at: datetime | None = None
+    delivered_at: datetime | None = None
     created_at: datetime
 
     class Config:
