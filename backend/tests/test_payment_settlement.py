@@ -17,6 +17,7 @@ os.environ.setdefault("JWT_SECRET", "test-secret")
 from app.config import Settings, settings
 from app.routers.payments import (
     _frontend_base_url,
+    _handle_checkout_session_event,
     _require_account_for_digital_checkout,
     _session_matches_order,
     _with_order_params,
@@ -28,6 +29,9 @@ def make_order():
         id="order-123",
         amount_total=Decimal("29.99"),
         currency="aud",
+        status="pending",
+        items=[],
+        user_id=None,
     )
 
 
@@ -134,3 +138,103 @@ def test_physical_product_checkout_allows_guest():
 def test_digital_content_checkout_allows_logged_in_user():
     checkout = {"purchase_type": "marketplace", "order_items": [{"id": "guide", "content_type": "digital_text"}]}
     assert _require_account_for_digital_checkout(checkout, SimpleNamespace(id="user-123")) is None
+
+
+class FakeQuery:
+    def __init__(self, order):
+        self.order = order
+
+    def filter(self, *_conditions):
+        return self
+
+    def first(self):
+        return self.order
+
+
+class FakeDB:
+    def __init__(self, order):
+        self.order = order
+        self.commits = 0
+
+    def query(self, _model):
+        return FakeQuery(self.order)
+
+    def commit(self):
+        self.commits += 1
+
+
+def make_event(event_type, session):
+    return {"type": event_type, "data": {"object": session}}
+
+
+def test_expired_checkout_marks_pending_order_canceled():
+    order = make_order()
+    db = FakeDB(order)
+
+    _handle_checkout_session_event(
+        make_event("checkout.session.expired", {"id": "cs_test_123"}), db
+    )
+
+    assert order.status == "canceled"
+    assert db.commits == 1
+
+
+def test_failed_delayed_payment_marks_pending_order_canceled():
+    order = make_order()
+    db = FakeDB(order)
+
+    _handle_checkout_session_event(
+        make_event("checkout.session.async_payment_failed", {"id": "cs_test_123"}), db
+    )
+
+    assert order.status == "canceled"
+    assert db.commits == 1
+
+
+def test_failure_event_never_downgrades_a_paid_order():
+    order = make_order()
+    order.status = "paid"
+    db = FakeDB(order)
+
+    _handle_checkout_session_event(
+        make_event("checkout.session.async_payment_failed", {"id": "cs_test_123"}), db
+    )
+
+    assert order.status == "paid"
+    assert db.commits == 0
+
+
+def test_unpaid_completed_event_keeps_order_pending():
+    order = make_order()
+    db = FakeDB(order)
+
+    _handle_checkout_session_event(
+        make_event("checkout.session.completed", make_session(payment_status="unpaid")), db
+    )
+
+    assert order.status == "pending"
+    assert db.commits == 0
+
+
+def test_paid_completed_event_settles_matching_order():
+    order = make_order()
+    db = FakeDB(order)
+
+    _handle_checkout_session_event(
+        make_event("checkout.session.completed", make_session()), db
+    )
+
+    assert order.status == "paid"
+    assert db.commits == 1
+
+
+def test_unrelated_stripe_event_is_ignored():
+    order = make_order()
+    db = FakeDB(order)
+
+    _handle_checkout_session_event(
+        make_event("payment_intent.succeeded", {"id": "cs_test_123"}), db
+    )
+
+    assert order.status == "pending"
+    assert db.commits == 0
