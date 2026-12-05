@@ -47,6 +47,12 @@ def _verify_marketplace_price(product: Product) -> None:
 
 
 def _frontend_base_url() -> str:
+    # GitHub Pages project sites live below /<repository>/; CORS origins do not
+    # include that path, so checkout redirects need a separate full base URL.
+    configured_base = settings.FRONTEND_BASE_URL.strip()
+    if configured_base:
+        return configured_base.rstrip("/")
+
     origins = settings.FRONTEND_ORIGINS.strip()
     if origins in ("", "*"):
         return "http://localhost:8080"
