@@ -90,6 +90,8 @@ class Order(Base):
     amount_total = Column(Numeric(10, 2), nullable=False)
     currency = Column(String(10), default="usd")
     stripe_session_id = Column(String(255), unique=True, nullable=True)
+    checkout_idempotency_key = Column(String(128), unique=True, nullable=True)
+    checkout_request_hash = Column(String(64), nullable=True)
     stripe_payment_intent_id = Column(String(255), nullable=True)
     access_token = Column(String(255), unique=True, nullable=True, index=True)
     status = Column(String(20), default="pending")  # pending -> paid | canceled
