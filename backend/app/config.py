@@ -29,6 +29,9 @@ class Settings:
         # Keep this separate from FRONTEND_ORIGINS, which must contain origins only.
         self.FRONTEND_BASE_URL = os.getenv("FRONTEND_BASE_URL", "").strip()
 
+        # Shared Redis/Valkey store for distributed public-endpoint rate limits.
+        self.RATE_LIMIT_REDIS_URL = os.getenv("RATE_LIMIT_REDIS_URL", "").strip()
+
         # Stripe (used once payments are wired up)
         self.STRIPE_SECRET_KEY = os.getenv("STRIPE_SECRET_KEY", "")
         self.STRIPE_WEBHOOK_SECRET = os.getenv("STRIPE_WEBHOOK_SECRET", "")
