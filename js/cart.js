@@ -50,19 +50,44 @@
        State
     -------------------------------- */
 
+    function normalizeCartItem(item) {
+        if (!item || typeof item !== "object" || Array.isArray(item)) return null;
+
+        var id = typeof item.id === "string" ? item.id.trim() : "";
+        var name = typeof item.name === "string" ? item.name.slice(0, 160) : "";
+        var price = item.price !== null && item.price !== undefined && String(item.price).trim() !== "" ? Number(item.price) : NaN;
+        var qty = item.qty !== null && item.qty !== undefined && String(item.qty).trim() !== "" ? Number(item.qty) : NaN;
+        var icon = typeof item.icon === "string" && item.icon.length <= 8 && !/[<>]/.test(item.icon)
+            ? item.icon
+            : "🛒";
+
+        if (!id || id.length > 128 || !name || !Number.isFinite(price) || price < 0 ||
+            !Number.isInteger(qty) || qty < 1 || qty > 99) {
+            return null;
+        }
+
+        return { id: id, name: name, price: price, icon: icon, qty: qty };
+    }
+
+    function normalizeCart(items) {
+        return Array.isArray(items)
+            ? items.slice(0, 50).map(normalizeCartItem).filter(Boolean)
+            : [];
+    }
+
     function readCart() {
         try {
             var raw = window.localStorage.getItem(STORAGE_KEY);
-            var items = raw ? JSON.parse(raw) : [];
-            return Array.isArray(items) ? items : [];
+            return normalizeCart(raw ? JSON.parse(raw) : []);
         } catch (err) {
             return [];
         }
     }
 
     function writeCart(items) {
+        var safeItems = normalizeCart(items);
         try {
-            window.localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+            window.localStorage.setItem(STORAGE_KEY, JSON.stringify(safeItems));
         } catch (err) {
             /* localStorage unavailable (e.g. private browsing) — cart just won't persist */
         }
@@ -70,20 +95,26 @@
     }
 
     function addItem(product, qty) {
-        qty = qty || 1;
+        if (!product || typeof product !== "object") return;
+        qty = Number(qty) || 1;
+        if (!Number.isInteger(qty) || qty < 1) return;
+
+        var candidate = normalizeCartItem({
+            id: product.id,
+            name: product.name,
+            price: product.price,
+            icon: product.icon || "🛒",
+            qty: qty
+        });
+        if (!candidate) return;
+
         var items = readCart();
-        var existing = items.find(function (i) { return i.id === product.id; });
+        var existing = items.find(function (i) { return i.id === candidate.id; });
 
         if (existing) {
-            existing.qty += qty;
+            existing.qty = Math.min(99, existing.qty + candidate.qty);
         } else {
-            items.push({
-                id: product.id,
-                name: product.name,
-                price: product.price,
-                icon: product.icon || "🛒",
-                qty: qty
-            });
+            items.push(candidate);
         }
 
         writeCart(items);
@@ -94,10 +125,12 @@
         var item = items.find(function (i) { return i.id === id; });
         if (!item) return;
 
+        qty = Number(qty);
+        if (!Number.isInteger(qty)) return;
         if (qty <= 0) {
             items = items.filter(function (i) { return i.id !== id; });
         } else {
-            item.qty = qty;
+            item.qty = Math.min(99, qty);
         }
 
         writeCart(items);
@@ -297,29 +330,67 @@
         items.forEach(function (item) {
             var li = document.createElement("li");
             li.className = "cart-item";
-            li.innerHTML =
-                '<div class="cart-item__icon" aria-hidden="true">' + item.icon + '</div>' +
-                '<div class="cart-item__info">' +
-                    '<span class="cart-item__name">' + escapeHtml(item.name) + '</span>' +
-                    '<span class="cart-item__price">' + formatPrice(item.price) + ' ' + t("each", "each") + '</span>' +
-                    '<div class="cart-item__qty">' +
-                        '<button type="button" class="qty-btn" data-action="dec" aria-label="Decrease quantity">&minus;</button>' +
-                        '<span aria-live="polite">' + item.qty + '</span>' +
-                        '<button type="button" class="qty-btn" data-action="inc" aria-label="Increase quantity">+</button>' +
-                    '</div>' +
-                '</div>' +
-                '<div class="cart-item__end">' +
-                    '<strong>' + formatPrice(item.price * item.qty) + '</strong>' +
-                    '<button type="button" class="cart-item__remove" aria-label="Remove ' + escapeHtml(item.name) + '">' + t("remove", "Remove") + '</button>' +
-                '</div>';
 
-            li.querySelector('[data-action="dec"]').addEventListener("click", function () {
+            var icon = document.createElement("div");
+            icon.className = "cart-item__icon";
+            icon.setAttribute("aria-hidden", "true");
+            icon.textContent = item.icon;
+
+            var info = document.createElement("div");
+            info.className = "cart-item__info";
+
+            var name = document.createElement("span");
+            name.className = "cart-item__name";
+            name.textContent = item.name;
+
+            var price = document.createElement("span");
+            price.className = "cart-item__price";
+            price.textContent = formatPrice(item.price) + " " + t("each", "each");
+
+            var quantity = document.createElement("div");
+            quantity.className = "cart-item__qty";
+
+            var decrease = document.createElement("button");
+            decrease.type = "button";
+            decrease.className = "qty-btn";
+            decrease.setAttribute("aria-label", "Decrease quantity");
+            decrease.textContent = "−";
+
+            var quantityValue = document.createElement("span");
+            quantityValue.setAttribute("aria-live", "polite");
+            quantityValue.textContent = String(item.qty);
+
+            var increase = document.createElement("button");
+            increase.type = "button";
+            increase.className = "qty-btn";
+            increase.setAttribute("aria-label", "Increase quantity");
+            increase.textContent = "+";
+
+            quantity.append(decrease, quantityValue, increase);
+            info.append(name, price, quantity);
+
+            var end = document.createElement("div");
+            end.className = "cart-item__end";
+
+            var total = document.createElement("strong");
+            total.textContent = formatPrice(item.price * item.qty);
+
+            var remove = document.createElement("button");
+            remove.type = "button";
+            remove.className = "cart-item__remove";
+            remove.setAttribute("aria-label", "Remove " + item.name);
+            remove.textContent = t("remove", "Remove");
+
+            end.append(total, remove);
+            li.append(icon, info, end);
+
+            decrease.addEventListener("click", function () {
                 setQty(item.id, item.qty - 1);
             });
-            li.querySelector('[data-action="inc"]').addEventListener("click", function () {
+            increase.addEventListener("click", function () {
                 setQty(item.id, item.qty + 1);
             });
-            li.querySelector(".cart-item__remove").addEventListener("click", function () {
+            remove.addEventListener("click", function () {
                 removeItem(item.id);
             });
 
@@ -394,12 +465,6 @@
             return detail.map(function (entry) { return entry.msg || entry.message || String(entry); }).join(" ");
         }
         return detail.message || String(detail);
-    }
-
-    function escapeHtml(str) {
-        var div = document.createElement("div");
-        div.textContent = str;
-        return div.innerHTML;
     }
 
     function renderAll() {
