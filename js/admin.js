@@ -49,6 +49,22 @@
         return present.map((l) => `<span class="admin-lang-badge">${l.label}</span>`).join("");
     }
 
+    async function initSecurityStatus() {
+        const notice = document.getElementById("security-config-warning");
+        if (!notice) return;
+
+        try {
+            const status = await authedRequest("/status");
+            if (status.rate_limit_configured !== true) {
+                notice.textContent = "Security configuration warning: shared rate limiting is not connected. Login, registration, health assessment, checkout, and contact endpoints are not yet protected by shared rate limits. Connect a Render Key Value store using RATE_LIMIT_REDIS_URL before public launch.";
+                notice.hidden = false;
+            }
+        } catch (_) {
+            notice.textContent = "Security configuration could not be verified. Check the backend connection and integration status before public launch.";
+            notice.hidden = false;
+        }
+    }
+
     /* ---------- gate + init ---------- */
 
     async function init() {
@@ -80,6 +96,7 @@
         initTabs();
 
         if (isSuperAdmin) {
+            await initSecurityStatus();
             document.getElementById("operators-tab-btn").hidden = false;
             document.getElementById("local-health-intake").hidden = false;
             initOperators(me);
