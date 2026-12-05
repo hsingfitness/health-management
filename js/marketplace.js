@@ -349,7 +349,171 @@
         }
     }
 
+    
+    const CHECKOUT_MESSAGES = {
+        paid: {
+            en: "Payment confirmed. Thank you — your order has been recorded.",
+            zh: "付款已确认。感谢您，订单已记录。",
+            ja: "お支払いを確認しました。ご注文を受け付けました。",
+            ko: "결제가 확인되었습니다. 주문이 접수되었습니다."
+        },
+        pending: {
+            en: "Your checkout has returned, but payment is not confirmed yet. You can check again in a moment.",
+            zh: "您已返回商城，但付款尚未确认。请稍后再次检查。",
+            ja: "決済画面から戻りましたが、まだ支払いを確認できません。少ししてから再確認できます。",
+            ko: "결제 페이지에서 돌아왔지만 아직 결제가 확인되지 않았습니다. 잠시 후 다시 확인해 주세요."
+        },
+        canceled: {
+            en: "Checkout was canceled. Your cart has been kept unchanged.",
+            zh: "结账已取消，购物车内容保持不变。",
+            ja: "決済はキャンセルされました。カートの内容はそのままです。",
+            ko: "결제가 취소되었습니다. 장바구니 내용은 그대로 유지됩니다."
+        },
+        unavailable: {
+            en: "We could not verify this order from the current browser session. Please log in or contact support with your order reference.",
+            zh: "当前浏览器会话无法验证此订单。请登录或联系支持人员，并提供订单编号。",
+            ja: "現在のブラウザーセッションでは注文を確認できません。ログインするか、注文番号を添えてサポートにお問い合わせください。",
+            ko: "현재 브라우저 세션에서 주문을 확인할 수 없습니다. 로그인하거나 주문 번호와 함께 지원팀에 문의해 주세요."
+        },
+        error: {
+            en: "We could not reach the payment service to verify this order. Your cart has not been cleared; please try again.",
+            zh: "暂时无法连接付款服务来验证订单。购物车未清空，请重试。",
+            ja: "注文確認のため決済サービスに接続できませんでした。カートは空にしていません。もう一度お試しください。",
+            ko: "주문 확인을 위해 결제 서비스에 연결할 수 없습니다. 장바구니는 비우지 않았습니다. 다시 시도해 주세요."
+        },
+        retry: { en: "Check payment again", zh: "再次检查付款", ja: "支払いを再確認", ko: "결제 다시 확인" }
+    };
+
+    function checkoutText(key) {
+        const lang = currentLang();
+        return (CHECKOUT_MESSAGES[key] && CHECKOUT_MESSAGES[key][lang]) || CHECKOUT_MESSAGES[key].en;
+    }
+
+    function showCheckoutResult(message, retry) {
+        const host = document.querySelector(".marketplace-page") || document.body;
+        let panel = document.getElementById("hm-checkout-result");
+        if (!panel) {
+            panel = document.createElement("section");
+            panel.id = "hm-checkout-result";
+            panel.className = "marketplace-empty-state";
+            panel.setAttribute("role", "status");
+            panel.setAttribute("aria-live", "polite");
+            host.insertBefore(panel, host.firstChild);
+        }
+        panel.textContent = message;
+        if (retry) {
+            const button = document.createElement("button");
+            button.type = "button";
+            button.className = "button";
+            button.textContent = checkoutText("retry");
+            button.addEventListener("click", retry);
+            panel.appendChild(button);
+        }
+    }
+
+    function readPendingOrder() {
+        try {
+            const raw = window.sessionStorage.getItem("hm_pending_marketplace_order");
+            const value = raw ? JSON.parse(raw) : null;
+            if (!value || typeof value.orderId !== "string" || !Array.isArray(value.items)) return null;
+            return value;
+        } catch (err) {
+            return null;
+        }
+    }
+
+    function clearPendingOrder() {
+        try {
+            window.sessionStorage.removeItem("hm_pending_marketplace_order");
+        } catch (err) {
+            // The order credential remains scoped to this tab and expires with the tab.
+        }
+    }
+
+    function removePurchasedQuantities(purchasedItems) {
+        if (!window.HMCart || typeof window.HMCart.getItems !== "function") return;
+        purchasedItems.forEach((purchased) => {
+            const productId = String(purchased.productId || "");
+            const quantity = Number(purchased.quantity);
+            if (!productId || !Number.isInteger(quantity) || quantity < 1) return;
+            const current = window.HMCart.getItems().find((item) => item.id === productId);
+            if (!current) return;
+            window.HMCart.setQty(productId, current.qty - quantity);
+        });
+    }
+
+    async function verifyMarketplaceOrder(orderId, pendingOrder) {
+        const headers = {};
+        if (typeof getToken === "function" && getToken()) {
+            headers.Authorization = "Bearer " + getToken();
+        }
+        if (pendingOrder && pendingOrder.accessToken) {
+            headers["X-Order-Access-Token"] = pendingOrder.accessToken;
+        }
+
+        const response = await fetch(API_BASE + "/payments/orders/" + encodeURIComponent(orderId) + "/verify", {
+            method: "POST",
+            headers
+        });
+        const data = await response.json().catch(() => null);
+        if (!response.ok) {
+            if (response.status === 404 || response.status === 401) {
+                showCheckoutResult(checkoutText("unavailable"));
+                return;
+            }
+            throw new Error("Order verification failed.");
+        }
+
+        if (data && data.status === "paid") {
+            if (pendingOrder && Array.isArray(pendingOrder.items)) {
+                removePurchasedQuantities(pendingOrder.items);
+            }
+            clearPendingOrder();
+            showCheckoutResult(checkoutText("paid"));
+            return;
+        }
+
+        showCheckoutResult(checkoutText("pending"), () => {
+            verifyMarketplaceOrder(orderId, pendingOrder).catch(() => {
+                showCheckoutResult(checkoutText("error"), () => verifyMarketplaceOrder(orderId, pendingOrder).catch(() => showCheckoutResult(checkoutText("error"))));
+            });
+        });
+    }
+
+    async function handleCheckoutReturn() {
+        const params = new URLSearchParams(window.location.search);
+        const checkoutState = params.get("checkout");
+        if (!checkoutState) return;
+
+        params.delete("checkout");
+        const remainingQuery = params.toString();
+        window.history.replaceState({}, "", window.location.pathname + (remainingQuery ? "?" + remainingQuery : "") + window.location.hash);
+
+        if (checkoutState === "canceled") {
+            clearPendingOrder();
+            showCheckoutResult(checkoutText("canceled"));
+            return;
+        }
+        if (checkoutState !== "success") return;
+
+        const pendingOrder = readPendingOrder();
+        const orderIdFromUrl = params.get("order");
+        const orderId = orderIdFromUrl || (pendingOrder && pendingOrder.orderId);
+        if (!orderId || (pendingOrder && pendingOrder.orderId !== orderId)) {
+            showCheckoutResult(checkoutText("unavailable"));
+            return;
+        }
+        try {
+            await verifyMarketplaceOrder(orderId, pendingOrder);
+        } catch (err) {
+            showCheckoutResult(checkoutText("error"), () => {
+                verifyMarketplaceOrder(orderId, pendingOrder).catch(() => showCheckoutResult(checkoutText("error")));
+            });
+        }
+    }
+
     document.addEventListener("DOMContentLoaded", loadProducts);
+    document.addEventListener("DOMContentLoaded", handleCheckoutReturn);
 
     // Re-fetch in the new language and re-render whenever the user
     // switches language, so product names/descriptions/badges/buttons
