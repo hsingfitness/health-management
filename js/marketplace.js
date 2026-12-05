@@ -594,11 +594,117 @@
         }
     }
 
+
+    /* ---- Authenticated customer order history ---- */
+    const ORDER_TEXT = {
+        en: { title:"My Orders", intro:"Review payment and delivery progress for your purchases.", refresh:"Refresh", loading:"Loading your orders…", empty:"You have no orders yet.", unavailable:"We could not load your orders. Please try again.", login:"Log in to view your order history.", order:"Order", placed:"Placed", payment:"Payment", delivery:"Delivery", items:"Items", paid:"Paid", pending:"Pending", canceled:"Canceled", preparing:"Preparing", shipped:"Shipped", delivered:"Delivered", carrier:"Carrier", tracking:"Tracking number", track:"Track delivery", shippedAt:"Shipped", deliveredAt:"Delivered" },
+        zh: { title:"我的订单", intro:"查看购买订单的付款与配送进度。", refresh:"刷新", loading:"正在加载订单…", empty:"目前没有订单。", unavailable:"无法加载订单，请重试。", login:"登录后即可查看订单记录。", order:"订单", placed:"下单时间", payment:"付款", delivery:"配送", items:"商品", paid:"已付款", pending:"处理中", canceled:"已取消", preparing:"准备中", shipped:"已发货", delivered:"已送达", carrier:"承运商", tracking:"追踪号码", track:"追踪配送", shippedAt:"发货时间", deliveredAt:"送达时间" },
+        ja: { title:"注文履歴", intro:"購入の支払い状況と配送状況を確認できます。", refresh:"更新", loading:"注文を読み込んでいます…", empty:"注文はまだありません。", unavailable:"注文を読み込めませんでした。もう一度お試しください。", login:"注文履歴を見るにはログインしてください。", order:"注文", placed:"注文日", payment:"支払い", delivery:"配送", items:"商品", paid:"支払い済み", pending:"処理中", canceled:"キャンセル", preparing:"準備中", shipped:"発送済み", delivered:"配達済み", carrier:"配送会社", tracking:"追跡番号", track:"配送を追跡", shippedAt:"発送日", deliveredAt:"配達日" },
+        ko: { title:"내 주문", intro:"구매한 상품의 결제 및 배송 진행 상황을 확인하세요.", refresh:"새로고침", loading:"주문을 불러오는 중…", empty:"아직 주문이 없습니다.", unavailable:"주문을 불러오지 못했습니다. 다시 시도해 주세요.", login:"주문 내역을 보려면 로그인하세요.", order:"주문", placed:"주문일", payment:"결제", delivery:"배송", items:"상품", paid:"결제 완료", pending:"처리 중", canceled:"취소됨", preparing:"준비 중", shipped:"배송됨", delivered:"배달 완료", carrier:"배송사", tracking:"운송장 번호", track:"배송 추적", shippedAt:"발송일", deliveredAt:"배송 완료일" }
+    };
+    function orderText(key) {
+        const lang = currentLang();
+        return (ORDER_TEXT[lang] && ORDER_TEXT[lang][key]) || ORDER_TEXT.en[key] || key;
+    }
+    function safeTrackingUrl(value) {
+        try { const url = new URL(value); return url.protocol === "https:" ? url.href : null; }
+        catch (_) { return null; }
+    }
+    function orderDate(value) {
+        const date = new Date(value);
+        return Number.isNaN(date.getTime()) ? "—" : new Intl.DateTimeFormat(currentLang()==="en" ? "en-AU" : currentLang(), {dateStyle:"medium"}).format(date);
+    }
+    function appendOrderField(parent, label, value) {
+        if (!value) return;
+        const p = document.createElement("p");
+        const strong = document.createElement("strong");
+        strong.textContent = label + ": ";
+        p.append(strong, document.createTextNode(String(value)));
+        parent.appendChild(p);
+    }
+    function renderOrderCard(order) {
+        const card = document.createElement("article");
+        card.className = "hm-order-card";
+        const top = document.createElement("div");
+        top.className = "hm-order-card__top";
+        const heading = document.createElement("div");
+        const title = document.createElement("h3");
+        title.textContent = orderText("order") + " #" + String(order.id || "").slice(0,8).toUpperCase();
+        const placed = document.createElement("p");
+        placed.textContent = orderText("placed") + ": " + orderDate(order.created_at);
+        heading.append(title, placed);
+        const total = document.createElement("strong");
+        total.className = "hm-order-card__total";
+        const currency = String(order.currency || "AUD").toUpperCase();
+        try { total.textContent = new Intl.NumberFormat(currentLang()==="en" ? "en-AU" : currentLang(), {style:"currency",currency}).format(Number(order.amount_total)||0); }
+        catch (_) { total.textContent = String(order.amount_total || 0) + " " + currency; }
+        top.append(heading,total);
+        card.appendChild(top);
+        const status = document.createElement("div");
+        status.className = "hm-order-card__status";
+        const paymentKey = ["paid","pending","canceled"].includes(order.status) ? order.status : "pending";
+        const deliveryKey = ["shipped","delivered"].includes(order.delivery_status) ? order.delivery_status : "preparing";
+        for (const pair of [[orderText("payment"),orderText(paymentKey),paymentKey],[orderText("delivery"),orderText(deliveryKey),deliveryKey]]) {
+            const p=document.createElement("p"), label=document.createElement("span"), value=document.createElement("b");
+            label.textContent=pair[0]; value.textContent=pair[1]; value.className="is-"+pair[2]; p.append(label,value); status.appendChild(p);
+        }
+        card.appendChild(status);
+        const itemSection=document.createElement("div"); itemSection.className="hm-order-card__items";
+        const itemHeading=document.createElement("strong"); itemHeading.textContent=orderText("items");
+        const list=document.createElement("ul");
+        (Array.isArray(order.items)?order.items:[]).forEach(item=>{
+            const li=document.createElement("li"), name=document.createElement("span"), qty=document.createElement("span");
+            name.textContent=String(item && item.name || "Item"); qty.textContent="× "+(Number(item && (item.qty || item.quantity))||1);
+            li.append(name,qty); list.appendChild(li);
+        });
+        itemSection.append(itemHeading,list); card.appendChild(itemSection);
+        appendOrderField(card,orderText("carrier"),order.shipping_carrier);
+        appendOrderField(card,orderText("tracking"),order.tracking_number);
+        appendOrderField(card,orderText("shippedAt"),order.shipped_at ? orderDate(order.shipped_at) : null);
+        appendOrderField(card,orderText("deliveredAt"),order.delivered_at ? orderDate(order.delivered_at) : null);
+        const trackingUrl=safeTrackingUrl(order.tracking_url);
+        if(trackingUrl){const a=document.createElement("a");a.className="hm-order-card__track";a.href=trackingUrl;a.target="_blank";a.rel="noopener noreferrer";a.textContent=orderText("track");card.appendChild(a);}
+        return card;
+    }
+    async function loadOrderHistory() {
+        const panel=document.getElementById("hm-order-history");
+        if(!panel) return;
+        const title=panel.querySelector("#hm-order-history-title");
+        const intro=panel.querySelector("[data-order-i18n='intro']");
+        const refresh=panel.querySelector("[data-order-refresh]");
+        if(title) title.textContent=orderText("title");
+        if(intro) intro.textContent=orderText("intro");
+        if(refresh) refresh.textContent=orderText("refresh");
+        if(typeof isLoggedIn!=="function" || !isLoggedIn() || typeof getToken!=="function" || !getToken()){panel.hidden=true;return;}
+        panel.hidden=false;
+        const content=panel.querySelector("[data-order-content]");
+        if(!content) return;
+        content.setAttribute("aria-busy","true");
+        content.textContent=orderText("loading");
+        try {
+            const response=await fetch(API_BASE+"/payments/orders",{headers:{Authorization:"Bearer "+getToken()},cache:"no-store"});
+            if(response.status===401){content.textContent=orderText("login");return;}
+            if(!response.ok) throw new Error("Order history request failed");
+            const orders=await response.json();
+            content.replaceChildren();
+            if(!Array.isArray(orders)||!orders.length){content.textContent=orderText("empty");return;}
+            orders.forEach(order=>content.appendChild(renderOrderCard(order)));
+        } catch (_) {content.textContent=orderText("unavailable");}
+        finally {content.setAttribute("aria-busy","false");}
+    }
+    function wireOrderHistory() {
+        const refresh=document.querySelector("[data-order-refresh]");
+        if(refresh && !refresh._orderBound){refresh._orderBound=true;refresh.addEventListener("click",loadOrderHistory);}
+        loadOrderHistory();
+    }
+
     document.addEventListener("DOMContentLoaded", loadProducts);
     document.addEventListener("DOMContentLoaded", handleCheckoutReturn);
+    document.addEventListener("DOMContentLoaded", wireOrderHistory);
 
     // Re-fetch in the new language and re-render whenever the user
     // switches language, so product names/descriptions/badges/buttons
     // all update live without needing a page reload.
     document.addEventListener("hm:languagechange", loadProducts);
+    document.addEventListener("hm:languagechange", loadOrderHistory);
 })();

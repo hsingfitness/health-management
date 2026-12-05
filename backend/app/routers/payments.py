@@ -419,7 +419,7 @@ def verify_order(order_id: str, request: Request, db: Session = Depends(get_db),
         except stripe.error.StripeError:
             pass
 
-    return OrderOut(id=str(order.id), items=order.items, amount_total=float(order.amount_total), currency=order.currency, status=order.status, delivery_status=order.delivery_status, created_at=order.created_at)
+    return OrderOut(id=str(order.id), items=order.items, amount_total=float(order.amount_total), currency=order.currency, status=order.status, delivery_status=order.delivery_status, shipping_carrier=order.shipping_carrier, tracking_number=order.tracking_number, tracking_url=order.tracking_url, shipped_at=order.shipped_at, delivered_at=order.delivered_at, created_at=order.created_at)
 
 
 def _handle_checkout_session_event(event: dict, db: Session) -> None:
@@ -469,4 +469,4 @@ async def stripe_webhook(request: Request, db: Session = Depends(get_db)):
 @router.get("/orders", response_model=list[OrderOut])
 def list_my_orders(db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
     orders = db.query(Order).filter(Order.user_id == str(current_user.id)).order_by(Order.created_at.desc()).all()
-    return [OrderOut(id=str(o.id), items=o.items, amount_total=float(o.amount_total), currency=o.currency, status=o.status, delivery_status=o.delivery_status, created_at=o.created_at) for o in orders]
+    return [OrderOut(id=str(o.id), items=o.items, amount_total=float(o.amount_total), currency=o.currency, status=o.status, delivery_status=o.delivery_status, shipping_carrier=o.shipping_carrier, tracking_number=o.tracking_number, tracking_url=o.tracking_url, shipped_at=o.shipped_at, delivered_at=o.delivered_at, created_at=o.created_at) for o in orders]

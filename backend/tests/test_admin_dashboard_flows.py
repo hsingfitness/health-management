@@ -1521,3 +1521,70 @@ def test_supplier_catalogue_csv_preview_and_import_creates_unconfirmed_offer():
         assert float(offer.wholesale_price) == 18.5
         assert float(offer.minimum_order_quantity) == 5
         assert offer.status == "unconfirmed"
+
+def test_customer_order_history_is_scoped_and_returns_tracking_without_shipping_address():
+    reset_db()
+    with SessionLocal() as db:
+        customer = User(
+            name="Order Customer",
+            email="order-customer@example.com",
+            password_hash=hash_password("password123"),
+        )
+        other_customer = User(
+            name="Other Customer",
+            email="other-customer@example.com",
+            password_hash=hash_password("password123"),
+        )
+        db.add_all([customer, other_customer])
+        db.commit()
+        db.refresh(customer)
+        db.refresh(other_customer)
+        own_order = Order(
+            user_id=customer.id,
+            items=[{"id": "item-a", "name": "Item A", "qty": 2, "price": 12.5}],
+            amount_total=25,
+            currency="aud",
+            status="paid",
+            delivery_status="shipped",
+            shipping_carrier="Australia Post",
+            tracking_number="TRACK-123",
+            tracking_url="https://auspost.com.au/mypost/track/#/details/TRACK-123",
+            shipping_details={"name": "Private Name", "address": {"line1": "Private Street"}},
+        )
+        db.add_all([
+            own_order,
+            Order(
+                user_id=other_customer.id,
+                items=[{"id": "secret", "name": "Other Customer Item", "qty": 1}],
+                amount_total=99,
+                currency="aud",
+                status="paid",
+            ),
+            Order(
+                user_id=None,
+                items=[{"id": "guest", "name": "Guest Item", "qty": 1}],
+                amount_total=10,
+                currency="aud",
+                status="paid",
+            ),
+        ])
+        db.commit()
+        headers = auth_headers(customer.id)
+
+    unauthenticated = client.get("/api/payments/orders")
+    assert unauthenticated.status_code == 401
+
+    response = client.get("/api/payments/orders", headers=headers)
+    assert response.status_code == 200
+    data = response.json()
+    assert len(data) == 1
+    assert data[0]["items"][0]["name"] == "Item A"
+    assert data[0]["shipping_carrier"] == "Australia Post"
+    assert data[0]["tracking_number"] == "TRACK-123"
+    assert data[0]["tracking_url"].startswith("https://")
+    assert data[0]["delivery_status"] == "shipped"
+    assert "shipping_details" not in data[0]
+    assert "Private Name" not in response.text
+    assert "Other Customer Item" not in response.text
+    assert "Guest Item" not in response.text
+
