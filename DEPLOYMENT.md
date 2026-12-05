@@ -8,7 +8,7 @@ do not create duplicates.
 
 | Component | Current status |
 |---|---|
-| Frontend | Source changes are on the GitHub Pages publishing branch. The live page could not be independently fetched during the latest check. |
+| Frontend | GitHub Pages site verified at `https://hsingfitness.github.io/health-management/`; the latest Pages build and deployment completed successfully. |
 | Backend | Existing Render service is **live** on the latest backend commit. One instance, free plan, root directory `backend`. |
 | Database | Existing Supabase project is used by the backend. Browser-role direct table access is disabled. Detailed health submissions are not stored as patient-history records. Production DB connectivity still needs a successful `/api/health` check. |
 | Health intake | One-off submission through an authenticated, in-memory relay to the connected super-admin browser; no database queue or persistent medical-history table. |
@@ -49,7 +49,8 @@ currently points to `https://health-management-llck.onrender.com/api`.
    - `APP_ENV` — `production` (enables startup checks that block SQLite, weak JWT secrets, and wildcard CORS)
    - `DATABASE_URL` — the Supabase PostgreSQL Session pooler connection string from Step 1
    - `JWT_SECRET` — a long random value generated locally (for example, `openssl rand -hex 32`)
-   - `FRONTEND_ORIGINS` — `https://hsingfitness.github.io` (the API uses Bearer-token authentication, not cross-site cookies)
+   - `FRONTEND_ORIGINS` — `https://hsingfitness.github.io` (origin only; used for CORS)
+   - `FRONTEND_BASE_URL` — `https://hsingfitness.github.io/health-management` (full site URL including the GitHub Pages repository path; used for Stripe return redirects)
    - `STRIPE_SECRET_KEY` / `STRIPE_WEBHOOK_SECRET` — see Step 3 (optional; skip for now if you just want login/reports working first)
 5. The current service auto-deploys from `main` when backend files change.
    Do not trigger a duplicate deployment after a commit has already started one.
@@ -72,7 +73,9 @@ while can take 30–60 seconds. Normal, not a bug.
    with events `checkout.session.completed` and
    `checkout.session.async_payment_succeeded`. Store its signing secret as
    `STRIPE_WEBHOOK_SECRET` in Render.
-3. The backend uses server-side Checkout Sessions. Marketplace Stripe Price
+3. The backend uses server-side Checkout Sessions. Stripe success and cancel
+   redirects are built from `FRONTEND_BASE_URL`, not `FRONTEND_ORIGINS`, so
+   the `/health-management` GitHub Pages path is preserved. Marketplace Stripe Price
    IDs are stored in each product's database field `stripe_price_id`;
    separate Stripe Payment Links are not required by this checkout flow.
 4. Do not create catalogue prices until GST treatment is confirmed and the
