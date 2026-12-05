@@ -1,0 +1,10 @@
+User-agent: *
+Allow: /
+Disallow: /admin.html
+Disallow: /login.html
+Disallow: /signup.html
+Disallow: /assessment_member.html
+Disallow: /assessment_vip.html
+Disallow: /tools/
+
+Sitemap: https://hsingfitness.github.io/health-management/sitemap.xml
