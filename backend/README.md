@@ -81,7 +81,7 @@ Redis counters with fixed windows:
 |---|---:|
 | `POST /api/auth/signup` | 5 requests per hour per client IP |
 | `POST /api/auth/login` | 10 requests per 15 minutes per client IP |
-| `POST /api/reports/generate` | 10 requests per hour per client IP |
+| `POST /api/reports/generate` | 10 requests per hour per client IP |\n| `POST /api/payments/create-checkout-session` | 5 requests per 15 minutes per client IP |\n| `POST /api/contact` | 3 requests per hour per client IP |
 | WebSocket receiver authentication | 10 attempts per 15 minutes per client IP |
 
 The Redis key contains an HMAC digest of the client address, not the address
