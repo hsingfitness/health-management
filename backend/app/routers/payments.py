@@ -10,6 +10,7 @@ from ..database import get_db
 from ..deps import get_current_user, get_current_user_optional
 from ..models import Order, Product, User
 from ..schemas import CheckoutRequest, CheckoutResponse, OrderOut
+from ..rate_limit import rate_limit_dependency
 
 router = APIRouter(prefix="/payments", tags=["payments"])
 
@@ -158,6 +159,7 @@ def create_checkout_session(
     payload: CheckoutRequest,
     db: Session = Depends(get_db),
     current_user: User | None = Depends(get_current_user_optional),
+    _rate_limit: None = Depends(rate_limit_dependency("checkout", 5, 900)),
 ):
     if not settings.STRIPE_SECRET_KEY:
         raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail="Payments aren't configured yet. Set STRIPE_SECRET_KEY on the server.")

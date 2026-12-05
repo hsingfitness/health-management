@@ -3,6 +3,7 @@ import uuid
 from datetime import datetime
 
 from fastapi import APIRouter, Depends, HTTPException, WebSocket, WebSocketDisconnect, status
+from starlette.concurrency import run_in_threadpool
 
 from ..config import settings
 from ..database import SessionLocal
@@ -10,6 +11,7 @@ from ..deps import get_current_user_optional
 from ..models import User
 from ..schemas import ReportOut, ReportRequest
 from ..security import decode_access_token
+from ..rate_limit import enforce_rate_limit, rate_limit_dependency
 
 router = APIRouter(prefix="/reports", tags=["reports"])
 
@@ -157,6 +159,13 @@ async def local_receiver(websocket: WebSocket):
         await websocket.close(code=1008)
         return
 
+    try:
+        client_ip = websocket.client.host if websocket.client else "unknown"
+        await run_in_threadpool(enforce_rate_limit, "receiver-auth", client_ip, 10, 900)
+    except HTTPException:
+        await websocket.close(code=1013)
+        return
+
     await websocket.accept(subprotocol="health-intake")
     try:
         auth_message = await asyncio.wait_for(websocket.receive_json(), timeout=10)
@@ -207,6 +216,7 @@ def intake_version():
 async def generate_report(
     payload: ReportRequest,
     current_user: User | None = Depends(get_current_user_optional),
+    _rate_limit: None = Depends(rate_limit_dependency("assessment", 10, 3600)),
 ):
     """Relay a one-off health submission to the operator's connected local browser; never persist it."""
     if not payload.consent:

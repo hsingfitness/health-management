@@ -70,6 +70,39 @@ useful for testing signup/login without touching the frontend at all.
 4. The app uses FastAPI's own signed Bearer tokens, not Supabase Auth. Browser roles `anon` and `authenticated` have no direct table privileges; the browser must call FastAPI, which connects through a private PostgreSQL Session Pooler URI and performs authorization checks. Never expose `DATABASE_URL` or a privileged database key.
 5. Set `DATABASE_URL` as a private environment variable on the Render backend.
 
+## Shared rate limiting
+
+Public endpoints can use a shared Redis-compatible Redis/Valkey store. Set
+`RATE_LIMIT_REDIS_URL` to the Render Key Value **internal** connection URL
+(or a protected Redis URL for local development). The backend uses atomic
+Redis counters with fixed windows:
+
+| Endpoint | Limit |
+|---|---:|
+| `POST /api/auth/signup` | 5 requests per hour per client IP |
+| `POST /api/auth/login` | 10 requests per 15 minutes per client IP, plus 5 per 15 minutes per HMAC-hashed account identifier |
+| `POST /api/reports/generate` | 10 requests per hour per client IP |
+| `POST /api/payments/create-checkout-session` | 5 requests per 15 minutes per client IP |
+| `POST /api/contact` | 3 requests per hour per client IP |
+| WebSocket receiver authentication | 10 attempts per 15 minutes per client IP |
+
+The Redis key contains an HMAC digest of the client address or account identifier,
+not the raw value. Login also has a per-account limit using an HMAC of the
+normalised email address. Passwords, symptom descriptions, and request bodies
+are never used in rate-limit keys. A rejected request returns HTTP 429 and a
+`Retry-After` header. If Redis is configured but unavailable, protected
+requests fail closed with HTTP 503. If `RATE_LIMIT_REDIS_URL` is absent,
+rate limiting is disabled; the super-admin `/api/status` response reports
+`rate_limit_configured: false`. Do not treat the live service as protected
+until a shared store is configured and this status is true.
+
+Use the internal Render Key Value URL, keep external access disabled, and
+restrict its access to the Render private network. The app deliberately uses
+the connection address supplied by the ASGI server rather than trusting an
+arbitrary client-supplied `X-Forwarded-For` header. Verify the observed client
+address behind the production proxy before launch; if proxy configuration is
+changed, only trust forwarding headers from explicitly trusted proxy hops.
+
 ## Setting up Stripe
 
 1. Create a Stripe account, grab your **secret key** from the Stripe Dashboard
