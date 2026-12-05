@@ -1,4 +1,6 @@
 import os
+from urllib.parse import urlsplit
+
 from dotenv import load_dotenv
 
 load_dotenv()
@@ -23,6 +25,9 @@ class Settings:
 
         # Comma-separated list of allowed frontend origins.
         self.FRONTEND_ORIGINS = os.getenv("FRONTEND_ORIGINS", "*")
+        # Full public site URL, including a GitHub Pages repository subpath.
+        # Keep this separate from FRONTEND_ORIGINS, which must contain origins only.
+        self.FRONTEND_BASE_URL = os.getenv("FRONTEND_BASE_URL", "").strip()
 
         # Stripe (used once payments are wired up)
         self.STRIPE_SECRET_KEY = os.getenv("STRIPE_SECRET_KEY", "")
@@ -44,6 +49,15 @@ class Settings:
             problems.append("JWT_SECRET must be a unique random value of at least 32 characters")
         if not self.FRONTEND_ORIGINS.strip() or self.FRONTEND_ORIGINS.strip() == "*":
             problems.append("FRONTEND_ORIGINS must list the exact trusted frontend origin(s), not '*'")
+        if self.FRONTEND_BASE_URL:
+            parsed_base = urlsplit(self.FRONTEND_BASE_URL)
+            if parsed_base.scheme != "https" or not parsed_base.netloc or parsed_base.query or parsed_base.fragment:
+                problems.append("FRONTEND_BASE_URL must be an HTTPS URL without a query or fragment")
+            else:
+                base_origin = f"{parsed_base.scheme}://{parsed_base.netloc}"
+                allowed_origins = [origin.strip().rstrip("/") for origin in self.FRONTEND_ORIGINS.split(",")]
+                if base_origin not in allowed_origins:
+                    problems.append("FRONTEND_BASE_URL must use an origin listed in FRONTEND_ORIGINS")
 
         if problems:
             raise RuntimeError("Invalid production configuration: " + "; ".join(problems))
