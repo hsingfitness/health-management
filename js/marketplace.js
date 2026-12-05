@@ -591,12 +591,16 @@
             showCheckoutResult(checkoutText("unavailable"));
             return;
         }
+        checkoutReturnInProgress = true;
         try {
             await verifyMarketplaceOrder(orderId, pendingOrder);
         } catch (err) {
             showCheckoutResult(checkoutText("error"), () => {
                 verifyMarketplaceOrder(orderId, pendingOrder).catch(() => showCheckoutResult(checkoutText("error")));
             });
+        } finally {
+            checkoutReturnInProgress = false;
+            loadGuestOrderTracking();
         }
     }
 
@@ -628,7 +632,9 @@
             // The order can still be checked during the current page view.
         }
     }
+    let checkoutReturnInProgress = false;
     async function loadGuestOrderTracking() {
+        if (checkoutReturnInProgress) return;
         const panel=document.getElementById("hm-guest-order-tracking");
         if(!panel) return;
         const credential=readGuestOrderCredential();
