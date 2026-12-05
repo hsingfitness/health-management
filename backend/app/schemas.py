@@ -4,15 +4,33 @@ from urllib.parse import urlsplit
 from pydantic import BaseModel, EmailStr, Field, field_validator
 
 
+def _validate_bcrypt_password_bytes(value: str) -> str:
+    # bcrypt processes at most 72 UTF-8 bytes; character count is not equivalent
+    # for Unicode passwords. Reject instead of silently truncating or crashing.
+    if len(value.encode("utf-8")) > 72:
+        raise ValueError("Password must be no more than 72 UTF-8 bytes.")
+    return value
+
+
 class SignupRequest(BaseModel):
     name: str = Field(min_length=1, max_length=120)
     email: EmailStr
     password: str = Field(min_length=8, max_length=72)
 
+    @field_validator("password")
+    @classmethod
+    def password_fits_bcrypt(cls, value: str) -> str:
+        return _validate_bcrypt_password_bytes(value)
+
 
 class LoginRequest(BaseModel):
     email: EmailStr
-    password: str
+    password: str = Field(min_length=1, max_length=72)
+
+    @field_validator("password")
+    @classmethod
+    def password_fits_bcrypt(cls, value: str) -> str:
+        return _validate_bcrypt_password_bytes(value)
 
 
 class UserOut(BaseModel):
@@ -232,6 +250,11 @@ class OperatorCreate(BaseModel):
     email: EmailStr
     password: str = Field(min_length=8, max_length=72)
     permissions: dict[str, bool] = Field(default_factory=dict)
+
+    @field_validator("password")
+    @classmethod
+    def password_fits_bcrypt(cls, value: str) -> str:
+        return _validate_bcrypt_password_bytes(value)
 
 
 class OperatorPermissionsUpdate(BaseModel):
