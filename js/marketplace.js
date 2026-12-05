@@ -548,12 +548,18 @@
             if (pendingOrder && Array.isArray(pendingOrder.items)) {
                 removePurchasedQuantities(pendingOrder.items);
             }
-            clearPendingOrder();
+            if (pendingOrder && pendingOrder.accessToken) {
+                retainGuestOrderCredential(pendingOrder);
+            } else {
+                clearPendingOrder();
+            }
             clearCheckoutIdempotencyKey();
             showCheckoutResult(checkoutText("paid"));
+            loadGuestOrderTracking();
             return;
         }
 
+        if (pendingOrder && pendingOrder.accessToken) retainGuestOrderCredential(pendingOrder);
         showCheckoutResult(checkoutText("pending"), () => {
             verifyMarketplaceOrder(orderId, pendingOrder).catch(() => {
                 showCheckoutResult(checkoutText("error"), () => verifyMarketplaceOrder(orderId, pendingOrder).catch(() => showCheckoutResult(checkoutText("error"))));
@@ -594,6 +600,83 @@
         }
     }
 
+
+
+    const GUEST_ORDER_TEXT = {
+        en: { eyebrow:"GUEST CHECKOUT", title:"Track your order", intro:"Your order details are available in this browser tab.", loading:"Loading your order…", unavailable:"We could not retrieve this order. Check that you are using the same browser tab from checkout.", refresh:"Refresh", clear:"Forget this order on this tab" },
+        zh: { eyebrow:"访客结账", title:"追踪订单", intro:"订单信息保存在当前浏览器标签页中。", loading:"正在加载订单…", unavailable:"无法读取此订单。请使用结账时的同一个浏览器标签页。", refresh:"刷新", clear:"清除此标签页中的订单" },
+        ja: { eyebrow:"ゲスト購入", title:"注文を追跡", intro:"注文情報はこのブラウザータブで確認できます。", loading:"注文を読み込んでいます…", unavailable:"注文を取得できません。同じブラウザータブで開いているか確認してください。", refresh:"更新", clear:"このタブから注文情報を削除" },
+        ko: { eyebrow:"비회원 결제", title:"주문 추적", intro:"주문 정보는 현재 브라우저 탭에서 확인할 수 있습니다.", loading:"주문을 불러오는 중…", unavailable:"주문을 불러올 수 없습니다. 결제할 때 사용한 동일한 브라우저 탭인지 확인하세요.", refresh:"새로고침", clear:"이 탭에서 주문 정보 지우기" }
+    };
+    function guestOrderText(key) {
+        const lang=currentLang();
+        return (GUEST_ORDER_TEXT[lang] && GUEST_ORDER_TEXT[lang][key]) || GUEST_ORDER_TEXT.en[key] || key;
+    }
+    function readGuestOrderCredential() {
+        const value=readPendingOrder();
+        return value && typeof value.accessToken==="string" && value.accessToken.length>=20 ? value : null;
+    }
+    function retainGuestOrderCredential(order) {
+        if(!order || !order.orderId || !order.accessToken) return;
+        try {
+            window.sessionStorage.setItem("hm_pending_marketplace_order",JSON.stringify({
+                orderId:String(order.orderId),
+                accessToken:String(order.accessToken),
+                items:[]
+            }));
+        } catch (_) {
+            // The order can still be checked during the current page view.
+        }
+    }
+    async function loadGuestOrderTracking() {
+        const panel=document.getElementById("hm-guest-order-tracking");
+        if(!panel) return;
+        const credential=readGuestOrderCredential();
+        const loggedIn=typeof isLoggedIn==="function" && isLoggedIn();
+        if(!credential || loggedIn){panel.hidden=true;return;}
+        panel.hidden=false;
+        const eyebrow=panel.querySelector("[data-guest-order-label='eyebrow']");
+        const title=panel.querySelector("#hm-guest-order-title");
+        const intro=panel.querySelector("[data-guest-order-label='intro']");
+        const refresh=panel.querySelector("[data-guest-order-refresh]");
+        if(eyebrow) eyebrow.textContent=guestOrderText("eyebrow");
+        if(title) title.textContent=guestOrderText("title");
+        if(intro) intro.textContent=guestOrderText("intro");
+        if(refresh) refresh.textContent=guestOrderText("refresh");
+        const content=panel.querySelector("[data-guest-order-content]");
+        if(!content) return;
+        content.setAttribute("aria-busy","true");
+        content.textContent=guestOrderText("loading");
+        try {
+            const response=await fetch(API_BASE+"/payments/orders/"+encodeURIComponent(credential.orderId)+"/verify",{
+                method:"POST",
+                headers:{"X-Order-Access-Token":credential.accessToken},
+                cache:"no-store"
+            });
+            if(!response.ok) throw new Error("Guest order lookup failed");
+            const order=await response.json();
+            content.replaceChildren();
+            content.appendChild(renderOrderCard(order));
+            const forget=document.createElement("button");
+            forget.type="button";
+            forget.className="hm-order-history__refresh hm-guest-order-tracking__forget";
+            forget.textContent=guestOrderText("clear");
+            forget.addEventListener("click",()=>{
+                clearPendingOrder();
+                panel.hidden=true;
+            });
+            content.appendChild(forget);
+        } catch (_) {
+            content.textContent=guestOrderText("unavailable");
+        } finally {
+            content.setAttribute("aria-busy","false");
+        }
+    }
+    function wireGuestOrderTracking() {
+        const refresh=document.querySelector("[data-guest-order-refresh]");
+        if(refresh && !refresh._guestOrderBound){refresh._guestOrderBound=true;refresh.addEventListener("click",loadGuestOrderTracking);}
+        loadGuestOrderTracking();
+    }
 
     /* ---- Authenticated customer order history ---- */
     const ORDER_TEXT = {
@@ -701,10 +784,12 @@
     document.addEventListener("DOMContentLoaded", loadProducts);
     document.addEventListener("DOMContentLoaded", handleCheckoutReturn);
     document.addEventListener("DOMContentLoaded", wireOrderHistory);
+    document.addEventListener("DOMContentLoaded", wireGuestOrderTracking);
 
     // Re-fetch in the new language and re-render whenever the user
     // switches language, so product names/descriptions/badges/buttons
     // all update live without needing a page reload.
     document.addEventListener("hm:languagechange", loadProducts);
     document.addEventListener("hm:languagechange", loadOrderHistory);
+    document.addEventListener("hm:languagechange", loadGuestOrderTracking);
 })();

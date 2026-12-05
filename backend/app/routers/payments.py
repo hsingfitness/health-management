@@ -404,7 +404,8 @@ def _finalize_order(order: Order, db: Session, session: dict | None = None) -> N
 @router.post("/orders/{order_id}/verify", response_model=OrderOut)
 def verify_order(order_id: str, request: Request, db: Session = Depends(get_db), current_user: User | None = Depends(get_current_user_optional)):
     order = db.query(Order).filter(Order.id == order_id).first()
-    token = request.query_params.get("token") or request.headers.get("x-order-access-token")
+    # Access credentials are accepted only in headers, never in URLs.
+    token = request.headers.get("x-order-access-token")
     owns_order = order and current_user and order.user_id == str(current_user.id)
     has_token = order and order.access_token and token and secrets.compare_digest(order.access_token, token)
     if not order or not (owns_order or has_token):

@@ -4631,3 +4631,7 @@ footer a:hover { color: #BDE5DC; }
 .hm-order-card__track { display:inline-flex; margin-top:10px; padding:9px 12px; border-radius:9px; background:#E8F5F2; color:#176E5C; font-size:.86rem; font-weight:700; text-decoration:none; }
 .hm-order-card__track:focus-visible,.hm-order-history__refresh:focus-visible { outline:3px solid #247FBD; outline-offset:3px; }
 @media(max-width:600px){.hm-order-history{padding:20px 16px;margin-top:36px}.hm-order-history__heading{flex-direction:column}.hm-order-history__refresh{width:100%}.hm-order-card{padding:16px}.hm-order-card__top{flex-direction:column}}
+
+
+/* Guest order tracking uses the same safe order card components as account history. */
+.hm-guest-order-tracking__forget { justify-self:start; margin-top:8px; }
