@@ -228,32 +228,63 @@ function renderNavAuth() {
     const slot = document.getElementById("nav-auth-slot");
     if (!slot) return;
 
+    // User-controlled account fields must always be rendered as text, never HTML.
+    slot.replaceChildren();
+
     if (!isLoggedIn()) {
-        slot.innerHTML = `<a href="${rootPath("login.html")}" class="btn-login">Log In</a>`;
+        const loginLink = document.createElement("a");
+        loginLink.href = rootPath("login.html");
+        loginLink.className = "btn-login";
+        loginLink.textContent = "Log In";
+        slot.appendChild(loginLink);
         return;
     }
 
     const user = getUser() || {};
-    const initial = (user.name || user.email || "?").charAt(0).toUpperCase();
+    const displayName = String(user.name || "Account");
+    const initial = String(user.name || user.email || "?").charAt(0).toUpperCase();
     const isAdmin = user.role === "super_admin" || user.role === "operator";
 
-    slot.innerHTML = `
-        <div class="account-menu">
-            <button type="button" class="btn-account">
-                <span class="btn-account__avatar">${initial}</span>
-                ${user.name || "Account"}
-            </button>
-            <div class="account-menu__dropdown">
-                <a href="${rootPath("assessment.html")}">Health Assessment</a>
-                <a href="${rootPath("marketplace.html")}">My Orders</a>
-                ${isAdmin ? `<a href="${rootPath("admin.html")}">Admin Dashboard</a>` : ""}
-                <button type="button" id="logout-btn">Log Out</button>
-            </div>
-        </div>
-    `;
+    const accountMenu = document.createElement("div");
+    accountMenu.className = "account-menu";
 
-    const logoutBtn = document.getElementById("logout-btn");
-    if (logoutBtn) logoutBtn.addEventListener("click", logout);
+    const accountButton = document.createElement("button");
+    accountButton.type = "button";
+    accountButton.className = "btn-account";
+
+    const avatar = document.createElement("span");
+    avatar.className = "btn-account__avatar";
+    avatar.textContent = initial;
+
+    const name = document.createElement("span");
+    name.className = "btn-account__name";
+    name.textContent = displayName;
+
+    accountButton.append(avatar, name);
+
+    const dropdown = document.createElement("div");
+    dropdown.className = "account-menu__dropdown";
+
+    function addMenuLink(label, target) {
+        const link = document.createElement("a");
+        link.href = rootPath(target);
+        link.textContent = label;
+        dropdown.appendChild(link);
+    }
+
+    addMenuLink("Health Assessment", "assessment.html");
+    addMenuLink("My Orders", "marketplace.html");
+    if (isAdmin) addMenuLink("Admin Dashboard", "admin.html");
+
+    const logoutButton = document.createElement("button");
+    logoutButton.type = "button";
+    logoutButton.id = "logout-btn";
+    logoutButton.textContent = "Log Out";
+    logoutButton.addEventListener("click", logout);
+
+    dropdown.appendChild(logoutButton);
+    accountMenu.append(accountButton, dropdown);
+    slot.appendChild(accountMenu);
 }
 
 document.addEventListener("DOMContentLoaded", () => {
