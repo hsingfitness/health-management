@@ -57,7 +57,7 @@ def enforce_rate_limit(scope: str, client_ip: str, limit: int, window_seconds: i
             )
     except HTTPException:
         raise
-    except RedisError:
+    except (RedisError, ValueError):
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail="Request protection is temporarily unavailable. Please try again shortly.",
