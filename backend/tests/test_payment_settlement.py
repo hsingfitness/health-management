@@ -12,7 +12,8 @@ TEST_DB = Path(__file__).with_name("payment_settlement_test.sqlite")
 os.environ["DATABASE_URL"] = f"sqlite:///{TEST_DB}"
 os.environ.setdefault("JWT_SECRET", "test-secret")
 
-from app.routers.payments import _session_matches_order
+from app.config import settings
+from app.routers.payments import _frontend_base_url, _session_matches_order, _with_order_params
 
 
 def make_order():
@@ -61,3 +62,28 @@ def test_settlement_rejects_unpaid_session():
 def test_settlement_rejects_missing_amount_or_metadata():
     assert _session_matches_order(make_order(), make_session(amount_total=None)) is False
     assert _session_matches_order(make_order(), make_session(metadata={})) is False
+
+
+
+def test_checkout_return_url_preserves_github_pages_repository_path(monkeypatch):
+    monkeypatch.setattr(
+        settings,
+        "FRONTEND_BASE_URL",
+        "https://hsingfitness.github.io/health-management/",
+    )
+    monkeypatch.setattr(settings, "FRONTEND_ORIGINS", "https://hsingfitness.github.io")
+    order = SimpleNamespace(id="order-123", access_token="access-token")
+
+    return_url = _frontend_base_url() + _with_order_params("/assessment_member.html", order)
+
+    assert return_url == (
+        "https://hsingfitness.github.io/health-management/"
+        "assessment_member.html?order=order-123&token=access-token"
+    )
+
+
+def test_checkout_return_url_falls_back_to_origin_when_base_url_is_unset(monkeypatch):
+    monkeypatch.setattr(settings, "FRONTEND_BASE_URL", "")
+    monkeypatch.setattr(settings, "FRONTEND_ORIGINS", "https://example.github.io,https://backup.example")
+
+    assert _frontend_base_url() == "https://example.github.io"
