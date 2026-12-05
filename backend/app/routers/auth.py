@@ -11,7 +11,7 @@ router = APIRouter(prefix="/auth", tags=["auth"])
 
 
 @router.post("/signup", response_model=TokenResponse, status_code=status.HTTP_201_CREATED)
-def signup(payload: SignupRequest, db: Session = Depends(get_db)):
+def signup(\n    payload: SignupRequest,\n    db: Session = Depends(get_db),\n    _rate_limit: None = Depends(rate_limit_dependency("signup", 5, 3600)),\n):
     existing = db.query(User).filter(User.email == payload.email.lower()).first()
     if existing:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="An account with this email already exists.")
@@ -30,7 +30,7 @@ def signup(payload: SignupRequest, db: Session = Depends(get_db)):
 
 
 @router.post("/login", response_model=TokenResponse)
-def login(payload: LoginRequest, db: Session = Depends(get_db)):
+def login(\n    payload: LoginRequest,\n    db: Session = Depends(get_db),\n    _rate_limit: None = Depends(rate_limit_dependency("login", 10, 900)),\n):
     user = db.query(User).filter(User.email == payload.email.lower()).first()
 
     if user is None or not verify_password(payload.password, user.password_hash):
