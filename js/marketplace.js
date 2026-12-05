@@ -502,6 +502,14 @@
         }
     }
 
+    function clearCheckoutIdempotencyKey() {
+        try {
+            window.localStorage.removeItem("hm_checkout_idempotency_v1");
+        } catch (err) {
+            // Keep the UI usable when browser storage is unavailable.
+        }
+    }
+
     function removePurchasedQuantities(purchasedItems) {
         if (!window.HMCart || typeof window.HMCart.getItems !== "function") return;
         purchasedItems.forEach((purchased) => {
@@ -541,6 +549,7 @@
                 removePurchasedQuantities(pendingOrder.items);
             }
             clearPendingOrder();
+            clearCheckoutIdempotencyKey();
             showCheckoutResult(checkoutText("paid"));
             return;
         }
@@ -563,6 +572,7 @@
 
         if (checkoutState === "canceled") {
             clearPendingOrder();
+            clearCheckoutIdempotencyKey();
             showCheckoutResult(checkoutText("canceled"));
             return;
         }

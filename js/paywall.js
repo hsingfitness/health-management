@@ -20,6 +20,31 @@
     };
     const PLAN_RANK = { free: 0, member: 1, vip: 2 };
 
+    function planCheckoutStorageKey(plan) {
+        return "hm_plan_checkout_idempotency_" + plan;
+    }
+
+    function getPlanCheckoutIdempotencyKey(plan) {
+        const storageKey = planCheckoutStorageKey(plan);
+        try {
+            const existing = window.localStorage.getItem(storageKey);
+            if (existing && /^[0-9a-f-]{36}$/i.test(existing)) return existing;
+            if (!window.crypto || typeof window.crypto.randomUUID !== "function") {
+                throw new Error("Secure checkout is unavailable in this browser. Please use an up-to-date browser.");
+            }
+            const key = window.crypto.randomUUID();
+            window.localStorage.setItem(storageKey, key);
+            return key;
+        } catch (err) {
+            if (err && err.message && err.message.indexOf("Secure checkout") === 0) throw err;
+            throw new Error("This browser cannot securely prepare checkout. Enable site storage and try again.");
+        }
+    }
+
+    function clearPlanCheckoutIdempotencyKey(plan) {
+        try { window.localStorage.removeItem(planCheckoutStorageKey(plan)); } catch (err) {}
+    }
+
     function qs(name) {
         return new URLSearchParams(window.location.search).get(name);
     }
@@ -121,16 +146,23 @@
                 ? "/" + currentPage
                 : "/" + currentPage + "?unlock=" + plan;
 
+            const idempotencyKey = getPlanCheckoutIdempotencyKey(plan);
             const data = await authedRequest("/payments/create-checkout-session", {
                 method: "POST",
+                headers: { "Idempotency-Key": idempotencyKey },
                 body: JSON.stringify({
                     items: [{ id: "plan-" + plan, name: PLAN_NAMES[plan], price: PLAN_PRICES[plan], qty: 1 }],
                     success_path: successPath,
-                    cancel_path: "/" + currentPage
+                    cancel_path: document.body.dataset.tier
+                        ? "/" + currentPage + "?checkout=canceled"
+                        : "/" + currentPage + "?unlock=" + encodeURIComponent(plan) + "&checkout=canceled"
                 })
             });
             window.location.href = data.checkout_url;
         } catch (err) {
+            if (err && /expired or was canceled/i.test(err.message || "")) {
+                clearPlanCheckoutIdempotencyKey(plan);
+            }
             showGate(err.message || "Couldn't start checkout. Please try again.", true);
         }
     }
@@ -150,6 +182,7 @@
             }
 
             const me = await refreshUser();
+            clearPlanCheckoutIdempotencyKey(tier);
             clearQueryParams();
             hideGate();
             showTierBadge(me ? me.plan : tier);
@@ -209,8 +242,16 @@
 
         const tier = requiredTier();
         const orderId = qs("order");
+        const checkoutState = qs("checkout");
 
         showTierBadge(tier === "free" ? null : tier);
+
+        if (checkoutState === "canceled" && tier) {
+            clearPlanCheckoutIdempotencyKey(tier);
+            clearQueryParams();
+            showGate("Checkout was canceled. No payment was confirmed. You can try again when ready.", true);
+            return;
+        }
 
         if (orderId && tier && tier !== "free") {
             if (typeof isLoggedIn === "function" && isLoggedIn()) {

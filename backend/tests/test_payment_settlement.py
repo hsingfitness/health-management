@@ -16,12 +16,18 @@ os.environ.setdefault("JWT_SECRET", "test-secret")
 
 from app.config import Settings, settings
 from app.routers.payments import (
+    _checkout_idempotency_key,
+    _checkout_request_hash,
+    _existing_checkout_response,
     _frontend_base_url,
     _handle_checkout_session_event,
     _require_account_for_digital_checkout,
     _session_matches_order,
     _with_order_params,
 )
+from app.schemas import CheckoutRequest
+from starlette.requests import Request
+import app.routers.payments as payments
 
 
 def make_order():
@@ -238,3 +244,150 @@ def test_unrelated_stripe_event_is_ignored():
 
     assert order.status == "pending"
     assert db.commits == 0
+
+
+def make_request(headers=None):
+    raw_headers = [
+        (key.lower().encode("latin-1"), value.encode("latin-1"))
+        for key, value in (headers or {}).items()
+    ]
+    return Request({"type": "http", "method": "POST", "path": "/", "headers": raw_headers})
+
+
+def test_checkout_idempotency_key_uses_client_key():
+    request = make_request({"Idempotency-Key": "cart-attempt-123456"})
+    assert _checkout_idempotency_key(request) == "cart-attempt-123456"
+
+
+def test_checkout_idempotency_key_is_generated_for_legacy_callers():
+    first = _checkout_idempotency_key(make_request())
+    second = _checkout_idempotency_key(make_request())
+    assert first != second
+    assert len(first) >= 32
+
+
+def test_checkout_idempotency_key_rejects_invalid_input():
+    request = make_request({"Idempotency-Key": "contains spaces"})
+    with pytest.raises(Exception) as exc:
+        _checkout_idempotency_key(request)
+    assert getattr(exc.value, "status_code", None) == 400
+
+
+def test_checkout_request_hash_is_stable_when_cart_order_changes():
+    payload = CheckoutRequest(
+        items=[{"product_id": "b", "quantity": 1}, {"product_id": "a", "quantity": 2}],
+        success_path="/marketplace.html?checkout=success",
+        cancel_path="/marketplace.html?checkout=canceled",
+    )
+    checkout = {
+        "purchase_type": "marketplace",
+        "order_items": [
+            {"id": "b", "name": "B", "price": 10.0, "qty": 1, "quantity": 1, "type": "marketplace", "content_type": "physical"},
+            {"id": "a", "name": "A", "price": 5.0, "qty": 2, "quantity": 2, "type": "marketplace", "content_type": "physical"},
+        ],
+        "line_items": [{"price": "price_b", "quantity": 1}, {"price": "price_a", "quantity": 2}],
+        "requires_shipping": True,
+        "amount_total": 20.0,
+        "currency": "aud",
+    }
+    reversed_checkout = dict(checkout, order_items=list(reversed(checkout["order_items"])))
+    reversed_payload = CheckoutRequest(
+        items=[{"product_id": "a", "quantity": 2}, {"product_id": "b", "quantity": 1}],
+        success_path="/marketplace.html?checkout=success",
+        cancel_path="/marketplace.html?checkout=canceled",
+    )
+
+    assert _checkout_request_hash(checkout, payload, None) == _checkout_request_hash(reversed_checkout, reversed_payload, None)
+
+
+def test_existing_checkout_key_cannot_be_reused_for_another_cart():
+    order = SimpleNamespace(
+        id="order-123",
+        checkout_request_hash="first-request",
+        user_id=None,
+        status="pending",
+        stripe_session_id=None,
+        access_token="token",
+    )
+    with pytest.raises(Exception) as exc:
+        _existing_checkout_response(order, "different-request", None, FakeDB(order))
+    assert getattr(exc.value, "status_code", None) == 409
+
+
+def test_existing_canceled_order_requires_a_new_checkout_key():
+    order = SimpleNamespace(
+        id="order-123",
+        checkout_request_hash="request-hash",
+        user_id=None,
+        status="canceled",
+        stripe_session_id=None,
+        access_token="token",
+    )
+    with pytest.raises(Exception) as exc:
+        _existing_checkout_response(order, "request-hash", None, FakeDB(order))
+    assert getattr(exc.value, "status_code", None) == 410
+
+
+def test_existing_paid_order_cannot_be_restarted():
+    order = SimpleNamespace(
+        id="order-123",
+        checkout_request_hash="request-hash",
+        user_id=None,
+        status="paid",
+        stripe_session_id=None,
+        access_token="token",
+    )
+    with pytest.raises(Exception) as exc:
+        _existing_checkout_response(order, "request-hash", None, FakeDB(order))
+    assert getattr(exc.value, "status_code", None) == 409
+
+
+class FakeStripeSession(dict):
+    def __getattr__(self, name):
+        return self.get(name)
+
+
+def test_existing_open_checkout_reuses_the_same_stripe_session(monkeypatch):
+    order = SimpleNamespace(
+        id="order-123",
+        checkout_request_hash="request-hash",
+        user_id=None,
+        status="pending",
+        stripe_session_id="cs_test_123",
+        access_token="token",
+    )
+    monkeypatch.setattr(
+        payments.stripe.checkout.Session,
+        "retrieve",
+        lambda _session_id: FakeStripeSession(status="open", url="https://checkout.stripe.test/session"),
+    )
+
+    response = _existing_checkout_response(order, "request-hash", None, FakeDB(order))
+
+    assert response.checkout_url == "https://checkout.stripe.test/session"
+    assert response.order_id == "order-123"
+    assert response.order_access_token == "token"
+
+
+def test_expired_existing_checkout_is_marked_canceled(monkeypatch):
+    order = SimpleNamespace(
+        id="order-123",
+        checkout_request_hash="request-hash",
+        user_id=None,
+        status="pending",
+        stripe_session_id="cs_test_123",
+        access_token="token",
+    )
+    db = FakeDB(order)
+    monkeypatch.setattr(
+        payments.stripe.checkout.Session,
+        "retrieve",
+        lambda _session_id: FakeStripeSession(status="expired", url=None),
+    )
+
+    with pytest.raises(Exception) as exc:
+        _existing_checkout_response(order, "request-hash", None, db)
+
+    assert getattr(exc.value, "status_code", None) == 410
+    assert order.status == "canceled"
+    assert db.commits == 1

@@ -1,8 +1,12 @@
+import hashlib
+import json
+import re
 import secrets
 from decimal import Decimal, ROUND_HALF_UP
 
 import stripe
 from fastapi import APIRouter, Depends, HTTPException, Request, status
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from ..config import settings
@@ -21,7 +25,100 @@ PLAN_NAMES = {
     "plan-vip": "VIP Wellness Review — Upgrade",
 }
 MAX_MARKETPLACE_QUANTITY = 99
+
 MARKETPLACE_CURRENCY = "aud"
+
+
+def _checkout_idempotency_key(request: Request) -> str:
+    """Read a high-entropy client operation key, or create one for legacy callers."""
+    key = (request.headers.get("idempotency-key") or "").strip()
+    if not key:
+        return secrets.token_urlsafe(32)
+    if not re.fullmatch(r"[A-Za-z0-9._:-]{8,128}", key):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Invalid checkout idempotency key.",
+        )
+    return key
+
+
+def _checkout_request_hash(checkout: dict, payload: CheckoutRequest, current_user: User | None) -> str:
+    """Bind one key to one exact cart, account, and redirect destination."""
+    canonical = {
+        "purchase_type": checkout["purchase_type"],
+        "items": sorted(checkout["order_items"], key=lambda item: item["id"]),
+        "line_items": sorted(checkout["line_items"], key=lambda item: json.dumps(item, sort_keys=True)),
+        "requires_shipping": bool(checkout.get("requires_shipping")),
+        "amount_total": format(Decimal(str(checkout["amount_total"])).quantize(Decimal("0.01")), "f"),
+        "currency": checkout["currency"].lower(),
+        "user_id": str(current_user.id) if current_user else None,
+        "success_path": payload.success_path,
+        "cancel_path": payload.cancel_path,
+    }
+    encoded = json.dumps(canonical, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+    return hashlib.sha256(encoded.encode("utf-8")).hexdigest()
+
+
+def _existing_checkout_response(
+    order: Order,
+    request_hash: str,
+    current_user: User | None,
+    db: Session,
+) -> CheckoutResponse | None:
+    """Return the existing live Checkout URL, or reject a reused/closed key."""
+    expected_user_id = str(current_user.id) if current_user else None
+    if (
+        order.checkout_request_hash != request_hash
+        or order.user_id != expected_user_id
+    ):
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="This checkout key is already associated with a different cart or account.",
+        )
+
+    if order.status == "canceled":
+        raise HTTPException(
+            status_code=status.HTTP_410_GONE,
+            detail="This checkout attempt has expired or was canceled. Start a new checkout.",
+        )
+    if order.status == "paid":
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="This order is already paid. Check your order history before trying again.",
+        )
+
+    if not order.stripe_session_id:
+        # A previous request may have stopped after persisting the order but
+        # before receiving Stripe's response. Recreate with the same Stripe
+        # idempotency key below; Stripe will return the original Session.
+        return None
+
+    try:
+        session = stripe.checkout.Session.retrieve(order.stripe_session_id)
+    except stripe.error.StripeError:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="The existing checkout session could not be checked. Please retry shortly.",
+        )
+
+    if session.get("status") == "expired":
+        order.status = "canceled"
+        db.commit()
+        raise HTTPException(
+            status_code=status.HTTP_410_GONE,
+            detail="This checkout attempt has expired. Start a new checkout.",
+        )
+    if session.get("status") == "open" and session.get("url"):
+        return CheckoutResponse(
+            checkout_url=session.url,
+            order_id=str(order.id),
+            order_access_token=order.access_token,
+        )
+
+    raise HTTPException(
+        status_code=status.HTTP_409_CONFLICT,
+        detail="Payment is already processing or this checkout is no longer open. Check your order status before retrying.",
+    )
 
 
 def _verify_marketplace_price(product: Product) -> None:
@@ -173,6 +270,7 @@ def _marketplace_checkout(payload: CheckoutRequest, db: Session):
 @router.post("/create-checkout-session", response_model=CheckoutResponse)
 def create_checkout_session(
     payload: CheckoutRequest,
+    request: Request,
     db: Session = Depends(get_db),
     current_user: User | None = Depends(get_current_user_optional),
     _rate_limit: None = Depends(rate_limit_dependency("checkout", 5, 900)),
@@ -194,34 +292,65 @@ def create_checkout_session(
     if checkout["purchase_type"] == "marketplace":
         _require_account_for_digital_checkout(checkout, current_user)
 
+    idempotency_key = _checkout_idempotency_key(request)
+    request_hash = _checkout_request_hash(checkout, payload, current_user)
+
+    order = db.query(Order).filter(Order.checkout_idempotency_key == idempotency_key).first()
+    if order:
+        existing_response = _existing_checkout_response(order, request_hash, current_user, db)
+        if existing_response:
+            return existing_response
+    else:
+        order = Order(
+            user_id=str(current_user.id) if current_user else None,
+            items=checkout["order_items"],
+            amount_total=checkout["amount_total"],
+            currency=checkout["currency"],
+            status="pending",
+            access_token=secrets.token_urlsafe(32),
+            checkout_idempotency_key=idempotency_key,
+            checkout_request_hash=request_hash,
+        )
+        db.add(order)
+        try:
+            db.commit()
+            db.refresh(order)
+        except IntegrityError:
+            # Another request with the same key may have inserted the order
+            # milliseconds earlier. Recover that row and reuse its Stripe key.
+            db.rollback()
+            order = db.query(Order).filter(Order.checkout_idempotency_key == idempotency_key).first()
+            if not order:
+                raise HTTPException(
+                    status_code=status.HTTP_409_CONFLICT,
+                    detail="Checkout is already being started. Please retry shortly.",
+                )
+            existing_response = _existing_checkout_response(order, request_hash, current_user, db)
+            if existing_response:
+                return existing_response
+
     base_url = _frontend_base_url()
-    order = Order(
-        user_id=str(current_user.id) if current_user else None,
-        items=checkout["order_items"],
-        amount_total=checkout["amount_total"],
-        currency=checkout["currency"],
-        status="pending",
-        access_token=secrets.token_urlsafe(32),
+    session_options = dict(
+        mode="payment",
+        line_items=checkout["line_items"],
+        success_url=f"{base_url}{_with_order_params(payload.success_path, order)}",
+        cancel_url=f"{base_url}{payload.cancel_path if payload.cancel_path.startswith('/') else '/' + payload.cancel_path}",
+        metadata={"order_id": str(order.id), "purchase_type": checkout["purchase_type"]},
     )
-    db.add(order)
-    db.commit()
-    db.refresh(order)
+    if checkout.get("requires_shipping"):
+        session_options["shipping_address_collection"] = {"allowed_countries": ["AU"]}
+        session_options["phone_number_collection"] = {"enabled": True}
 
     try:
-        session_options = dict(
-            mode="payment",
-            line_items=checkout["line_items"],
-            success_url=f"{base_url}{_with_order_params(payload.success_path, order)}",
-            cancel_url=f"{base_url}{payload.cancel_path if payload.cancel_path.startswith('/') else '/' + payload.cancel_path}",
-            metadata={"order_id": str(order.id), "purchase_type": checkout["purchase_type"]},
+        # A stable server-side key covers retries even if the process loses
+        # Stripe's response before it can save stripe_session_id locally.
+        session = stripe.checkout.Session.create(
+            **session_options,
+            idempotency_key=f"hm-checkout-order-{order.id}",
         )
-        if checkout.get("requires_shipping"):
-            session_options["shipping_address_collection"] = {"allowed_countries": ["AU"]}
-            session_options["phone_number_collection"] = {"enabled": True}
-        session = stripe.checkout.Session.create(**session_options)
-    except stripe.error.StripeError as e:
-        db.delete(order)
-        db.commit()
+    except stripe.error.StripeError:
+        # Keep the pending order and key: a retry must reuse the same Stripe
+        # operation rather than creating a fresh order/session after a timeout.
         raise HTTPException(status_code=status.HTTP_502_BAD_GATEWAY, detail="Payment provider error. Please try again later.")
 
     order.stripe_session_id = session.id

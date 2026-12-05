@@ -12,7 +12,41 @@
     "use strict";
 
     var STORAGE_KEY = "hm_cart_v1";
+
     var LANG_KEY = "hm_lang";
+    var CHECKOUT_IDEMPOTENCY_STORAGE_KEY = "hm_checkout_idempotency_v1";
+
+    function createCheckoutIdempotencyKey(items) {
+        var fingerprint = JSON.stringify(items.map(function (item) {
+            return { id: String(item.id), quantity: Number(item.qty) };
+        }).sort(function (a, b) { return a.id.localeCompare(b.id); }));
+
+        try {
+            var stored = window.localStorage.getItem(CHECKOUT_IDEMPOTENCY_STORAGE_KEY);
+            var parsed = stored ? JSON.parse(stored) : null;
+            if (parsed && parsed.fingerprint === fingerprint &&
+                typeof parsed.key === "string" && parsed.key.length >= 8) {
+                return parsed.key;
+            }
+
+            if (!window.crypto || typeof window.crypto.randomUUID !== "function") {
+                throw new Error("Secure checkout is unavailable in this browser. Please use an up-to-date browser.");
+            }
+            var key = window.crypto.randomUUID();
+            window.localStorage.setItem(CHECKOUT_IDEMPOTENCY_STORAGE_KEY, JSON.stringify({
+                fingerprint: fingerprint,
+                key: key
+            }));
+            return key;
+        } catch (err) {
+            if (err && err.message && err.message.indexOf("Secure checkout") === 0) throw err;
+            throw new Error("This browser cannot securely prepare checkout. Enable site storage and try again.");
+        }
+    }
+
+    function clearCheckoutIdempotencyKey() {
+        try { window.localStorage.removeItem(CHECKOUT_IDEMPOTENCY_STORAGE_KEY); } catch (err) {}
+    }
 
     var CART_STRINGS = {
         title: { zh: "购物车", ja: "カート", ko: "장바구니" },
@@ -415,8 +449,8 @@
         checkoutAreaEl.appendChild(btn);
     }
 
-    function authHeaders() {
-        var headers = { "Content-Type": "application/json" };
+    function authHeaders(idempotencyKey) {
+        var headers = { "Content-Type": "application/json", "Idempotency-Key": idempotencyKey };
         if (typeof getToken === "function" && getToken()) {
             headers.Authorization = "Bearer " + getToken();
         }
@@ -430,9 +464,10 @@
         btn.textContent = t("checkoutStarting", "Redirecting to secure checkout…");
 
         try {
+            var idempotencyKey = createCheckoutIdempotencyKey(items);
             var response = await fetch(API_BASE + "/payments/create-checkout-session", {
                 method: "POST",
-                headers: authHeaders(),
+                headers: authHeaders(idempotencyKey),
                 body: JSON.stringify({
                     type: "marketplace",
                     items: items.map(function (item) {
@@ -445,6 +480,7 @@
 
             var data = await response.json().catch(function () { return null; });
             if (!response.ok) {
+                if (response.status === 410) clearCheckoutIdempotencyKey();
                 var apiMessage = formatApiError(data && data.detail);
                 if (response.status === 401 && /log in before purchasing digital content/i.test(apiMessage)) {
                     window.location.href = "login.html?redirect=" + encodeURIComponent("marketplace.html");

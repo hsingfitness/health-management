@@ -38,6 +38,8 @@ COLUMN_MIGRATIONS = {
         ("delivery_status", "VARCHAR(20) NOT NULL DEFAULT 'pending'"),
         ("stripe_payment_intent_id", "VARCHAR(255)"),
         ("access_token", "VARCHAR(255)"),
+        ("checkout_idempotency_key", "VARCHAR(128)"),
+        ("checkout_request_hash", "VARCHAR(64)"),
         ("shipping_carrier", "VARCHAR(120)"),
         ("tracking_number", "VARCHAR(160)"),
         ("tracking_url", "VARCHAR(1000)"),
@@ -71,6 +73,11 @@ def run_column_migrations() -> None:
                 if name in existing_columns:
                     continue
                 conn.execute(text(f"ALTER TABLE {table} ADD COLUMN {name} {ddl_type}"))
+
+        if "orders" in existing_tables:
+            # A unique index also upgrades existing databases safely; NULL is
+            # allowed for historical orders created before idempotency existed.
+            conn.execute(text("CREATE UNIQUE INDEX IF NOT EXISTS ix_orders_checkout_idempotency_key ON orders (checkout_idempotency_key)"))
 
 
 def run_data_backfills() -> None:
