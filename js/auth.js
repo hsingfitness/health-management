@@ -150,6 +150,31 @@ function clearFormError(formEl) {
     if (box) box.hidden = true;
 }
 
+/* Only allow post-login destinations inside this GitHub Pages project. */
+function safePostLoginRedirect(value) {
+    if (typeof value !== "string" || !value.trim()) return "index.html";
+
+    const currentUrl = new URL(window.location.href);
+    const siteRoot = currentUrl.pathname.replace(/[^/]*$/, "");
+    let target;
+    try {
+        target = new URL(value, currentUrl);
+    } catch (_) {
+        return "index.html";
+    }
+
+    if (
+        target.origin !== currentUrl.origin ||
+        target.username ||
+        target.password ||
+        !target.pathname.startsWith(siteRoot)
+    ) {
+        return "index.html";
+    }
+
+    return target.pathname + target.search + target.hash;
+}
+
 function setSubmitting(formEl, isSubmitting) {
     const btn = formEl.querySelector("button[type=submit]");
     if (!btn) return;
@@ -173,7 +198,7 @@ function initLoginForm() {
         try {
             await login({ email, password });
             const params = new URLSearchParams(window.location.search);
-            window.location.href = params.get("redirect") || "index.html";
+            window.location.href = safePostLoginRedirect(params.get("redirect"));
         } catch (err) {
             showFormError(form, err.message);
         } finally {
