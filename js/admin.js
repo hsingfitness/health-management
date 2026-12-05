@@ -489,7 +489,7 @@
             message.textContent = result.total_rows + " rows; " + result.ready_count + " ready; " +
                 result.error_count + " errors; " + result.offer_count + " rows include draft wholesale terms.";
             preview.innerHTML = '<table class="admin-table"><thead><tr><th>Row</th><th>Product</th><th>SKU</th><th>Decision</th><th>Notes</th></tr></thead><tbody>' +
-                result.rows.map((row) => '<tr><td>' + row.row_number + '</td><td>' + escapeHtml(row.product_name || "—") +
+                result.rows.map((row) => '<tr><td>' + escapeHtml(row.row_number) + '</td><td>' + escapeHtml(row.product_name || "—") +
                 '</td><td>' + escapeHtml(row.supplier_sku || "—") + '</td><td>' + (row.will_import ? "Ready" : "Skip") +
                 '</td><td>' + escapeHtml([...(row.errors || []), ...(row.warnings || [])].join(" ")) + '</td></tr>').join("") +
                 '</tbody></table>';
@@ -665,7 +665,7 @@
                         if (row.duplicate_of) issues.push("Possible duplicate of " + row.duplicate_of);
                         const decision = row.errors.length ? "Invalid" : row.duplicate_of ? "Skip duplicate" : "Ready";
                         return `<tr>
-                            <td>${row.row_number}</td>
+                            <td>${escapeHtml(row.row_number)}</td>
                             <td>${escapeHtml(row.company_name || "(missing company name)")}</td>
                             <td>${escapeHtml(decision)}</td>
                             <td>${escapeHtml(issues.join(" "))}</td>
@@ -1346,7 +1346,7 @@
         tbody.innerHTML = orders
             .map((o) => {
                 const itemsSummary = (o.items || [])
-                    .map((i) => `${escapeHtml(i.name)} ×${i.qty}`)
+                    .map((i) => `${escapeHtml(i.name)} ×${escapeHtml(i.qty)}`)
                     .join(", ");
 
                 const ship = o.shipping_details || {};
