@@ -53,4 +53,4 @@ jobs:
       - name: Check frontend JavaScript syntax
         run: find js -name '*.js' -print0 | xargs -0 -n1 node --check
       - name: Test safe account navigation rendering
-        run: node --test tests/auth-xss.test.js
+        run: node --test tests/*.test.js
