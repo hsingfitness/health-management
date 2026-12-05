@@ -57,25 +57,47 @@ def _enforce_local_rate_limit(key: str, limit: int, window_seconds: int) -> None
     with _local_lock:
         _local_calls += 1
         current = _local_counters.get(key)
-        if current is None or current[1] <= now:
+        if current is None:
+            # Reclaim expired entries before admitting a new client key. Never
+            # evict an active counter: doing so would let source-IP rotation
+            # erase another client's quota.
+            if len(_local_counters) >= _LOCAL_MAX_ENTRIES:
+                expired = [item_key for item_key, value in _local_counters.items() if value[1] <= now]
+                for item_key in expired:
+                    _local_counters.pop(item_key, None)
+            if len(_local_counters) >= _LOCAL_MAX_ENTRIES:
+                capacity_retry_after = max(
+                    math.ceil(min(value[1] for value in _local_counters.values()) - now),
+                    1,
+                )
+                count = None
+                expires_at = now
+            else:
+                count = 1
+                expires_at = now + window_seconds
+                _local_counters[key] = (count, expires_at)
+        elif current[1] <= now:
             count = 1
             expires_at = now + window_seconds
+            _local_counters[key] = (count, expires_at)
         else:
             count = current[0] + 1
             expires_at = current[1]
-        _local_counters[key] = (count, expires_at)
+            _local_counters[key] = (count, expires_at)
 
         if _local_calls % _LOCAL_SWEEP_INTERVAL == 0:
             expired = [item_key for item_key, value in _local_counters.items() if value[1] <= now]
             for item_key in expired:
                 _local_counters.pop(item_key, None)
 
-        if len(_local_counters) > _LOCAL_MAX_ENTRIES:
-            oldest_key = min(_local_counters, key=lambda item_key: _local_counters[item_key][1])
-            _local_counters.pop(oldest_key, None)
-
         retry_after = max(math.ceil(expires_at - now), 1)
 
+    if count is None:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Local request protection is at capacity. Please try again shortly.",
+            headers={"Retry-After": str(capacity_retry_after)},
+        )
     if count > limit:
         raise HTTPException(
             status_code=status.HTTP_429_TOO_MANY_REQUESTS,
