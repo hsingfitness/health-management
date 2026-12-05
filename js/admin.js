@@ -1518,7 +1518,8 @@
 
         const PERMISSION_LABELS = {
             manage_products: "Products",
-            manage_reports: "Orders & Delivery",
+            manage_orders: "Orders & Delivery",
+            manage_reports: "Reports (currently unavailable)",
             manage_suppliers: "Supplier CRM"
         };
 
@@ -1607,6 +1608,7 @@
             password: document.getElementById("operator-password").value,
             permissions: {
                 manage_products: document.getElementById("operator-perm-manage-products").checked,
+                manage_orders: document.getElementById("operator-perm-manage-orders").checked,
                 manage_reports: document.getElementById("operator-perm-manage-reports").checked,
                 manage_suppliers: document.getElementById("operator-perm-manage-suppliers").checked
             }
