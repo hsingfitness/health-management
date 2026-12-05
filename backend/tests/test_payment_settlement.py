@@ -29,6 +29,9 @@ def make_order():
         id="order-123",
         amount_total=Decimal("29.99"),
         currency="aud",
+        status="pending",
+        items=[],
+        user_id=None,
     )
 
 
