@@ -47,6 +47,8 @@ def _checkout_request_hash(checkout: dict, payload: CheckoutRequest, current_use
     canonical = {
         "purchase_type": checkout["purchase_type"],
         "items": sorted(checkout["order_items"], key=lambda item: item["id"]),
+        "line_items": sorted(checkout["line_items"], key=lambda item: json.dumps(item, sort_keys=True)),
+        "requires_shipping": bool(checkout.get("requires_shipping")),
         "amount_total": format(Decimal(str(checkout["amount_total"])).quantize(Decimal("0.01")), "f"),
         "currency": checkout["currency"].lower(),
         "user_id": str(current_user.id) if current_user else None,
