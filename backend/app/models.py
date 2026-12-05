@@ -1,7 +1,7 @@
 import uuid
 from datetime import datetime
 
-from sqlalchemy import Column, String, DateTime, Numeric, JSON, ForeignKey, Boolean, Integer, UniqueConstraint
+from sqlalchemy import Column, String, DateTime, Numeric, JSON, ForeignKey, Boolean, Integer, UniqueConstraint, Index
 from sqlalchemy.dialects.postgresql import UUID
 
 from .database import Base, engine
@@ -83,6 +83,9 @@ class Category(Base):
 
 class Order(Base):
     __tablename__ = "orders"
+    __table_args__ = (
+        Index("ix_orders_checkout_idempotency_key", "checkout_idempotency_key", unique=True),
+    )
 
     id = uuid_column()
     user_id = fk_user_column()
