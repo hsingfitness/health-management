@@ -80,6 +80,33 @@
     const VIEW_CONTENT_TEXT = { zh: "查看内容", ja: "コンテンツを見る", ko: "콘텐츠 보기" };
     const LOCKED_TEXT = { zh: "购买后解锁", ja: "購入後に解除", ko: "구매 후 잠금 해제" };
 
+    const MODAL_MESSAGES = {
+        close: { zh: "关闭", ja: "閉じる", ko: "닫기" },
+        locked: {
+            en: "Purchase this product to unlock its content. Add it to your cart and complete checkout, then return here.",
+            zh: "购买此商品后即可解锁内容。请先加入购物车并完成结账，然后返回此处。",
+            ja: "コンテンツを解除するには商品を購入してください。カートに追加して決済を完了し、ここに戻ってください。",
+            ko: "콘텐츠를 잠금 해제하려면 상품을 구매하세요. 장바구니에 추가하고 결제를 완료한 다음 여기로 돌아오세요."
+        },
+        loadError: {
+            en: "Something went wrong loading this content. Please try again later.",
+            zh: "加载内容时出现问题，请稍后重试。",
+            ja: "コンテンツの読み込み中に問題が発生しました。後でもう一度お試しください。",
+            ko: "콘텐츠를 불러오는 중 문제가 발생했습니다. 나중에 다시 시도해 주세요."
+        },
+        networkError: {
+            en: "Can't reach the server right now. Please try again later.",
+            zh: "目前无法连接服务器，请稍后重试。",
+            ja: "現在サーバーに接続できません。後でもう一度お試しください。",
+            ko: "현재 서버에 연결할 수 없습니다. 나중에 다시 시도해 주세요."
+        }
+    };
+
+    function modalText(key) {
+        const lang = currentLang();
+        return (MODAL_MESSAGES[key] && MODAL_MESSAGES[key][lang]) || MODAL_MESSAGES[key].en;
+    }
+
     function viewContentText() {
         return VIEW_CONTENT_TEXT[currentLang()] || "View Content";
     }
@@ -196,7 +223,9 @@
         modal.querySelector("#hm-content-modal-title").textContent = title;
         modal.querySelector("#hm-content-modal-body").innerHTML = bodyHtml;
         modal.hidden = false;
-        modal.querySelector(".hm-content-modal__close").focus();
+        const closeButton = modal.querySelector(".hm-content-modal__close");
+        closeButton.setAttribute("aria-label", modalText("close") || "Close");
+        closeButton.focus();
     }
 
     async function handleViewContent(id, name) {
@@ -215,21 +244,21 @@
             if (response.status === 403) {
                 showContentModal(
                     name,
-                    `<p class="hm-content-modal__locked">🔒 Purchase this product to unlock its content. Add it to your cart and complete checkout, then come back and click "${escapeHtml(viewContentText())}" again.</p>`,
+                    `<p class="hm-content-modal__locked">🔒 ${escapeHtml(modalText("locked"))}</p>`,
                     returnFocusTarget
                 );
                 return;
             }
 
             if (!response.ok) {
-                showContentModal(name, `<p class="hm-content-modal__locked">Something went wrong loading this content. Please try again later.</p>`, returnFocusTarget);
+                showContentModal(name, `<p class="hm-content-modal__locked">${escapeHtml(modalText("loadError"))}</p>`, returnFocusTarget);
                 return;
             }
 
             const data = await response.json();
             showContentModal(name, `<div class="hm-content-modal__text">${escapeHtml(data.content || "")}</div>`, returnFocusTarget);
         } catch (err) {
-            showContentModal(name, `<p class="hm-content-modal__locked">Can't reach the server right now. Please try again later.</p>`, returnFocusTarget);
+            showContentModal(name, `<p class="hm-content-modal__locked">${escapeHtml(modalText("networkError"))}</p>`, returnFocusTarget);
         }
     }
 
