@@ -106,7 +106,7 @@ def test_categories_crud_and_delete_guard_use_real_rows():
 def test_orders_tab_lists_real_orders_and_updates_delivery_status():
     reset_db()
     with SessionLocal() as db:
-        admin = create_admin(db, role="operator", permissions={"manage_reports": True})
+        admin = create_admin(db, role="operator", permissions={"manage_orders": True})
         customer = User(
             name="Customer One",
             email="customer@example.com",
@@ -176,7 +176,7 @@ def test_orders_tab_lists_real_orders_and_updates_delivery_status():
 def test_unpaid_order_cannot_be_shipped_and_paid_order_cannot_be_canceled():
     reset_db()
     with SessionLocal() as db:
-        admin = create_admin(db, role="operator", permissions={"manage_reports": True})
+        admin = create_admin(db, role="operator", permissions={"manage_orders": True})
         unpaid = Order(
             items=[{"id": "physical-item", "name": "Physical item", "qty": 1, "price": 10}],
             amount_total=10,
@@ -1631,4 +1631,25 @@ def test_guest_order_verification_requires_header_token_and_returns_tracking_onl
     assert "shipping_details" not in data
     assert "Private Guest" not in response.text
     assert "Private Road" not in response.text
+
+def test_order_fulfillment_requires_manage_orders_not_manage_reports():
+    reset_db()
+    with SessionLocal() as db:
+        reports_operator = create_admin(
+            db,
+            email="reports-only@example.com",
+            role="operator",
+            permissions={"manage_reports": True},
+        )
+        orders_operator = create_admin(
+            db,
+            email="orders-only@example.com",
+            role="operator",
+            permissions={"manage_orders": True},
+        )
+        reports_headers = auth_headers(reports_operator.id)
+        orders_headers = auth_headers(orders_operator.id)
+
+    assert client.get("/api/admin/orders", headers=reports_headers).status_code == 403
+    assert client.get("/api/admin/orders", headers=orders_headers).status_code == 200
 
