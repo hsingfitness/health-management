@@ -15,8 +15,8 @@ signup/login (JWT-based), Stripe checkout, and rule-based assessment report gene
 | POST   | `/api/payments/create-checkout-session` | optional | Create a Stripe Checkout Session for the cart; returns a `checkout_url` to redirect to. Works for guests too — attaches the order to the logged-in user if a token is sent. |
 | POST   | `/api/payments/webhook` | no (Stripe-signed) | Stripe calls this when a payment completes; marks the matching order as `paid`. |
 | GET    | `/api/payments/orders` | yes (Bearer) | List the current user's past orders. |
-| POST   | `/api/reports/generate` | optional | Generate a rule-based wellness report from the assessment form. Saves to history if logged in. |
-| GET    | `/api/reports` | yes (Bearer) | List the current user's past reports. |
+| POST   | `/api/reports/generate` | optional | Generate a rule-based wellness response and relay the one-off submission to the connected super-admin browser; the report is not persisted. |
+| GET    | `/api/reports` | no | Disabled; returns HTTP 410 because report history is not stored. |
 | GET    | `/api/admin/suppliers` | yes + `manage_suppliers` | List and filter supplier CRM records. |
 | POST   | `/api/admin/suppliers` | yes + `manage_suppliers` | Create a supplier record. |
 | GET    | `/api/admin/suppliers/{id}` | yes + `manage_suppliers` | Read one active supplier record. |
@@ -43,7 +43,7 @@ rule out illness. Matched terms are only prompts for seeking professional
 review; they do not determine medical severity. The paid tier does not use a
 validated clinical model or AI model. Do not market this feature as medical
 risk prediction, diagnosis, or personalised clinical assessment.
-Guest assessment submissions are processed for the immediate response but are not stored. Authenticated users' reports are saved to their account history.
+All assessment submissions are one-off. The backend relays the submitted information in memory to the connected super-admin browser for encrypted local download; it does not save health answers or report history in the application database. The receiver must be online, and a submission fails rather than being queued when it is unavailable.
 
 ## Local development
 
@@ -78,9 +78,11 @@ useful for testing signup/login without touching the frontend at all.
    pointing at `https://your-api.onrender.com/api/payments/webhook`,
    listening for the `checkout.session.completed` event. Stripe will give
    you a signing secret — set that as `STRIPE_WEBHOOK_SECRET`.
-3. Set `FRONTEND_ORIGINS` to your real site URL (not `*`) — the checkout
-   success/cancel redirect URLs are built from the first origin in that
-   list.
+3. Set `FRONTEND_ORIGINS` to the exact website origin (not `*`) for CORS.
+4. Set `FRONTEND_BASE_URL` to the full public website URL, including any
+   GitHub Pages repository path. For this project use
+   `https://hsingfitness.github.io/health-management`. Stripe success/cancel
+   redirects use this full base URL, while CORS uses only the origin.
 
 The frontend cart drawer now calls `POST /api/payments/create-checkout-session`
 with `{ "type": "marketplace", "items": [{ "product_id": "omega-3-fish-oil", "quantity": 2 }] }`.
@@ -104,9 +106,11 @@ in which case use `backend/render.yaml`.)
    - `APP_ENV=production`
    - `DATABASE_URL` — your Supabase connection string
    - `JWT_SECRET` — generate one with `openssl rand -hex 32`
-   - `FRONTEND_ORIGINS` — your deployed frontend URL(s), comma-separated
+   - `FRONTEND_ORIGINS` — your deployed frontend origin(s), comma-separated
      (e.g. `https://yourname.github.io`). Using `*` works for testing but
      should be locked down before going live.
+   - `FRONTEND_BASE_URL` — the full deployed website URL, including the
+     repository path for GitHub Pages (e.g. `https://yourname.github.io/your-repository`).
 7. Deploy the existing service. Its previously configured URL is `https://health-management-llck.onrender.com`; verify the actual service URL in Render before changing frontend configuration.
 
 ## Connecting the frontend
