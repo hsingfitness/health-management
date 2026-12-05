@@ -663,7 +663,9 @@ def _seed_checkout_product(product_id):
 def _mock_marketplace_price(monkeypatch):
     from app.routers import payments as payments_router
     from app.config import settings
+    from app import rate_limit as rate_limit_module
 
+    monkeypatch.setattr(rate_limit_module, "_local_counters", {})
     monkeypatch.setattr(settings, "STRIPE_SECRET_KEY", "sk_test_placeholder")
     monkeypatch.setattr(
         payments_router.stripe.Price,
