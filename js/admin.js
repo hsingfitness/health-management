@@ -228,7 +228,7 @@
                 socket.send(JSON.stringify({ type: "ack", submission_id: message.submission_id }));
                 message.data = null;
                 document.getElementById("local-health-passphrase").value = "";
-                save.textContent = "Encrypted download initiated — acknowledgement sent";
+                save.textContent = "Download requested — acknowledgement sent; verify saved file";
             } catch (err) {
                 alert("The encrypted download or server acknowledgement could not be completed. The submission was not confirmed. " + (err.message || ""));
                 save.disabled = false;
