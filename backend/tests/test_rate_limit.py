@@ -84,6 +84,23 @@ def test_rate_limiting_is_explicitly_inactive_without_redis_url(monkeypatch):
     rate_limit.enforce_rate_limit("login", "203.0.113.9", 1, 60)
 
 
+def test_login_enforces_per_account_limit_without_storing_email(monkeypatch):
+    fake = FakeRedis()
+    monkeypatch.setattr(settings, "RATE_LIMIT_REDIS_URL", "redis://test")
+    monkeypatch.setattr(rate_limit, "_redis_client", lambda: fake)
+    payload = {"email": "target-account@example.com", "password": "incorrect-password"}
+
+    for _ in range(5):
+        response = client.post("/api/auth/login", json=payload)
+        assert response.status_code == 401
+
+    blocked = client.post("/api/auth/login", json=payload)
+    assert blocked.status_code == 429
+    assert blocked.headers["retry-after"] == "42"
+    assert all("target-account@example.com" not in key for key in fake.keys)
+    assert any(":login-account:" in key for key in fake.keys)
+
+
 def test_assessment_endpoint_enforces_shared_limit_without_storing_health_text(monkeypatch):
     fake = FakeRedis()
     monkeypatch.setattr(settings, "RATE_LIMIT_REDIS_URL", "redis://test")
