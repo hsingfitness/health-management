@@ -8,6 +8,10 @@
 window.I18N = {
     zh: {
                         "assessment.keywordPrompt": "关键词安全提示（不是医疗风险评估）",
+        "assessment.privacyNotePrefix": "提交前请阅读",
+        "assessment.privacyPolicyLink": "隐私政策",
+        "assessment.privacyNoteSuffix": "，了解您的信息如何被处理和保留。",
+        "assessment.consentStatement": "我同意将所填写的健康信息发送给 Health Management 运营方进行审核，并以加密文件形式下载到运营方的电脑。",
         "account.note": "您的账户用于登录和订单相关功能。健康信息会在每次一次性请求中单独提交，不会作为健康档案保存在网站账户中。",
                 "brand.name": "Health Management",
         "nav.home": "首页",
@@ -260,6 +264,10 @@ window.I18N = {
 
     ja: {
                         "assessment.keywordPrompt": "キーワードによる安全上の注意（医療リスク評価ではありません）",
+        "assessment.privacyNotePrefix": "送信する前に",
+        "assessment.privacyPolicyLink": "プライバシーポリシー",
+        "assessment.privacyNoteSuffix": "を読み、情報の取り扱いと保存について確認してください。",
+        "assessment.consentStatement": "入力した健康情報を確認のため Health Management の運営者に送信し、暗号化ファイルとして運営者のコンピューターにダウンロードすることに同意します。",
         "account.note": "アカウントはログインと注文関連の機能に使用します。健康情報は一回ごとの依頼で別途送信され、ウェブサイトのアカウントに健康履歴として保存されません。",
                 "brand.name": "Health Management",
         "nav.home": "ホーム",
@@ -512,6 +520,10 @@ window.I18N = {
 
     ko: {
                         "assessment.keywordPrompt": "키워드 안전 안내(의료 위험 평가가 아닙니다)",
+        "assessment.privacyNotePrefix": "제출하기 전에",
+        "assessment.privacyPolicyLink": "개인정보 처리방침",
+        "assessment.privacyNoteSuffix": "을 읽고 정보의 처리 및 보관 방법을 확인해 주세요.",
+        "assessment.consentStatement": "입력한 건강 정보를 검토를 위해 Health Management 운영자에게 전송하고, 암호화된 파일로 운영자의 컴퓨터에 다운로드하는 데 동의합니다.",
         "account.note": "계정은 로그인 및 주문 관련 기능에 사용됩니다. 건강 정보는 일회성 요청마다 별도로 제출되며 웹사이트 계정에 건강 이력으로 저장되지 않습니다.",
                 "brand.name": "Health Management",
         "nav.home": "홈",
