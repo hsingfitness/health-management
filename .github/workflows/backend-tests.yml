@@ -8,6 +8,7 @@ on:
       - "admin.html"
       - "js/admin.js"
       - "js/auth.js"
+      - "js/cart.js"
       - "tests/**"
       - ".github/workflows/backend-tests.yml"
   pull_request:
@@ -52,5 +53,5 @@ jobs:
           node-version: "20"
       - name: Check frontend JavaScript syntax
         run: find js -name '*.js' -print0 | xargs -0 -n1 node --check
-      - name: Test safe account navigation rendering
+      - name: Run frontend JavaScript security tests
         run: node --test tests/*.test.js
