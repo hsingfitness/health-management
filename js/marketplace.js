@@ -669,6 +669,12 @@
     async function loadOrderHistory() {
         const panel=document.getElementById("hm-order-history");
         if(!panel) return;
+        const title=panel.querySelector("#hm-order-history-title");
+        const intro=panel.querySelector("[data-order-i18n='intro']");
+        const refresh=panel.querySelector("[data-order-refresh]");
+        if(title) title.textContent=orderText("title");
+        if(intro) intro.textContent=orderText("intro");
+        if(refresh) refresh.textContent=orderText("refresh");
         if(typeof isLoggedIn!=="function" || !isLoggedIn() || typeof getToken!=="function" || !getToken()){panel.hidden=true;return;}
         panel.hidden=false;
         const content=panel.querySelector("[data-order-content]");
