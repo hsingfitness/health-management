@@ -295,6 +295,29 @@ class DeliveryStatusUpdate(BaseModel):
     tracking_number: str | None = Field(default=None, max_length=160)
     tracking_url: str | None = Field(default=None, max_length=1000)
 
+    @field_validator("tracking_url")
+    @classmethod
+    def validate_tracking_url(cls, value: str | None) -> str | None:
+        if value is None or value == "":
+            return value
+        if any(ch.isspace() or ord(ch) < 32 for ch in value):
+            raise ValueError("Tracking URL must not contain whitespace or control characters.")
+        try:
+            parsed = urlsplit(value)
+            hostname = parsed.hostname
+            # Accessing .port also validates that a supplied port is numeric and in range.
+            parsed.port
+        except ValueError as exc:
+            raise ValueError("Tracking URL must be a valid HTTPS URL.") from exc
+        if (
+            parsed.scheme.lower() != "https"
+            or not hostname
+            or parsed.username is not None
+            or parsed.password is not None
+        ):
+            raise ValueError("Tracking URL must be an absolute HTTPS URL without embedded credentials.")
+        return value
+
 
 # ---------- Admin: report review ----------
 
