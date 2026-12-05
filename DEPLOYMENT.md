@@ -4,7 +4,7 @@ This guide describes the current architecture and separates deployed code
 from configuration and end-to-end verification. Reuse the existing services;
 do not create duplicates.
 
-## Current status (checked 4 December 2026)
+## Current status (checked 5 December 2026)
 
 | Component | Current status |
 |---|---|
