@@ -15,5 +15,18 @@ test("locked-content modal supports Escape, keyboard focus containment and focus
     assert.match(marketplace, /event\.shiftKey && document\.activeElement === first/);
     assert.match(marketplace, /document\.activeElement === last/);
     assert.match(marketplace, /returnTarget\.focus\(\)/);
-    assert.match(marketplace, /modal\.querySelector\("\.hm-content-modal__close"\)\.focus\(\)/);
+    assert.match(marketplace, /closeButton\.focus\(\)/);
+    assert.match(marketplace, /const returnFocusTarget = document\.activeElement/);
+});
+
+test("content dialog status text and close control are translated", () => {
+    for (const phrase of [
+        "Purchase this product to unlock its content",
+        "购买此商品后即可解锁内容",
+        "コンテンツを解除するには商品を購入してください",
+        "콘텐츠를 잠금 해제하려면 상품을 구매하세요"
+    ]) {
+        assert.ok(marketplace.includes(phrase), "missing translation: " + phrase);
+    }
+    assert.match(marketplace, /setAttribute\("aria-label", modalText\("close"\)/);
 });
