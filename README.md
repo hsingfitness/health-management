@@ -70,6 +70,16 @@ The backend defaults to a local SQLite database for development. Production must
 
 The frontend is a static site. Serve the repository root with a local HTTP server rather than opening pages directly with `file://`, so relative paths and API requests behave as expected.
 
+For local frontend-to-backend integration:
+
+1. Start the backend on `http://127.0.0.1:8000`.
+2. In the local, uncommitted development copy of `js/auth.js`, temporarily change `API_BASE` from the production URL to `http://127.0.0.1:8000/api`. The assessment and admin scripts reuse this shared value.
+3. Set the backend's local `.env` value `FRONTEND_ORIGINS` to the exact origin used by the local frontend server (for example, `http://127.0.0.1:5500`). Do not use a wildcard in production.
+4. Reload the local frontend and verify browser developer tools show successful API requests without CORS errors.
+5. Before committing or deploying, restore the production `API_BASE` value and confirm that no local-only configuration or secrets are staged.
+
+Do not point a local frontend at the production database for routine development or testing.
+
 ## Important backend configuration
 
 Production configuration is supplied through the Render service environment. Do not place credentials in frontend JavaScript, source control, screenshots, or public issue reports.
@@ -102,6 +112,21 @@ Never print or expose the values of secrets when diagnosing configuration. Repor
 - [ ] Verify supplier identity, product details, claims, stock, shipping, returns, and applicable Australian requirements before activating products.
 - [ ] Review privacy, consent, terms, and health-information disclaimers.
 - [ ] Run backend tests and frontend checks; inspect production logs after deployment.
+
+### One-off health submission end-to-end acceptance test
+
+The health submission endpoint depends on an online, authenticated super-admin browser receiver; API health alone does not prove that submissions can be accepted. Before enabling public submissions:
+
+1. Sign in to the admin dashboard using the designated super-admin account.
+2. Confirm the local health inbox reports **Connected — ready to receive**.
+3. Use a dedicated test submission containing synthetic data only (never a real person's symptoms, identity, or medical history).
+4. Confirm the receiver displays the submission and can initiate the encrypted file download with a strong passphrase.
+5. Confirm the submission request completes successfully and the user-facing page displays the one-off general wellness response.
+6. Confirm the receiver disconnect/reconnect path behaves as expected and that submissions fail with a clear unavailable message when no receiver is connected.
+7. Verify that no health submission has been added to application database tables, logs, analytics, or browser storage. The intended design is an ephemeral relay and an operator-initiated encrypted local download, not a server-side health-history store.
+8. Document who is responsible for keeping the receiver online, handling encrypted files, securely storing backups, and deleting files when no longer needed.
+
+The receiver's acknowledgement confirms that the browser initiated the encrypted download flow; it cannot prove that the user subsequently stored the file safely. Treat that as a separate operational responsibility.
 
 A deployment being live does not mean the platform is ready to accept public health submissions or live payments. Launch readiness requires the checks above to pass.
 
