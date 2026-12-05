@@ -2,10 +2,11 @@ import smtplib
 from email.mime.text import MIMEText
 from email.utils import formataddr
 
-from fastapi import APIRouter, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel, EmailStr, Field
 
 from ..config import settings
+from ..rate_limit import rate_limit_dependency
 
 router = APIRouter(prefix="/contact", tags=["contact"])
 
@@ -18,7 +19,10 @@ class ContactRequest(BaseModel):
 
 
 @router.post("", status_code=status.HTTP_204_NO_CONTENT)
-def send_contact_message(payload: ContactRequest):
+def send_contact_message(
+    payload: ContactRequest,
+    _rate_limit: None = Depends(rate_limit_dependency("contact", 3, 3600)),
+):
     if not settings.GMAIL_ADDRESS or not settings.GMAIL_APP_PASSWORD:
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
