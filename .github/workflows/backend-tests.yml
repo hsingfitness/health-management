@@ -7,12 +7,16 @@ on:
       - "backend/**"
       - "admin.html"
       - "js/admin.js"
+      - "js/auth.js"
+      - "tests/**"
       - ".github/workflows/backend-tests.yml"
   pull_request:
     paths:
       - "backend/**"
       - "admin.html"
       - "js/admin.js"
+      - "js/auth.js"
+      - "tests/**"
 
 jobs:
   backend-tests:
@@ -37,7 +41,7 @@ jobs:
           DATABASE_URL: sqlite:///./ci-test.sqlite
         run: pytest -q
 
-  admin-javascript:
+  frontend-javascript:
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
@@ -46,5 +50,7 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "20"
-      - name: Check admin JavaScript syntax
-        run: node --check js/admin.js
+      - name: Check frontend JavaScript syntax
+        run: find js -name '*.js' -print0 | xargs -0 -n1 node --check
+      - name: Test safe account navigation rendering
+        run: node --test tests/auth-xss.test.js
