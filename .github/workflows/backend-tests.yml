@@ -1,24 +1,29 @@
-name: Backend and admin UI checks
+name: Backend and frontend quality checks
 
 on:
   push:
     branches: [main]
     paths:
       - "backend/**"
-      - "admin.html"
-      - "js/admin.js"
-      - "js/auth.js"
-      - "js/cart.js"
+      - "*.html"
+      - "legal/**"
+      - "assets/**"
+      - "js/**"
       - "tests/**"
-      - ".github/workflows/backend-tests.yml"
+      - "sitemap.xml"
+      - "robots.txt"
+      - ".github/workflows/**"
   pull_request:
     paths:
       - "backend/**"
-      - "admin.html"
-      - "js/admin.js"
-      - "js/auth.js"
-      - "js/cart.js"
+      - "*.html"
+      - "legal/**"
+      - "assets/**"
+      - "js/**"
       - "tests/**"
+      - "sitemap.xml"
+      - "robots.txt"
+      - ".github/workflows/**"
 
 jobs:
   backend-tests:
