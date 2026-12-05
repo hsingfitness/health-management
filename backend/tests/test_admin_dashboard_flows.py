@@ -637,6 +637,154 @@ def test_checkout_does_not_disclose_stripe_exception_details(monkeypatch):
     assert "sk_live_sensitive" not in response.text
 
 
+
+class FakeCheckoutSession(dict):
+    def __getattr__(self, name):
+        return self.get(name)
+
+
+def _seed_checkout_product(product_id):
+    with SessionLocal() as db:
+        db.add(Product(
+            id=product_id,
+            name="Test Item",
+            description="Test item",
+            name_i18n={"en": "Test Item"},
+            description_i18n={"en": "Test item"},
+            price=12.50,
+            category="wellness",
+            icon="item",
+            stripe_price_id="price_test_123",
+            is_active=True,
+        ))
+        db.commit()
+
+
+def _mock_marketplace_price(monkeypatch):
+    from app.routers import payments as payments_router
+    from app.config import settings
+
+    monkeypatch.setattr(settings, "STRIPE_SECRET_KEY", "sk_test_placeholder")
+    monkeypatch.setattr(
+        payments_router.stripe.Price,
+        "retrieve",
+        lambda _price_id: {
+            "active": True,
+            "type": "one_time",
+            "currency": "aud",
+            "unit_amount": 1250,
+        },
+    )
+    return payments_router
+
+
+def test_repeated_checkout_request_reuses_existing_order_and_session(monkeypatch):
+    reset_db()
+    _seed_checkout_product("idempotent-item")
+    payments_router = _mock_marketplace_price(monkeypatch)
+    calls = {"create": 0, "retrieve": 0}
+
+    def create_session(**kwargs):
+        calls["create"] += 1
+        assert kwargs["idempotency_key"].startswith("hm-checkout-order-")
+        return FakeCheckoutSession(id="cs_test_reused", url="https://checkout.stripe.test/reused")
+
+    def retrieve_session(session_id):
+        calls["retrieve"] += 1
+        assert session_id == "cs_test_reused"
+        return FakeCheckoutSession(status="open", url="https://checkout.stripe.test/reused")
+
+    monkeypatch.setattr(payments_router.stripe.checkout.Session, "create", create_session)
+    monkeypatch.setattr(payments_router.stripe.checkout.Session, "retrieve", retrieve_session)
+
+    headers = {"Idempotency-Key": "same-cart-attempt-123"}
+    payload = {
+        "type": "marketplace",
+        "items": [{"product_id": "idempotent-item", "quantity": 1}],
+    }
+    first = client.post("/api/payments/create-checkout-session", json=payload, headers=headers)
+    second = client.post("/api/payments/create-checkout-session", json=payload, headers=headers)
+
+    assert first.status_code == 200
+    assert second.status_code == 200
+    assert second.json()["order_id"] == first.json()["order_id"]
+    assert second.json()["order_access_token"] == first.json()["order_access_token"]
+    assert second.json()["checkout_url"] == first.json()["checkout_url"]
+    assert calls == {"create": 1, "retrieve": 1}
+    with SessionLocal() as db:
+        assert db.query(Order).count() == 1
+
+
+def test_checkout_idempotency_key_cannot_be_reused_for_a_different_cart(monkeypatch):
+    reset_db()
+    _seed_checkout_product("first-item")
+    _seed_checkout_product("second-item")
+    payments_router = _mock_marketplace_price(monkeypatch)
+    calls = {"create": 0}
+
+    def create_session(**kwargs):
+        calls["create"] += 1
+        return FakeCheckoutSession(id="cs_test_one", url="https://checkout.stripe.test/one")
+
+    monkeypatch.setattr(payments_router.stripe.checkout.Session, "create", create_session)
+    headers = {"Idempotency-Key": "same-cart-attempt-456"}
+
+    first = client.post(
+        "/api/payments/create-checkout-session",
+        json={"type": "marketplace", "items": [{"product_id": "first-item", "quantity": 1}]},
+        headers=headers,
+    )
+    second = client.post(
+        "/api/payments/create-checkout-session",
+        json={"type": "marketplace", "items": [{"product_id": "second-item", "quantity": 1}]},
+        headers=headers,
+    )
+
+    assert first.status_code == 200
+    assert second.status_code == 409
+    assert "different cart or account" in second.json()["detail"]
+    assert calls["create"] == 1
+    with SessionLocal() as db:
+        assert db.query(Order).count() == 1
+
+
+def test_checkout_retry_after_provider_timeout_keeps_order_and_stripe_key(monkeypatch):
+    reset_db()
+    _seed_checkout_product("retry-item")
+    payments_router = _mock_marketplace_price(monkeypatch)
+    attempts = []
+
+    def create_session(**kwargs):
+        attempts.append(kwargs["idempotency_key"])
+        if len(attempts) == 1:
+            raise payments_router.stripe.error.APIConnectionError("temporary network failure")
+        return FakeCheckoutSession(id="cs_test_after_retry", url="https://checkout.stripe.test/retry")
+
+    monkeypatch.setattr(payments_router.stripe.checkout.Session, "create", create_session)
+    headers = {"Idempotency-Key": "same-cart-attempt-789"}
+    payload = {
+        "type": "marketplace",
+        "items": [{"product_id": "retry-item", "quantity": 1}],
+    }
+
+    failed = client.post("/api/payments/create-checkout-session", json=payload, headers=headers)
+    with SessionLocal() as db:
+        order_after_failure = db.query(Order).one()
+        first_order_id = str(order_after_failure.id)
+        assert order_after_failure.status == "pending"
+        assert order_after_failure.stripe_session_id is None
+
+    retried = client.post("/api/payments/create-checkout-session", json=payload, headers=headers)
+
+    assert failed.status_code == 502
+    assert retried.status_code == 200
+    assert retried.json()["order_id"] == first_order_id
+    assert attempts[0] == attempts[1]
+    with SessionLocal() as db:
+        assert db.query(Order).count() == 1
+        assert db.query(Order).one().stripe_session_id == "cs_test_after_retry"
+
+
 def test_stripe_webhook_only_marks_settled_payments_as_paid(monkeypatch):
     reset_db()
 
