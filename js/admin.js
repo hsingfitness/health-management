@@ -218,20 +218,21 @@
                 const link = document.createElement("a");
                 link.href = url;
                 link.download = "health-submission-" + message.submission_id + ".encrypted.json";
+                if (socket.readyState !== WebSocket.OPEN) {
+                    throw new Error("The receiver connection closed before the submission could be acknowledged. Reconnect and try again.");
+                }
                 document.body.appendChild(link);
                 link.click();
                 link.remove();
                 setTimeout(() => URL.revokeObjectURL(url), 1000);
-                if (socket.readyState === WebSocket.OPEN) {
-                    socket.send(JSON.stringify({ type: "ack", submission_id: message.submission_id }));
-                }
+                socket.send(JSON.stringify({ type: "ack", submission_id: message.submission_id }));
                 message.data = null;
                 document.getElementById("local-health-passphrase").value = "";
-                save.textContent = "Encrypted download initiated — receipt confirmed";
+                save.textContent = "Encrypted download initiated — acknowledgement sent";
             } catch (err) {
-                alert("Encryption failed. No submission was acknowledged. " + (err.message || ""));
+                alert("The encrypted download or server acknowledgement could not be completed. The submission was not confirmed. " + (err.message || ""));
                 save.disabled = false;
-                save.textContent = "Download encrypted file to this computer";
+                save.textContent = "Try encrypted download again";
             }
         });
         card.appendChild(heading);
