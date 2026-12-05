@@ -80,7 +80,7 @@ def test_checkout_return_url_preserves_github_pages_repository_path(monkeypatch)
 
     assert return_url == (
         "https://hsingfitness.github.io/health-management/"
-        "assessment_member.html?order=order-123&token=access-token"
+        "assessment_member.html?order=order-123"
     )
 
 
