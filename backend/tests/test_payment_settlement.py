@@ -285,6 +285,8 @@ def test_checkout_request_hash_is_stable_when_cart_order_changes():
             {"id": "b", "name": "B", "price": 10.0, "qty": 1, "quantity": 1, "type": "marketplace", "content_type": "physical"},
             {"id": "a", "name": "A", "price": 5.0, "qty": 2, "quantity": 2, "type": "marketplace", "content_type": "physical"},
         ],
+        "line_items": [{"price": "price_b", "quantity": 1}, {"price": "price_a", "quantity": 2}],
+        "requires_shipping": True,
         "amount_total": 20.0,
         "currency": "aud",
     }
