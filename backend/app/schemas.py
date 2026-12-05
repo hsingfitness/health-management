@@ -235,7 +235,7 @@ class CategoryUpdate(BaseModel):
 
 # ---------- Admin: operator management ----------
 
-ALLOWED_PERMISSIONS = ["manage_products", "manage_reports", "manage_suppliers"]
+ALLOWED_PERMISSIONS = ["manage_products", "manage_orders", "manage_reports", "manage_suppliers"]
 
 
 class OperatorOut(BaseModel):
