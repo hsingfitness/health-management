@@ -249,7 +249,7 @@ window.I18N = {
         "journey.card2.li1": "生活方式信息",
         "journey.card2.li2": "饮食与睡眠背景",
         "journey.card2.li3": "一般健康信息",
-        "journey.card2.cta": "一次性付费 — $200",
+        "journey.card2.cta": "一次性付费 — US$200",
 
         "journey.card3.badge": "VIP",
         "journey.card3.title": "扩展生活方式摘要",
@@ -259,7 +259,7 @@ window.I18N = {
         "journey.card3.li3": "运动教育",
         "journey.card3.li4": "结构化摘要",
         "journey.card3.li5": "一般健康信息",
-        "journey.card3.cta": "升级 — $100"
+        "journey.card3.cta": "升级 — US$100"
     },
 
     ja: {
@@ -505,7 +505,7 @@ window.I18N = {
         "journey.card2.li1": "生活習慣の情報",
         "journey.card2.li2": "食事と睡眠の背景",
         "journey.card2.li3": "一般的な健康情報",
-        "journey.card2.cta": "一回限り — $200",
+        "journey.card2.cta": "一回限り — US$200",
 
         "journey.card3.badge": "VIP",
         "journey.card3.title": "拡張ライフスタイル概要",
@@ -515,7 +515,7 @@ window.I18N = {
         "journey.card3.li3": "運動教育",
         "journey.card3.li4": "構造化された概要",
         "journey.card3.li5": "一般的な健康情報",
-        "journey.card3.cta": "アップグレード — $100"
+        "journey.card3.cta": "アップグレード — US$100"
     },
 
     ko: {
@@ -761,7 +761,7 @@ window.I18N = {
         "journey.card2.li1": "생활습관 정보",
         "journey.card2.li2": "식사 및 수면 배경",
         "journey.card2.li3": "일반 건강 정보",
-        "journey.card2.cta": "일회성 — $200",
+        "journey.card2.cta": "일회성 — US$200",
 
         "journey.card3.badge": "VIP",
         "journey.card3.title": "확장된 생활습관 요약",
@@ -771,6 +771,6 @@ window.I18N = {
         "journey.card3.li3": "운동 교육",
         "journey.card3.li4": "구조화된 요약",
         "journey.card3.li5": "일반 건강 정보",
-        "journey.card3.cta": "업그레이드 — $100"
+        "journey.card3.cta": "업그레이드 — US$100"
     }
 };
