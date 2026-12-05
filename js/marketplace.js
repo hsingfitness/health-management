@@ -190,9 +190,9 @@
         return modal;
     }
 
-    function showContentModal(title, bodyHtml) {
+    function showContentModal(title, bodyHtml, returnFocusTarget) {
         const modal = ensureContentModal();
-        if (modal.hidden) modalReturnFocus = document.activeElement;
+        if (modal.hidden) modalReturnFocus = returnFocusTarget || document.activeElement;
         modal.querySelector("#hm-content-modal-title").textContent = title;
         modal.querySelector("#hm-content-modal-body").innerHTML = bodyHtml;
         modal.hidden = false;
@@ -200,6 +200,7 @@
     }
 
     async function handleViewContent(id, name) {
+        const returnFocusTarget = document.activeElement;
         if (typeof isLoggedIn !== "function" || !isLoggedIn()) {
             const redirectTarget = "marketplace.html";
             window.location.href = "login.html?redirect=" + encodeURIComponent(redirectTarget);
@@ -215,19 +216,19 @@
                 showContentModal(
                     name,
                     `<p class="hm-content-modal__locked">🔒 Purchase this product to unlock its content. Add it to your cart and complete checkout, then come back and click "${escapeHtml(viewContentText())}" again.</p>`
-                );
+                , returnFocusTarget);
                 return;
             }
 
             if (!response.ok) {
-                showContentModal(name, `<p class="hm-content-modal__locked">Something went wrong loading this content. Please try again later.</p>`);
+                showContentModal(name, `<p class="hm-content-modal__locked">Something went wrong loading this content. Please try again later.</p>`, returnFocusTarget);
                 return;
             }
 
             const data = await response.json();
-            showContentModal(name, `<div class="hm-content-modal__text">${escapeHtml(data.content || "")}</div>`);
+            showContentModal(name, `<div class="hm-content-modal__text">${escapeHtml(data.content || "")}</div>`, returnFocusTarget);
         } catch (err) {
-            showContentModal(name, `<p class="hm-content-modal__locked">Can't reach the server right now. Please try again later.</p>`);
+            showContentModal(name, `<p class="hm-content-modal__locked">Can't reach the server right now. Please try again later.</p>`, returnFocusTarget);
         }
     }
 
