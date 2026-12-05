@@ -19,6 +19,7 @@ from sqlalchemy import inspect
 
 from app.models import Order, Product, Supplier, SupplierProduct, SupplierOffer, SupplierPurchaseOrder, User
 from app.security import create_access_token, hash_password
+from app.schemas import DeliveryStatusUpdate
 
 client = TestClient(app)
 
@@ -1653,3 +1654,26 @@ def test_order_fulfillment_requires_manage_orders_not_manage_reports():
     assert client.get("/api/admin/orders", headers=reports_headers).status_code == 403
     assert client.get("/api/admin/orders", headers=orders_headers).status_code == 200
 
+
+
+
+def test_delivery_tracking_url_requires_absolute_https_without_credentials():
+    valid = DeliveryStatusUpdate(
+        delivery_status="shipped",
+        tracking_url="https://auspost.com.au/mypost/track/#/details/TRACK123",
+    )
+    assert valid.tracking_url.startswith("https://auspost.com.au/")
+
+    for invalid_url in [
+        "http://auspost.com.au/track/TRACK123",
+        "javascript:alert(1)",
+        "https://",
+        "https://user:password@auspost.com.au/track/TRACK123",
+        "https://auspost.com.au/track with spaces",
+        "https://auspost.com.au:99999/track/TRACK123",
+    ]:
+        try:
+            DeliveryStatusUpdate(delivery_status="shipped", tracking_url=invalid_url)
+        except ValueError:
+            continue
+        raise AssertionError(f"Invalid tracking URL was accepted: {invalid_url}")
