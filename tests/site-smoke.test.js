@@ -74,14 +74,22 @@ test("every image has an explicit alt attribute", () => {
     assert.deepEqual(missing, []);
 });
 
-test("robots and sitemap exclude private account and operator pages", () => {
-    const robots = fs.readFileSync(path.join(ROOT, "robots.txt"), "utf8");
+test("sitemap lists public pages and private pages carry noindex metadata", () => {
     const sitemap = fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8");
 
-    assert.match(robots, /Sitemap:\s+https:\/\/hsingfitness\.github\.io\/health-management\/sitemap\.xml/);
-    for (const privatePath of ["/admin.html", "/login.html", "/signup.html", "/tools/"]) {
-        assert.ok(robots.includes(`Disallow: ${privatePath}`));
-    }
-    assert.doesNotMatch(sitemap, /admin\.html|login\.html|signup\.html|local-health-decrypt/);
+    assert.doesNotMatch(sitemap, /admin\.html|login\.html|signup\.html|assessment_member\.html|assessment_vip\.html|local-health-decrypt/);
     assert.match(sitemap, /https:\/\/hsingfitness\.github\.io\/health-management\//);
+
+    const privatePages = [
+        "admin.html",
+        "login.html",
+        "signup.html",
+        "assessment_member.html",
+        "assessment_vip.html",
+        "tools/local-health-decrypt.html"
+    ];
+    for (const page of privatePages) {
+        const html = fs.readFileSync(path.join(ROOT, page), "utf8");
+        assert.match(html, /<meta name="robots" content="noindex, nofollow">/, page);
+    }
 });
