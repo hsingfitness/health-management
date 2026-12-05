@@ -80,7 +80,7 @@ Redis counters with fixed windows:
 | Endpoint | Limit |
 |---|---:|
 | `POST /api/auth/signup` | 5 requests per hour per client IP |
-| `POST /api/auth/login` | 10 requests per 15 minutes per client IP |
+| `POST /api/auth/login` | 10 requests per 15 minutes per client IP, plus 5 per 15 minutes per HMAC-hashed account identifier |
 | `POST /api/reports/generate` | 10 requests per hour per client IP |
 | `POST /api/payments/create-checkout-session` | 5 requests per 15 minutes per client IP |
 | `POST /api/contact` | 3 requests per hour per client IP |
