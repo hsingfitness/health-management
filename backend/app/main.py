@@ -101,4 +101,5 @@ def integration_status(_admin: User = Depends(require_role("super_admin"))):
         "stripe_configured": bool(settings.STRIPE_SECRET_KEY),
         "stripe_webhook_configured": bool(settings.STRIPE_WEBHOOK_SECRET),
         "gmail_configured": bool(settings.GMAIL_ADDRESS and settings.GMAIL_APP_PASSWORD),
+        "rate_limit_configured": bool(settings.RATE_LIMIT_REDIS_URL),
     }
