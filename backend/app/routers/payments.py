@@ -293,6 +293,36 @@ def verify_order(order_id: str, request: Request, db: Session = Depends(get_db),
     return OrderOut(id=str(order.id), items=order.items, amount_total=float(order.amount_total), currency=order.currency, status=order.status, delivery_status=order.delivery_status, created_at=order.created_at)
 
 
+def _handle_checkout_session_event(event: dict, db: Session) -> None:
+    """Apply a verified Checkout event without overwriting a settled order."""
+    event_type = event.get("type")
+    if event_type not in (
+        "checkout.session.completed",
+        "checkout.session.async_payment_succeeded",
+        "checkout.session.async_payment_failed",
+        "checkout.session.expired",
+    ):
+        return
+
+    session = event["data"]["object"]
+    order = db.query(Order).filter(Order.stripe_session_id == session["id"]).first()
+    if not order:
+        return
+
+    if event_type in ("checkout.session.completed", "checkout.session.async_payment_succeeded"):
+        # A completed Checkout flow is not necessarily a settled payment
+        # when delayed payment methods are enabled.
+        if _session_matches_order(order, session):
+            _finalize_order(order, db, session)
+        return
+
+    # Expired sessions and failed delayed payments should not remain in the
+    # customer order list as permanently pending. Never downgrade a paid order.
+    if order.status == "pending":
+        order.status = "canceled"
+        db.commit()
+
+
 @router.post("/webhook")
 async def stripe_webhook(request: Request, db: Session = Depends(get_db)):
     if not settings.STRIPE_WEBHOOK_SECRET:
@@ -303,13 +333,7 @@ async def stripe_webhook(request: Request, db: Session = Depends(get_db)):
         event = stripe.Webhook.construct_event(payload, sig_header, settings.STRIPE_WEBHOOK_SECRET)
     except (ValueError, stripe.error.SignatureVerificationError):
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid webhook signature.")
-    if event["type"] in ("checkout.session.completed", "checkout.session.async_payment_succeeded"):
-        session = event["data"]["object"]
-        order = db.query(Order).filter(Order.stripe_session_id == session["id"]).first()
-        # A completed Checkout flow is not necessarily a settled payment
-        # when delayed payment methods are enabled.
-        if order and _session_matches_order(order, session):
-            _finalize_order(order, db, session)
+    _handle_checkout_session_event(event, db)
     return {"received": True}
 
 
