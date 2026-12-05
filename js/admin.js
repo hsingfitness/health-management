@@ -56,7 +56,7 @@
         try {
             const status = await authedRequest("/status");
             if (status.rate_limit_configured !== true) {
-                notice.textContent = "Security configuration warning: shared rate limiting is not connected. Login, registration, health assessment, checkout, and contact endpoints are not yet protected by shared rate limits. Connect a Render Key Value store using RATE_LIMIT_REDIS_URL before public launch.";
+                notice.textContent = "Security configuration warning: shared rate limiting is not connected. Per-process request limits are active, but counters are not shared across API instances and reset when an instance restarts. Connect a Render Key Value store using RATE_LIMIT_REDIS_URL before public launch.";
                 notice.hidden = false;
             }
         } catch (_) {
