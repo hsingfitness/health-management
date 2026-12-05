@@ -1,6 +1,9 @@
-"""Shared Redis-backed rate limiting for public API entry points."""
+"""Shared Redis-backed rate limiting with a bounded per-process fallback."""
 import hashlib
 import hmac
+import math
+import threading
+import time
 from functools import lru_cache
 
 from fastapi import HTTPException, Request, status
@@ -16,6 +19,15 @@ if current == 1 then
 end
 return current
 """
+
+# Redis provides cross-instance limits. If it is not configured, this bounded
+# fallback still protects each API process; it is deliberately not advertised
+# as equivalent to a shared limiter.
+_LOCAL_MAX_ENTRIES = 10_000
+_LOCAL_SWEEP_INTERVAL = 256
+_local_counters: dict[str, tuple[int, float]] = {}
+_local_calls = 0
+_local_lock = threading.Lock()
 
 
 @lru_cache(maxsize=1)
@@ -38,12 +50,47 @@ def _rate_limit_key(scope: str, client_ip: str) -> str:
     return f"hm:rate-limit:v1:{scope}:{digest}"
 
 
+def _enforce_local_rate_limit(key: str, limit: int, window_seconds: int) -> None:
+    """Enforce a bounded fixed-window limit within this API process."""
+    global _local_calls
+    now = time.monotonic()
+    with _local_lock:
+        _local_calls += 1
+        current = _local_counters.get(key)
+        if current is None or current[1] <= now:
+            count = 1
+            expires_at = now + window_seconds
+        else:
+            count = current[0] + 1
+            expires_at = current[1]
+        _local_counters[key] = (count, expires_at)
+
+        if _local_calls % _LOCAL_SWEEP_INTERVAL == 0:
+            expired = [item_key for item_key, value in _local_counters.items() if value[1] <= now]
+            for item_key in expired:
+                _local_counters.pop(item_key, None)
+
+        if len(_local_counters) > _LOCAL_MAX_ENTRIES:
+            oldest_key = min(_local_counters, key=lambda item_key: _local_counters[item_key][1])
+            _local_counters.pop(oldest_key, None)
+
+        retry_after = max(math.ceil(expires_at - now), 1)
+
+    if count > limit:
+        raise HTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            detail="Too many requests. Please wait before trying again.",
+            headers={"Retry-After": str(retry_after)},
+        )
+
+
 def enforce_rate_limit(scope: str, client_ip: str, limit: int, window_seconds: int) -> None:
-    """Apply a shared fixed-window limit; fail closed if configured Redis is down."""
+    """Use shared Redis limits when configured; otherwise use a local fallback."""
+    key = _rate_limit_key(scope, client_ip)
     if not settings.RATE_LIMIT_REDIS_URL:
+        _enforce_local_rate_limit(key, limit, window_seconds)
         return
 
-    key = _rate_limit_key(scope, client_ip)
     try:
         client = _redis_client()
         count = int(client.eval(_WINDOW_COUNTER_LUA, 1, key, window_seconds))
