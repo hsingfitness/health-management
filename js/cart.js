@@ -55,8 +55,8 @@
 
         var id = typeof item.id === "string" ? item.id.trim() : "";
         var name = typeof item.name === "string" ? item.name.slice(0, 160) : "";
-        var price = Number(item.price);
-        var qty = Number(item.qty);
+        var price = item.price !== null && item.price !== undefined && String(item.price).trim() !== "" ? Number(item.price) : NaN;
+        var qty = item.qty !== null && item.qty !== undefined && String(item.qty).trim() !== "" ? Number(item.qty) : NaN;
         var icon = typeof item.icon === "string" && item.icon.length <= 8 && !/[<>]/.test(item.icon)
             ? item.icon
             : "🛒";
@@ -465,12 +465,6 @@
             return detail.map(function (entry) { return entry.msg || entry.message || String(entry); }).join(" ");
         }
         return detail.message || String(detail);
-    }
-
-    function escapeHtml(str) {
-        var div = document.createElement("div");
-        div.textContent = str;
-        return div.innerHTML;
     }
 
     function renderAll() {
