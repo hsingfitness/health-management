@@ -452,9 +452,25 @@
                 }
                 throw new Error(apiMessage);
             }
-            if (!data || !data.checkout_url) {
-                throw new Error("Checkout could not be started. Please try again.");
+            if (!data || !data.checkout_url || !data.order_id || !data.order_access_token) {
+                throw new Error("Checkout could not be started securely. Please try again.");
             }
+
+            // Keep the guest order credential in this tab only. Never put it in
+            // the return URL, where it could leak through browser history or referrers.
+            var pendingOrder = {
+                orderId: String(data.order_id),
+                accessToken: String(data.order_access_token),
+                items: items.map(function (item) {
+                    return { productId: String(item.id), quantity: Number(item.qty) };
+                })
+            };
+            try {
+                window.sessionStorage.setItem("hm_pending_marketplace_order", JSON.stringify(pendingOrder));
+            } catch (storageError) {
+                throw new Error("This browser cannot securely keep the order confirmation details for this tab. Enable session storage and try again.");
+            }
+
             window.location.href = data.checkout_url;
         } catch (err) {
             btn.disabled = false;
