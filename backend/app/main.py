@@ -43,6 +43,24 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+@app.middleware("http")
+async def add_security_headers(request, call_next):
+    """Apply baseline browser security and prevent API data from being cached."""
+    response = await call_next(request)
+    response.headers.setdefault("X-Content-Type-Options", "nosniff")
+    response.headers.setdefault("X-Frame-Options", "DENY")
+    response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+    response.headers.setdefault("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
+
+    if request.url.path == "/api" or request.url.path.startswith("/api/"):
+        # Includes account, order, and one-off health-assessment responses.
+        response.headers["Cache-Control"] = "no-store"
+
+    if settings.APP_ENV == "production":
+        response.headers.setdefault("Strict-Transport-Security", "max-age=31536000")
+
+    return response
+
 app.include_router(auth.router, prefix="/api")
 app.include_router(payments.router, prefix="/api")
 app.include_router(reports.router, prefix="/api")
