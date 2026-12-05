@@ -349,7 +349,7 @@ def create_checkout_session(
     except stripe.error.StripeError:
         # Keep the pending order and key: a retry must reuse the same Stripe
         # operation rather than creating a fresh order/session after a timeout.
-        raise HTTPException(status_code=status.HTTP_502_BAD_GATEWAY, detail="Payment provider error. Please retry this checkout.")
+        raise HTTPException(status_code=status.HTTP_502_BAD_GATEWAY, detail="Payment provider error. Please try again later.")
 
     order.stripe_session_id = session.id
     db.commit()
