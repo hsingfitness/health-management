@@ -127,6 +127,19 @@
 
     /* ---- Locked digital content modal ---- */
 
+    let modalReturnFocus = null;
+
+    function closeContentModal() {
+        const modal = document.getElementById("hm-content-modal");
+        if (!modal || modal.hidden) return;
+        modal.hidden = true;
+        const returnTarget = modalReturnFocus;
+        modalReturnFocus = null;
+        if (returnTarget && document.contains(returnTarget) && typeof returnTarget.focus === "function") {
+            returnTarget.focus();
+        }
+    }
+
     function ensureContentModal() {
         let modal = document.getElementById("hm-content-modal");
         if (modal) return modal;
@@ -137,7 +150,7 @@
         modal.hidden = true;
         modal.innerHTML = `
             <div class="hm-content-modal__backdrop" data-close-content-modal></div>
-            <div class="hm-content-modal__box" role="dialog" aria-modal="true">
+            <div class="hm-content-modal__box" role="dialog" aria-modal="true" aria-labelledby="hm-content-modal-title" aria-describedby="hm-content-modal-body">
                 <button type="button" class="hm-content-modal__close" data-close-content-modal aria-label="Close">&times;</button>
                 <h3 id="hm-content-modal-title"></h3>
                 <div id="hm-content-modal-body" class="hm-content-modal__body"></div>
@@ -145,7 +158,33 @@
         document.body.appendChild(modal);
 
         modal.querySelectorAll("[data-close-content-modal]").forEach((el) => {
-            el.addEventListener("click", () => { modal.hidden = true; });
+            el.addEventListener("click", closeContentModal);
+        });
+
+        modal.addEventListener("keydown", (event) => {
+            if (event.key === "Escape") {
+                event.preventDefault();
+                closeContentModal();
+                return;
+            }
+            if (event.key !== "Tab") return;
+
+            const focusable = Array.from(modal.querySelectorAll(
+                'button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+            )).filter((element) => !element.hidden);
+            if (!focusable.length) {
+                event.preventDefault();
+                return;
+            }
+            const first = focusable[0];
+            const last = focusable[focusable.length - 1];
+            if (event.shiftKey && document.activeElement === first) {
+                event.preventDefault();
+                last.focus();
+            } else if (!event.shiftKey && document.activeElement === last) {
+                event.preventDefault();
+                first.focus();
+            }
         });
 
         return modal;
@@ -153,9 +192,11 @@
 
     function showContentModal(title, bodyHtml) {
         const modal = ensureContentModal();
+        if (modal.hidden) modalReturnFocus = document.activeElement;
         modal.querySelector("#hm-content-modal-title").textContent = title;
         modal.querySelector("#hm-content-modal-body").innerHTML = bodyHtml;
         modal.hidden = false;
+        modal.querySelector(".hm-content-modal__close").focus();
     }
 
     async function handleViewContent(id, name) {
