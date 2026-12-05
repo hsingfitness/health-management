@@ -215,8 +215,9 @@
             if (response.status === 403) {
                 showContentModal(
                     name,
-                    `<p class="hm-content-modal__locked">🔒 Purchase this product to unlock its content. Add it to your cart and complete checkout, then come back and click "${escapeHtml(viewContentText())}" again.</p>`
-                , returnFocusTarget);
+                    `<p class="hm-content-modal__locked">🔒 Purchase this product to unlock its content. Add it to your cart and complete checkout, then come back and click "${escapeHtml(viewContentText())}" again.</p>`,
+                    returnFocusTarget
+                );
                 return;
             }
 
