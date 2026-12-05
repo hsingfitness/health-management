@@ -445,7 +445,12 @@
 
             var data = await response.json().catch(function () { return null; });
             if (!response.ok) {
-                throw new Error(formatApiError(data && data.detail));
+                var apiMessage = formatApiError(data && data.detail);
+                if (response.status === 401 && /log in before purchasing digital content/i.test(apiMessage)) {
+                    window.location.href = "login.html?redirect=" + encodeURIComponent("marketplace.html");
+                    return;
+                }
+                throw new Error(apiMessage);
             }
             if (!data || !data.checkout_url) {
                 throw new Error("Checkout could not be started. Please try again.");

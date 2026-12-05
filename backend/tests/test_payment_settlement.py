@@ -15,7 +15,12 @@ os.environ["DATABASE_URL"] = f"sqlite:///{TEST_DB}"
 os.environ.setdefault("JWT_SECRET", "test-secret")
 
 from app.config import Settings, settings
-from app.routers.payments import _frontend_base_url, _session_matches_order, _with_order_params
+from app.routers.payments import (
+    _frontend_base_url,
+    _require_account_for_digital_checkout,
+    _session_matches_order,
+    _with_order_params,
+)
 
 
 def make_order():
@@ -111,3 +116,21 @@ def test_production_frontend_base_url_accepts_github_pages_project_path(monkeypa
     monkeypatch.setenv("FRONTEND_BASE_URL", "https://hsingfitness.github.io/health-management")
 
     Settings().validate()
+
+
+
+def test_digital_content_checkout_requires_logged_in_account():
+    checkout = {"purchase_type": "marketplace", "order_items": [{"id": "guide", "content_type": "digital_text"}]}
+    with pytest.raises(Exception) as exc:
+        _require_account_for_digital_checkout(checkout, None)
+    assert getattr(exc.value, "status_code", None) == 401
+
+
+def test_physical_product_checkout_allows_guest():
+    checkout = {"purchase_type": "marketplace", "order_items": [{"id": "supplement", "content_type": "physical"}]}
+    assert _require_account_for_digital_checkout(checkout, None) is None
+
+
+def test_digital_content_checkout_allows_logged_in_user():
+    checkout = {"purchase_type": "marketplace", "order_items": [{"id": "guide", "content_type": "digital_text"}]}
+    assert _require_account_for_digital_checkout(checkout, SimpleNamespace(id="user-123")) is None

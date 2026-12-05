@@ -98,6 +98,19 @@ def _plan_checkout(payload: CheckoutRequest, current_user: User | None):
     }
 
 
+def _require_account_for_digital_checkout(checkout: dict, current_user: User | None) -> None:
+    """Digital content must be attached to an account so the buyer can unlock it later."""
+    has_digital_content = any(
+        (item or {}).get("content_type") == "digital_text"
+        for item in checkout.get("order_items", [])
+    )
+    if has_digital_content and current_user is None:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Please log in before purchasing digital content so it can be linked to your account.",
+        )
+
+
 def _marketplace_checkout(payload: CheckoutRequest, db: Session):
     if not payload.items:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Cart must contain at least one item.")
@@ -177,6 +190,9 @@ def create_checkout_session(
         checkout = _marketplace_checkout(payload, db)
     else:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Unsupported checkout type.")
+
+    if checkout["purchase_type"] == "marketplace":
+        _require_account_for_digital_checkout(checkout, current_user)
 
     base_url = _frontend_base_url()
     order = Order(
