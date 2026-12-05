@@ -153,7 +153,9 @@
                 body: JSON.stringify({
                     items: [{ id: "plan-" + plan, name: PLAN_NAMES[plan], price: PLAN_PRICES[plan], qty: 1 }],
                     success_path: successPath,
-                    cancel_path: "/" + currentPage + "?checkout=canceled"
+                    cancel_path: document.body.dataset.tier
+                        ? "/" + currentPage + "?checkout=canceled"
+                        : "/" + currentPage + "?unlock=" + encodeURIComponent(plan) + "&checkout=canceled"
                 })
             });
             window.location.href = data.checkout_url;
