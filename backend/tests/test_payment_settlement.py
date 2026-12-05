@@ -340,6 +340,11 @@ def test_existing_paid_order_cannot_be_restarted():
     assert getattr(exc.value, "status_code", None) == 409
 
 
+class FakeStripeSession(dict):
+    def __getattr__(self, name):
+        return self.get(name)
+
+
 def test_existing_open_checkout_reuses_the_same_stripe_session(monkeypatch):
     order = SimpleNamespace(
         id="order-123",
@@ -352,7 +357,7 @@ def test_existing_open_checkout_reuses_the_same_stripe_session(monkeypatch):
     monkeypatch.setattr(
         payments.stripe.checkout.Session,
         "retrieve",
-        lambda _session_id: SimpleNamespace(status="open", url="https://checkout.stripe.test/session"),
+        lambda _session_id: FakeStripeSession(status="open", url="https://checkout.stripe.test/session"),
     )
 
     response = _existing_checkout_response(order, "request-hash", None, FakeDB(order))
@@ -375,7 +380,7 @@ def test_expired_existing_checkout_is_marked_canceled(monkeypatch):
     monkeypatch.setattr(
         payments.stripe.checkout.Session,
         "retrieve",
-        lambda _session_id: SimpleNamespace(status="expired", url=None),
+        lambda _session_id: FakeStripeSession(status="expired", url=None),
     )
 
     with pytest.raises(Exception) as exc:
