@@ -107,16 +107,25 @@ def test_local_fallback_resets_after_window(monkeypatch):
     rate_limit.enforce_rate_limit("login", "203.0.113.9", 1, 60)
 
 
-def test_local_fallback_keeps_counter_storage_bounded(monkeypatch):
+def test_local_fallback_fails_closed_at_capacity_without_evicting_active_counters(monkeypatch):
     monkeypatch.setattr(settings, "RATE_LIMIT_REDIS_URL", "")
     monkeypatch.setattr(rate_limit, "_local_counters", {})
     monkeypatch.setattr(rate_limit, "_local_calls", 0)
     monkeypatch.setattr(rate_limit, "_LOCAL_MAX_ENTRIES", 2)
 
-    for ip in ("203.0.113.1", "203.0.113.2", "203.0.113.3"):
-        rate_limit.enforce_rate_limit("login", ip, 5, 60)
+    rate_limit.enforce_rate_limit("login", "203.0.113.1", 1, 60)
+    rate_limit.enforce_rate_limit("login", "203.0.113.2", 5, 60)
 
-    assert len(rate_limit._local_counters) <= 2
+    with pytest.raises(HTTPException) as capacity_error:
+        rate_limit.enforce_rate_limit("login", "203.0.113.3", 5, 60)
+
+    assert capacity_error.value.status_code == 503
+    assert len(rate_limit._local_counters) == 2
+
+    with pytest.raises(HTTPException) as original_limit:
+        rate_limit.enforce_rate_limit("login", "203.0.113.1", 1, 60)
+
+    assert original_limit.value.status_code == 429
 
 
 def test_assessment_endpoint_enforces_shared_limit_without_storing_health_text(monkeypatch):
