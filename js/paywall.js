@@ -158,6 +158,9 @@
             });
             window.location.href = data.checkout_url;
         } catch (err) {
+            if (err && /expired or was canceled/i.test(err.message || "")) {
+                clearPlanCheckoutIdempotencyKey(plan);
+            }
             showGate(err.message || "Couldn't start checkout. Please try again.", true);
         }
     }
