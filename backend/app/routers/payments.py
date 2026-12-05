@@ -63,8 +63,11 @@ def _frontend_base_url() -> str:
 def _with_order_params(path: str, order: Order) -> str:
     path = path if path.startswith("/") else "/" + path
     joiner = "&" if "?" in path else "?"
-    token_part = f"&token={order.access_token}" if order.access_token else ""
-    return f"{path}{joiner}order={order.id}{token_part}"
+    # Keep bearer credentials out of URLs: they can leak through browser history,
+    # copied links, analytics, and referrer headers. Authenticated plan purchases
+    # are verified through the user's session; guest order access uses the token
+    # returned in the checkout API response via a request header when needed.
+    return f"{path}{joiner}order={order.id}"
 
 
 def _plan_checkout(payload: CheckoutRequest, current_user: User | None):
