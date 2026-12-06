@@ -72,7 +72,7 @@ def test_guest_assessment_is_one_off_and_not_persisted(monkeypatch):
     monkeypatch.setattr(reports_router, "_deliver_to_local_receiver", accept_in_memory)
     response = client.post(
         "/api/reports/generate",
-        json={"symptom_details": "A personal symptom description", "consent": True},
+        json={"symptom_details": "A personal symptom description", "consent": True, "consent_version": "health-review-2026-12-06-v1"},
     )
     assert response.status_code == 200
     assert response.json()["id"]
@@ -119,6 +119,14 @@ def test_health_submission_requires_explicit_consent():
     )
     assert response.status_code == 422
 
+
+def test_health_submission_rejects_missing_or_outdated_consent_version():
+    response = client.post(
+        "/api/reports/generate",
+        json={"symptom_details": "A personal symptom description", "consent": True, "consent_version": "old-version"},
+    )
+    assert response.status_code == 422
+
 def test_only_super_admin_can_connect_local_receiver():
     with engine.begin() as connection:
         connection.execute(text("DROP TABLE IF EXISTS reports"))
@@ -153,11 +161,13 @@ def test_submission_is_relayed_to_local_receiver_and_waits_for_ack(monkeypatch):
 
     receiver = FakeReceiver()
     monkeypatch.setattr(reports_router, "_active_receiver", receiver)
-    payload = ReportRequest(symptom_details="Private symptom details", consent=True)
+    payload = ReportRequest(symptom_details="Private symptom details", consent=True, consent_version="health-review-2026-12-06-v1")
     asyncio.run(reports_router._deliver_to_local_receiver("submission-test", payload, "free"))
 
     assert receiver.messages[0]["data"]["symptom_details"] == "Private symptom details"
     assert "consent" not in receiver.messages[0]["data"]
+    assert receiver.messages[0]["data"]["consent_record"]["accepted"] is True
+    assert receiver.messages[0]["data"]["consent_record"]["notice_version"] == "health-review-2026-12-06-v1"
     assert "submission-test" not in reports_router._pending_submissions
 
 
@@ -165,7 +175,7 @@ def test_submission_fails_closed_when_local_receiver_is_offline(monkeypatch):
     monkeypatch.setattr(reports_router, "_active_receiver", None)
     response = client.post(
         "/api/reports/generate",
-        json={"symptom_details": "Private symptom details", "consent": True},
+        json={"symptom_details": "Private symptom details", "consent": True, "consent_version": "health-review-2026-12-06-v1"},
     )
     assert response.status_code == 503
     assert "receiver is offline" in response.json()["detail"]
