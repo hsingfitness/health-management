@@ -28,6 +28,7 @@
         <ul>
             <li><a href="index.html" data-i18n="nav.home">Home</a></li>
             <li><a href="marketplace.html" data-i18n="nav.marketplace">Marketplace</a></li>
+            <li><a href="education.html" data-i18n="nav.education">Education</a></li>
             <li class="dropdown">
                 <a href="#" data-i18n="nav.fitness">Fitness</a>
                 <div class="dropdown-menu">
@@ -53,7 +54,7 @@
 
         <div class="admin-header">
             <div>
-                <h1>Admin Dashboard</h1>
+                <h1 data-i18n="admin.title">Admin Dashboard</h1>
                 <p id="admin-role-line" class="admin-role-line"></p>
             </div>
         </div>
@@ -61,8 +62,8 @@
         <p id="security-config-warning" class="admin-denied" role="alert" hidden></p>
 
         <p id="admin-denied" class="admin-denied" hidden>
-            You don't have access to this page.
-            <a href="index.html">Go back home</a>.
+            <span data-i18n="admin.accessDenied">You do not have access to this page.</span>
+            <a href="index.html" data-i18n="admin.home">Go back home</a>.
         </p>
 
         <div id="admin-content" hidden>
@@ -81,12 +82,12 @@
             </section>
 
             <div class="admin-tabs" role="tablist">
-                <button type="button" class="admin-tab is-active" data-tab="products" role="tab">Products</button>
-                <button type="button" class="admin-tab" data-tab="categories" role="tab">Categories</button>
-                <button type="button" class="admin-tab" data-tab="suppliers" role="tab" id="suppliers-tab-btn" hidden>Suppliers</button>
-                <button type="button" class="admin-tab" data-tab="purchase-orders" role="tab" id="purchase-orders-tab-btn" hidden>Purchase Orders</button>
-                <button type="button" class="admin-tab" data-tab="orders" role="tab" id="orders-tab-btn" hidden>Orders</button>
-                <button type="button" class="admin-tab" data-tab="operators" role="tab" id="operators-tab-btn" hidden>Operators</button>
+                <button type="button" class="admin-tab is-active" data-tab="products" role="tab" aria-controls="tab-products" aria-selected="true" data-i18n="admin.tab.products">Products</button>
+                <button type="button" class="admin-tab" data-tab="categories" role="tab" aria-controls="tab-categories" aria-selected="false" data-i18n="admin.tab.categories">Categories</button>
+                <button type="button" class="admin-tab" data-tab="suppliers" role="tab" aria-controls="tab-suppliers" aria-selected="false" id="suppliers-tab-btn" hidden data-i18n="admin.tab.suppliers">Suppliers</button>
+                <button type="button" class="admin-tab" data-tab="purchase-orders" role="tab" aria-controls="tab-purchase-orders" aria-selected="false" id="purchase-orders-tab-btn" hidden data-i18n="admin.tab.purchaseOrders">Purchase Orders</button>
+                <button type="button" class="admin-tab" data-tab="orders" role="tab" aria-controls="tab-orders" aria-selected="false" id="orders-tab-btn" hidden data-i18n="admin.tab.orders">Orders</button>
+                <button type="button" class="admin-tab" data-tab="operators" role="tab" aria-controls="tab-operators" aria-selected="false" id="operators-tab-btn" hidden data-i18n="admin.tab.operators">Operators</button>
             </div>
 
             <!-- ============ PRODUCTS TAB ============ -->
@@ -525,65 +526,71 @@
             <section id="tab-operators" class="admin-panel" hidden>
 
                 <form id="operator-form" class="admin-form" novalidate>
-                    <h2>Add an Operator</h2>
+                    <h2 data-i18n="admin.operator.addTitle">Add an Operator</h2>
+                    <p class="admin-muted" data-i18n="admin.operator.help">Create a staff account and grant only the permissions needed for its daily tasks. You can change permissions later.</p>
                     <p class="form-error" hidden></p>
 
                     <div class="admin-form__grid">
                         <div>
-                            <label for="operator-first-name">First name</label>
+                            <label for="operator-first-name" data-i18n="admin.operator.firstName">First name</label>
                             <input type="text" id="operator-first-name" required>
                         </div>
                         <div>
-                            <label for="operator-last-name">Last name</label>
+                            <label for="operator-last-name" data-i18n="admin.operator.lastName">Last name</label>
                             <input type="text" id="operator-last-name" required>
                         </div>
                         <div>
-                            <label for="operator-email">Email</label>
+                            <label for="operator-email" data-i18n="admin.operator.email">Email</label>
                             <input type="email" id="operator-email" required>
                         </div>
                         <div>
-                            <label for="operator-password">Temporary password</label>
+                            <label for="operator-password" data-i18n="admin.operator.temporaryPassword">Temporary password</label>
                             <input type="password" id="operator-password" minlength="8" required>
                         </div>
                         <div class="admin-form__checkbox">
                             <label>
                                 <input type="checkbox" id="operator-perm-manage-products">
-                                Can manage marketplace products
+                                <span data-i18n="admin.permission.products">Can manage marketplace products</span>
                             </label>
                         </div>
                         <div class="admin-form__checkbox">
                             <label>
                                 <input type="checkbox" id="operator-perm-manage-orders">
-                                Can manage customer orders and delivery
+                                <span data-i18n="admin.permission.orders">Can manage customer orders and delivery</span>
                             </label>
                         </div>
                         <div class="admin-form__checkbox">
                             <label>
                                 <input type="checkbox" id="operator-perm-manage-reports">
-                                Reports (currently unavailable)
+                                <span data-i18n="admin.permission.reports">Reports (currently unavailable)</span>
                             </label>
                         </div>
                         <div class="admin-form__checkbox">
                             <label>
                                 <input type="checkbox" id="operator-perm-manage-suppliers">
-                                Can manage supplier CRM records
+                                <span data-i18n="admin.permission.suppliers">Can manage supplier CRM records</span>
                             </label>
                         </div>
                     </div>
 
                     <div class="admin-form__actions">
-                        <button type="submit" class="button button-primary">Add Operator</button>
+                        <button type="submit" class="button button-primary" data-i18n="admin.operator.addButton">Add Operator</button>
                     </div>
                 </form>
 
+                <div class="admin-operator-tools">
+                    <label class="admin-operator-search-label" for="operator-search" data-i18n="admin.operator.searchLabel">Find an operator</label>
+                    <input id="operator-search" type="search" class="admin-operator-search" data-i18n-placeholder="admin.operator.searchPlaceholder" placeholder="Search by name or email">
+                    <p id="operator-status" class="admin-operator-status" role="status" aria-live="polite"></p>
+                </div>
                 <div class="admin-table-wrap">
                     <table class="admin-table" id="operators-table">
                         <thead>
                             <tr>
-                                <th>Name</th>
-                                <th>Email</th>
-                                <th>Role</th>
-                                <th>Permissions</th>
+                                <th data-i18n="admin.operator.name">Name</th>
+                                <th data-i18n="admin.operator.email">Email</th>
+                                <th data-i18n="admin.operator.role">Role</th>
+                                <th data-i18n="admin.operator.permissions">Permissions</th>
                                 <th></th>
                             </tr>
                         </thead>

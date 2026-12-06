@@ -53,6 +53,7 @@
                 <ul>
 
                     <li><a href="index.html" data-i18n="nav.home">Home</a></li>
+                    <li><a href="education.html" data-i18n="nav.education">Education</a></li>
 
 
                     <li><a href="marketplace.html" data-i18n="nav.marketplace">Marketplace</a></li>
@@ -135,27 +136,27 @@
 
 <form class="login-form" id="signup-form" novalidate>
 
-<h2>Create Account</h2>
+<h2 data-i18n="auth.signupTitle">Create Account</h2>
 <p class="account-note" data-i18n="account.note">Your account supports sign-in and order-related features. Health information is submitted separately for each one-off request; it is not stored in your website account as a health-history record.</p>
 
 <p class="form-error" hidden></p>
 
-<label for="name">Full name</label>
-<input type="text" id="name" name="name" placeholder="Your name" autocomplete="name" required>
+<label for="name" data-i18n="auth.fullName">Full name</label>
+<input type="text" id="name" name="name" placeholder="Your name" data-i18n-placeholder="auth.namePlaceholder" autocomplete="name" required>
 
-<label for="email">Email address</label>
-<input type="email" id="email" name="email" placeholder="name@example.com" autocomplete="email" required>
+<label for="email" data-i18n="auth.email">Email address</label>
+<input type="email" id="email" name="email" placeholder="name@example.com" data-i18n-placeholder="auth.emailPlaceholder" autocomplete="email" required>
 
-<label for="password">Password</label>
-<input type="password" id="password" name="password" placeholder="At least 8 characters" autocomplete="new-password" minlength="8" required>
+<label for="password" data-i18n="auth.password">Password</label>
+<input type="password" id="password" name="password" placeholder="At least 8 characters" data-i18n-placeholder="auth.passwordMinPlaceholder" autocomplete="new-password" minlength="8" required>
 
-<label for="confirm">Confirm password</label>
-<input type="password" id="confirm" name="confirm" placeholder="Re-enter your password" autocomplete="new-password" minlength="8" required>
+<label for="confirm" data-i18n="auth.confirmPassword">Confirm password</label>
+<input type="password" id="confirm" name="confirm" placeholder="Re-enter your password" data-i18n-placeholder="auth.confirmPlaceholder" autocomplete="new-password" minlength="8" required>
 
-<button type="submit" class="button button-primary">Sign Up</button>
+<button type="submit" class="button button-primary" data-i18n="auth.signupButton">Sign Up</button>
 
 <p class="login-note">
-Already have an account? <a href="login.html">Log In</a>
+<span data-i18n="auth.haveAccount">Already have an account?</span> <a href="login.html" data-i18n="auth.loginLink">Log In</a>
 </p>
 
 </form>

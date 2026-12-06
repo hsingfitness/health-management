@@ -55,6 +55,8 @@
                 <ul>
 
                     <li><a href="index.html" data-i18n="nav.home">Home</a></li>
+<li><a href="education.html" data-i18n="nav.education">Education</a></li>
+<li><a href="education.html" data-i18n="nav.education">Education</a></li>
 
 
                     <li><a href="marketplace.html" data-i18n="nav.marketplace">Marketplace</a></li>
@@ -137,7 +139,7 @@
 
         <div class="assessment-intro">
             <h1 id="assessment-title">Health Assessment</h1>
-            <p>An expanded one-off wellness summary using the information you enter, including lifestyle context. It does not predict medical risk or provide a diagnosis.</p>
+            <p data-i18n="assessment.vipIntro">An expanded one-off wellness summary using the information you enter, including lifestyle context. It does not predict medical risk or provide a diagnosis.</p>
             <p>Your detailed answers are not saved as a health-history record on this website.</p>
         </div>
 
@@ -157,52 +159,52 @@
 
             <article class="assessment-form-card">
                 <div class="assessment-card-heading">
-                    <h2>Information for This Submission</h2>
-                    <p>Enter the health and lifestyle information you want to submit. File uploads are not supported.</p>
+                    <h2 data-i18n="assessment.formTitle">Information for This Submission</h2>
+                    <p data-i18n="assessment.formIntro">Enter the health and lifestyle information you want to submit. File uploads are not supported.</p>
                 </div>
 
-                <label class="sr-only" for="symptom-details">Detailed analysis</label>
+                <label class="sr-only" for="symptom-details" data-i18n="assessment.detailedAnalysis">Detailed analysis</label>
                 <textarea id="symptom-details" name="symptom_details" placeholder="Please describe in detail what you are feeling, when it started, and any specific concerns..."></textarea>
             </article>
 
             <article class="assessment-form-card">
                 <div class="assessment-card-heading">
-                    <h2>Basic Information (Optional)</h2>
-                    <p>Only provide details relevant to this submission.</p>
+                    <h2 data-i18n="assessment.basicInfo">Basic Information (Optional)</h2>
+                    <p data-i18n="assessment.basicInfoIntro">Only provide details relevant to this submission.</p>
                 </div>
                 <div class="assessment-field-group">
-                    <label for="age">Age</label>
+                    <label for="age" data-i18n="assessment.age">Age</label>
                     <input id="age" name="age" type="number" min="0" max="120" step="1">
                 </div>
                 <div class="assessment-field-group">
-                    <label for="height-cm">Height (cm)</label>
+                    <label for="height-cm" data-i18n="assessment.height">Height (cm)</label>
                     <input id="height-cm" name="height_cm" type="number" min="1" max="300" step="0.1">
                 </div>
                 <div class="assessment-field-group">
-                    <label for="weight-kg">Weight (kg)</label>
+                    <label for="weight-kg" data-i18n="assessment.weight">Weight (kg)</label>
                     <input id="weight-kg" name="weight_kg" type="number" min="1" max="500" step="0.1">
                 </div>
             </article>
 
             <article class="assessment-form-card">
                 <div class="assessment-card-heading">
-                    <h2>Medical Background (Optional)</h2>
-                    <p>Include only information you want the operator to review.</p>
+                    <h2 data-i18n="assessment.medicalBackground">Medical Background (Optional)</h2>
+                    <p data-i18n="assessment.medicalIntro">Include only information you want the operator to review.</p>
                 </div>
                 <div class="assessment-field-group">
-                    <label for="medical-history">Existing health conditions</label>
+                    <label for="medical-history" data-i18n="assessment.conditions">Existing health conditions</label>
                     <textarea id="medical-history" name="medical_history" maxlength="4000" placeholder="Relevant diagnosed conditions or ongoing health concerns"></textarea>
                 </div>
                 <div class="assessment-field-group">
-                    <label for="surgery-history">Previous surgery or hospital treatment</label>
+                    <label for="surgery-history" data-i18n="assessment.surgery">Previous surgery or hospital treatment</label>
                     <textarea id="surgery-history" name="surgery_history" maxlength="2000"></textarea>
                 </div>
                 <div class="assessment-field-group">
-                    <label for="allergies">Allergies and sensitivities</label>
+                    <label for="allergies" data-i18n="assessment.allergies">Allergies and sensitivities</label>
                     <textarea id="allergies" name="allergies" maxlength="2000"></textarea>
                 </div>
                 <div class="assessment-field-group">
-                    <label for="medications">Current medicines and supplements</label>
+                    <label for="medications" data-i18n="assessment.medicines">Current medicines and supplements</label>
                     <textarea id="medications" name="medications" maxlength="2000"></textarea>
                 </div>
             </article>
@@ -211,34 +213,34 @@
 
             <article class="assessment-form-card nutrition-card">
                 <div class="assessment-card-heading">
-                    <h2>Daily Nutrition Log</h2>
+                    <h2 data-i18n="assessment.nutritionLog">Daily Nutrition Log</h2>
                 </div>
 
                 <div class="assessment-field-group">
-                    <label for="breakfast">Breakfast (Time/Food)</label>
+                    <label for="breakfast" data-i18n="assessment.breakfast">Breakfast (Time/Food)</label>
                     <input id="breakfast" name="breakfast" type="text" placeholder="e.g. 8:00am — Oatmeal with berries">
                 </div>
 
                 <div class="assessment-field-group">
-                    <label for="lunch">Lunch (Time/Food)</label>
+                    <label for="lunch" data-i18n="assessment.lunch">Lunch (Time/Food)</label>
                     <input id="lunch" name="lunch" type="text" placeholder="e.g. 12:30pm — Grilled chicken salad">
                 </div>
 
                 <div class="assessment-field-group">
-                    <label for="dinner">Dinner (Time/Food)</label>
+                    <label for="dinner" data-i18n="assessment.dinner">Dinner (Time/Food)</label>
                     <input id="dinner" name="dinner" type="text" placeholder="e.g. 7:00pm — Salmon with vegetables">
                 </div>
 
                 <div class="assessment-field-group">
-                    <label for="sleep">Sleep &amp; Wake Time</label>
+                    <label for="sleep" data-i18n="assessment.sleepTime">Sleep &amp; Wake Time</label>
                     <input id="sleep" name="sleep" type="text" placeholder="e.g. Sleep 11pm — Wake 7am">
                 </div>
                 <div class="assessment-field-group">
-                    <label for="exercise">Exercise and physical activity</label>
+                    <label for="exercise" data-i18n="assessment.exercise">Exercise and physical activity</label>
                     <textarea id="exercise" name="exercise" maxlength="1000" placeholder="Type, frequency and duration"></textarea>
                 </div>
                 <div class="assessment-field-group">
-                    <label for="stress">Stress, work and daily routine</label>
+                    <label for="stress" data-i18n="assessment.stress">Stress, work and daily routine</label>
                     <textarea id="stress" name="stress" maxlength="1000"></textarea>
                 </div>
             </article>
@@ -247,17 +249,17 @@
 
             <article class="assessment-form-card">
                 <div class="assessment-card-heading">
-                    <h2>Measurements (Optional)</h2>
-                    <p>Enter recent measurements if available, including units and dates.</p>
+                    <h2 data-i18n="assessment.measurements">Measurements (Optional)</h2>
+                    <p data-i18n="assessment.measurementsIntro">Enter recent measurements if available, including units and dates.</p>
                 </div>
                 <div class="assessment-field-group">
-                    <label for="measurements">Blood pressure, heart rate, temperature, glucose or other results</label>
+                    <label for="measurements" data-i18n="assessment.results">Blood pressure, heart rate, temperature, glucose or other results</label>
                     <textarea id="measurements" name="measurements" maxlength="1500"></textarea>
                 </div>
             </article>
             <article class="assessment-form-card">
                 <div class="assessment-card-heading">
-                    <h2>Health Goals (Optional)</h2>
+                    <h2 data-i18n="assessment.goals">Health Goals (Optional)</h2>
                 </div>
                 <div class="assessment-field-group">
                     <label for="health-goals">What would you like to improve or understand?</label>
@@ -266,25 +268,25 @@
             </article>
             <article class="assessment-form-card">
                 <div class="assessment-card-heading">
-                    <h2>Submission and consent</h2>
-                    <p>Your answers will be sent to the Health Management operator's connected admin browser and downloaded to the operator's computer. The operator must be online. The website does not keep a health-history record. If the receiver is offline, the submission will not be accepted.</p>
+                    <h2 data-i18n="assessment.consentTitle">Submission and consent</h2>
+                    <p><span data-i18n="assessment.consentProcess">Your answers will be sent to the Health Management operator's connected admin browser and downloaded to the operator's computer. The operator must be online. The website does not keep a health-history record. If the receiver is offline, the submission will not be accepted.</span></p>
                 </div>
                 <p class="assessment-privacy-link"><span data-i18n="assessment.privacyNotePrefix">Please read the</span> <a href="legal/privacy-policy.html" target="_blank" rel="noopener noreferrer" data-i18n="assessment.privacyPolicyLink">Privacy Policy</a> <span data-i18n="assessment.privacyNoteSuffix">before submitting, including how your information is handled and retained.</span></p>
                 <label class="assessment-consent">
                     <input type="checkbox" id="health-data-consent" name="consent" required>
-                    <span data-i18n="assessment.consentStatement">I agree to send the health information I entered to the Health Management operator for review and to be downloaded as an encrypted file to the operator's computer.</span>
+                    <span data-i18n="assessment.consentStatement"><span data-i18n="assessment.agree">I agree to send the health information I entered to the Health Management operator for review and to be downloaded as an encrypted file to the operator's computer.</span></span>
                 </label>
             </article>
 
             <button class="analysis-submit" type="submit" id="analysis-submit-btn">
                 <span aria-hidden="true">✦</span>
-                Submit for Extended Wellness Summary
+                <span data-i18n="assessment.submitVip">Submit for Extended Wellness Summary</span>
             </button>
         </form>
 
         <article class="assessment-form-card assessment-result" id="assessment-result" hidden>
             <div class="assessment-card-heading">
-                <h2>Your Wellness Summary</h2>
+                <h2 data-i18n="assessment.summaryTitle">Your Wellness Summary</h2>
                 <p id="result-tier-note">Generated from what you described. Not a medical diagnosis.</p>
             </div>
 
