@@ -16,7 +16,6 @@ document.addEventListener("DOMContentLoaded", function () {
         sendingMsg: { zh: "正在发送您的消息…", ja: "メッセージを送信しています…", ko: "메시지를 보내는 중…" },
         success: { zh: "谢谢！您的消息已发送，我们会尽快回复。", ja: "ありがとうございます。メッセージを送信しました。できるだけ早く返信します。", ko: "감사합니다! 메시지가 전송되었습니다. 최대한 빨리 답변드리겠습니다." },
         serverUnavailable: { zh: "现在无法连接消息服务。请稍后再试。", ja: "現在メッセージサービスに接続できません。後でもう一度お試しください。", ko: "지금 메시지 서비스에 연결할 수 없습니다. 나중에 다시 시도해 주세요." },
-        missingAccessKey: { zh: "请先配置 Web3Forms access key。", ja: "先に Web3Forms access key を設定してください。", ko: "먼저 Web3Forms access key를 설정해 주세요." },
         sendFailed: { zh: "现在无法发送消息。请稍后再试。", ja: "現在メッセージを送信できません。後でもう一度お試しください。", ko: "지금 메시지를 보낼 수 없습니다. 나중에 다시 시도해 주세요." }
     };
 
@@ -54,17 +53,6 @@ document.addEventListener("DOMContentLoaded", function () {
                 .join(" ");
         }
         return "";
-    }
-
-    function formatProviderMessage(data) {
-        if (!data || typeof data !== "object") return "";
-        const body = data.body && typeof data.body === "object" ? data.body : {};
-        const error = data.error;
-        const errorMessage = typeof error === "string"
-            ? error
-            : error && typeof error.message === "string" ? error.message : "";
-        return [data.message, body.message, errorMessage]
-            .find(function (value) { return typeof value === "string" && value.trim(); }) || "";
     }
 
     contactForm.addEventListener("submit", async function (event) {
