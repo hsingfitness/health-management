@@ -82,6 +82,31 @@
                 </div>
             </section>
 
+            <section id="daily-capacity-panel" class="admin-form" hidden>
+                <h2>Daily customer capacity</h2>
+                <p>Control how many one-off health submissions the website accepts each Sydney calendar day. The API enforces this limit, including simultaneous submissions. Only aggregate daily counts are stored; questionnaire answers are not stored in this counter.</p>
+                <p><strong>Today's status:</strong> <span id="daily-capacity-status">Loading…</span></p>
+                <div class="admin-form__grid">
+                    <div><strong id="daily-capacity-count">—</strong><span class="admin-muted"> accepted today</span></div>
+                    <div><strong id="daily-capacity-remaining">—</strong><span class="admin-muted"> remaining</span></div>
+                    <div class="admin-form__span2"><span id="daily-capacity-date" class="admin-muted"></span></div>
+                </div>
+                <form id="daily-capacity-form" class="admin-form" novalidate>
+                    <div class="admin-form__grid">
+                        <div>
+                            <label for="daily-capacity-limit">Maximum customers per day</label>
+                            <input id="daily-capacity-limit" type="number" min="0" max="500" step="1" value="10" required>
+                            <p class="admin-muted">Set 0 to close intake for the day.</p>
+                        </div>
+                        <div class="admin-form__checkbox">
+                            <label><input id="daily-capacity-accepting" type="checkbox" checked> Accept new submissions</label>
+                        </div>
+                    </div>
+                    <div class="admin-form__actions"><button type="submit" class="button button-primary">Save capacity settings</button></div>
+                    <p id="daily-capacity-message" role="status" aria-live="polite"></p>
+                </form>
+            </section>
+
             <div class="admin-tabs" role="tablist">
                 <button type="button" class="admin-tab is-active" data-tab="products" role="tab" aria-controls="tab-products" aria-selected="true" data-i18n="admin.tab.products">Products</button>
                 <button type="button" class="admin-tab" data-tab="categories" role="tab" aria-controls="tab-categories" aria-selected="false" data-i18n="admin.tab.categories">Categories</button>
@@ -613,6 +638,7 @@
 <script src="js/i18n/translations.js"></script>
 <script src="js/i18n.js"></script>
 <script src="js/admin.js"></script>
+<script src="js/intake-capacity-admin.js"></script>
 <script src="js/main.js"></script>
 
 </body>
