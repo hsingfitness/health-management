@@ -35,34 +35,76 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     /* --------------------------------
-       Fitness Dropdown
+       Education cascading navigation
+       Menu levels open on click; only final topic links navigate.
     -------------------------------- */
-    const fitnessDropdown = document.querySelector(".dropdown");
-    const fitnessToggle = document.querySelector(".dropdown > a");
+    const educationDropdown = document.querySelector("nav .dropdown");
+    const educationToggle = educationDropdown && educationDropdown.querySelector(":scope > a");
+    const educationMenu = educationDropdown && educationDropdown.querySelector(":scope > .education-mega-menu");
 
-    if (fitnessDropdown && fitnessToggle) {
-        fitnessToggle.setAttribute("role", "button");
-        fitnessToggle.setAttribute("aria-haspopup", "true");
-        fitnessToggle.setAttribute("aria-expanded", "false");
+    if (educationDropdown && educationToggle && educationMenu) {
+        educationToggle.setAttribute("role", "button");
+        educationToggle.setAttribute("aria-haspopup", "true");
+        educationToggle.setAttribute("aria-expanded", "false");
 
-        fitnessToggle.addEventListener("click", function (event) {
+        educationToggle.addEventListener("click", function (event) {
             event.preventDefault();
-            const isOpen = fitnessDropdown.classList.toggle("is-open");
-            fitnessToggle.setAttribute("aria-expanded", String(isOpen));
+            const isOpen = educationDropdown.classList.toggle("is-open");
+            educationToggle.setAttribute("aria-expanded", String(isOpen));
+            if (!isOpen) {
+                educationMenu.querySelectorAll(".education-menu-category.is-open").forEach(function (item) {
+                    item.classList.remove("is-open");
+                    const trigger = item.querySelector(":scope > a");
+                    if (trigger) trigger.setAttribute("aria-expanded", "false");
+                });
+                educationMenu.querySelectorAll(".education-fitness-disclosure[open]").forEach(function (item) {
+                    item.removeAttribute("open");
+                });
+            }
+        });
+
+        educationMenu.querySelectorAll(".education-menu-category > a").forEach(function (trigger) {
+            trigger.setAttribute("role", "button");
+            trigger.setAttribute("aria-haspopup", "true");
+            trigger.setAttribute("aria-expanded", "false");
+            trigger.addEventListener("click", function (event) {
+                event.preventDefault();
+                const category = trigger.parentElement;
+                const willOpen = !category.classList.contains("is-open");
+                educationMenu.querySelectorAll(".education-menu-category.is-open").forEach(function (item) {
+                    item.classList.remove("is-open");
+                    const otherTrigger = item.querySelector(":scope > a");
+                    if (otherTrigger) otherTrigger.setAttribute("aria-expanded", "false");
+                });
+                if (willOpen) {
+                    category.classList.add("is-open");
+                    trigger.setAttribute("aria-expanded", "true");
+                }
+            });
         });
 
         document.addEventListener("click", function (event) {
-            if (!fitnessDropdown.contains(event.target)) {
-                fitnessDropdown.classList.remove("is-open");
-                fitnessToggle.setAttribute("aria-expanded", "false");
+            if (!educationDropdown.contains(event.target)) {
+                educationDropdown.classList.remove("is-open");
+                educationToggle.setAttribute("aria-expanded", "false");
+                educationMenu.querySelectorAll(".education-menu-category.is-open").forEach(function (item) {
+                    item.classList.remove("is-open");
+                    const trigger = item.querySelector(":scope > a");
+                    if (trigger) trigger.setAttribute("aria-expanded", "false");
+                });
             }
         });
 
         document.addEventListener("keydown", function (event) {
             if (event.key === "Escape") {
-                fitnessDropdown.classList.remove("is-open");
-                fitnessToggle.setAttribute("aria-expanded", "false");
-                fitnessToggle.focus();
+                educationDropdown.classList.remove("is-open");
+                educationToggle.setAttribute("aria-expanded", "false");
+                educationMenu.querySelectorAll(".education-menu-category.is-open").forEach(function (item) {
+                    item.classList.remove("is-open");
+                    const trigger = item.querySelector(":scope > a");
+                    if (trigger) trigger.setAttribute("aria-expanded", "false");
+                });
+                educationToggle.focus();
             }
         });
     }
@@ -129,6 +171,12 @@ document.addEventListener("DOMContentLoaded", function () {
 
         mainNav.querySelectorAll("a").forEach(function (link) {
             link.addEventListener("click", function () {
+                // Keep the mobile navigation open while the user moves through menu levels.
+                if (link.matches("nav .dropdown > a") ||
+                    (link.parentElement && link.parentElement.classList.contains("education-menu-category"))) {
+                    return;
+                }
+                // Close only after a final topic link is selected.
                 mainNav.classList.remove("nav-open");
                 navToggle.setAttribute("aria-expanded", "false");
             });
