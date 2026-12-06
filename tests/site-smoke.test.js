@@ -204,7 +204,7 @@ test("Education presents the six connected prevention and health learning pillar
   "education.foundation.body"
  ];
  for (const key of keys) {
-  assert.match(html, new RegExp('data-i18n="' + key.replaceAll(".", "\\\\.") + '"'), key + " is used on Education");
+  assert.ok(html.includes('data-i18n="' + key + '"'), key + " is used on Education");
   assert.equal(translations.split(JSON.stringify(key) + ":").length - 1, 3, key + " must be translated into Chinese, Japanese and Korean");
  }
  assert.match(html, /liver, kidneys, lungs and digestive system/);
