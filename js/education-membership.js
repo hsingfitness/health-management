@@ -20,6 +20,14 @@
       if (access.active) {
         status.textContent = access.cancel_at_period_end ? "Your membership remains active until the current billing period ends." : "Your Education membership is active.";
         enter.hidden = false; portal.hidden = !access.portal_enabled; checkout.hidden = true;
+      } else if (access.requires_review) {
+        status.textContent = "Your membership is temporarily on hold for a payment review. Please contact support.";
+        checkout.hidden = true;
+        portal.hidden = !access.portal_enabled;
+      } else if (access.portal_enabled && !access.checkout_enabled) {
+        status.textContent = "Your existing subscription needs attention. Use Manage subscription to review billing or update your payment method.";
+        checkout.hidden = true;
+        portal.hidden = false;
       } else if (access.checkout_enabled) {
         status.textContent = "Stripe will show the subscription price and billing interval before you confirm payment.";
         checkout.disabled = false;
