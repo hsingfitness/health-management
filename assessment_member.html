@@ -152,7 +152,7 @@
         <div class="assessment-intro">
             <h1 id="assessment-title">Health Assessment</h1>
             <p data-i18n="assessment.memberIntro">Get an expanded one-off wellness summary based on your symptom, meal and sleep information. This is not a medical assessment or diagnosis.</p>
-            <p>Your detailed answers are not saved as a health-history record on this website.</p>
+            <p>The website does not create a searchable health-history record. Your answers are temporarily processed for this submission and relayed to the authorised operator, who may retain a protected local service record.</p>
         </div>
 
         <aside class="intake-guide" aria-labelledby="intake-guide-title">
@@ -161,7 +161,7 @@
             <ul>
                 <li>Allow about 10–15 minutes to enter information relevant to your question.</li>
                 <li>File uploads are not supported. Include units and dates for measurements.</li>
-                <li>Your submission is relayed to the operator's connected admin browser. The operator must be online and acknowledge an encrypted local download before the submission is accepted.</li>
+                <li>Your submission is relayed to the operator's connected admin browser. The operator must be online. The admin browser initiates an encrypted local download and sends a receipt acknowledgement; the operator must verify that the file was saved.</li>
                 <li>The website does not create a health-history record. The operator may retain the encrypted downloaded file, so review the Privacy Policy before continuing.</li>
             </ul>
             <div class="intake-guide__warning"><strong>Not for urgent care:</strong> If you may be experiencing a medical emergency in Australia, call 000. Do not wait for this service or an online summary.</div>
@@ -301,12 +301,13 @@
                 <span class="intake-section-tag">Step 7 · Review and consent</span>
                 <div class="assessment-card-heading">
                     <h2 data-i18n="assessment.consentTitle">Submission and consent</h2>
-                    <p><span data-i18n="assessment.consentProcess">Your answers will be sent to the Health Management operator's connected admin browser and downloaded to the operator's computer. The operator must be online. The website does not keep a health-history record. If the receiver is offline, the submission will not be accepted.</span></p>
+                    <p><span>Your answers are transmitted over HTTPS to our API host and relayed in memory to the connected, authenticated Health Management operator admin browser. The browser encrypts the local download using AES-256-GCM. The website does not create a health-history database record or queue, but the server temporarily handles the submission in memory. Technical metadata may be processed by service providers. The operator must be online.</span></p>
                 </div>
+                <div class="intake-consent-extra"><strong>How your information is used:</strong> Health information is sensitive. We collect the information you choose to provide to prepare this one-off educational wellness information review and disclose it to the authorised Health Management operator. The operator may retain an encrypted local file and any necessary working record to provide the service or meet applicable legal obligations. Optional fields may be left blank. Do not submit another person’s information or information you do not want reviewed. You may request access or correction using the contact details in the Privacy Policy.</div>
                 <p class="assessment-privacy-link"><span data-i18n="assessment.privacyNotePrefix">Please read the</span> <a href="legal/privacy-policy.html" target="_blank" rel="noopener noreferrer" data-i18n="assessment.privacyPolicyLink">Privacy Policy</a> <span data-i18n="assessment.privacyNoteSuffix">before submitting, including how your information is handled and retained.</span></p>
                 <label class="assessment-consent">
                     <input type="checkbox" id="health-data-consent" name="consent" required>
-                    <span data-i18n="assessment.consentStatement"><span data-i18n="assessment.agree">I agree to send the health information I entered to the Health Management operator for review and to be downloaded as an encrypted file to the operator's computer.</span></span>
+                    <span>I explicitly consent to Health Management collecting and using the health information I enter for this one-off personalised wellness information review and disclosing it to the authorised operator. I have read the Privacy Policy.</span>
                 </label>
                 <p class="intake-consent-extra">Keep this page open while the system contacts the operator's receiver. If the receiver is offline, the submission will fail and you can try again later. Do not submit information you do not want the operator to receive.</p>
             </article>
