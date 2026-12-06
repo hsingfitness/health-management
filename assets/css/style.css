@@ -4720,3 +4720,17 @@ footer a:hover { color: #BDE5DC; }
 .education-fitness-options{padding:3px 0 4px 10px}
 .education-fitness-options>a{display:block;padding:8px 12px;border-radius:8px;color:var(--ink);font-size:13px}
 .education-fitness-options>a:hover,.education-fitness-options>a:focus-visible{background:#eff8f5;color:var(--brand-dark)}
+
+
+/* Education menu: click to reveal each level; hover must not navigate or expose content. */
+.dropdown:not(.is-open)>.education-mega-menu { display:none !important; }
+.education-menu-category>.education-submenu { display:none; }
+.education-menu-category.is-open>.education-submenu { display:block; }
+.education-menu-category>a { cursor:pointer; }
+.education-menu-category>a:focus-visible { outline:3px solid rgba(16,163,134,.35); outline-offset:2px; }
+.education-fitness-disclosure>summary { cursor:pointer; }
+@media(max-width:1000px) {
+  nav .dropdown:not(.is-open)>.education-mega-menu { display:none !important; }
+  nav .education-menu-category>.education-submenu { display:none; }
+  nav .education-menu-category.is-open>.education-submenu { display:block; }
+}
