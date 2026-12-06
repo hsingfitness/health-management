@@ -244,6 +244,9 @@
                     iv: toBase64(iv),
                     ciphertext: toBase64(ciphertext)
                 };
+                if (socket.readyState !== WebSocket.OPEN) {
+                    throw new Error("The receiver connection closed before the submission could be acknowledged. Reconnect and try again.");
+                }
                 const emailCopy = document.getElementById("local-health-email-copy");
                 if (emailCopy && emailCopy.checked) {
                     save.textContent = "Sending encrypted email copy…";
@@ -260,9 +263,6 @@
                 const link = document.createElement("a");
                 link.href = url;
                 link.download = "health-submission-" + message.submission_id + ".encrypted.json";
-                if (socket.readyState !== WebSocket.OPEN) {
-                    throw new Error("The receiver connection closed before the submission could be acknowledged. Reconnect and try again.");
-                }
                 document.body.appendChild(link);
                 link.click();
                 link.remove();
