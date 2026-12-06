@@ -1,8 +1,13 @@
 import asyncio
+import json
+import smtplib
 import uuid
 from datetime import datetime
+from email.message import EmailMessage
+from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException, WebSocket, WebSocketDisconnect, status
+from pydantic import BaseModel, Field
 from starlette.concurrency import run_in_threadpool
 
 from ..config import settings
@@ -282,6 +287,86 @@ def save_intake_capacity_settings(
     """Only the super admin can change daily intake capacity."""
     with SessionLocal() as db:
         return update_capacity_settings(db, payload.daily_limit, payload.accepting)
+
+
+class EncryptedSubmissionEmail(BaseModel):
+    submission_id: str = Field(min_length=36, max_length=36)
+    encrypted_file: dict[str, Any]
+
+
+@router.get("/intake-email-status")
+def intake_email_status(_admin: User = Depends(require_role("super_admin"))):
+    """Report email configuration without exposing SMTP credentials."""
+    return {
+        "configured": bool(
+            settings.GMAIL_ADDRESS
+            and settings.GMAIL_APP_PASSWORD
+            and settings.CUSTOMER_SUBMISSIONS_EMAIL
+        ),
+        "recipient": settings.CUSTOMER_SUBMISSIONS_EMAIL or None,
+    }
+
+
+@router.post("/email-encrypted")
+def email_encrypted_submission(
+    payload: EncryptedSubmissionEmail,
+    _admin: User = Depends(require_role("super_admin")),
+    _rate_limit: None = Depends(rate_limit_dependency("health-email", 10, 3600)),
+):
+    """Email only a browser-encrypted attachment; plaintext health data is never accepted here."""
+    if not (
+        settings.GMAIL_ADDRESS
+        and settings.GMAIL_APP_PASSWORD
+        and settings.CUSTOMER_SUBMISSIONS_EMAIL
+    ):
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Encrypted email forwarding is not configured. The local encrypted download remains available.",
+        )
+
+    encrypted = payload.encrypted_file
+    expected_fields = {"format", "version", "cipher", "kdf", "iterations", "salt", "iv", "ciphertext"}
+    if (
+        set(encrypted.keys()) != expected_fields
+        or encrypted.get("format") != "HM-ENCRYPTED-HEALTH-SUBMISSION"
+        or encrypted.get("cipher") != "AES-256-GCM"
+        or encrypted.get("kdf") != "PBKDF2-SHA256"
+        or not isinstance(encrypted.get("ciphertext"), str)
+    ):
+        raise HTTPException(status_code=422, detail="Only the supported encrypted health-file format can be emailed.")
+
+    attachment = json.dumps(encrypted, separators=(",", ":")).encode("utf-8")
+    if len(attachment) > 3_000_000:
+        raise HTTPException(status_code=413, detail="The encrypted attachment is too large to email.")
+
+    message = EmailMessage()
+    message["Subject"] = "[Health Management] Encrypted submission " + payload.submission_id
+    message["From"] = settings.GMAIL_ADDRESS
+    message["To"] = settings.CUSTOMER_SUBMISSIONS_EMAIL
+    message.set_content(
+        "A browser-encrypted health submission is attached. "
+        "The attachment uses AES-256-GCM encryption. The passphrase is not included "
+        "in this email and must be kept separately. Use the offline Health Management "
+        "decryptor to open the file. This email contains no plaintext health answers."
+    )
+    message.add_attachment(
+        attachment,
+        maintype="application",
+        subtype="json",
+        filename="health-submission-" + payload.submission_id + ".encrypted.json",
+    )
+
+    try:
+        with smtplib.SMTP_SSL("smtp.gmail.com", 465, timeout=20) as server:
+            server.login(settings.GMAIL_ADDRESS, settings.GMAIL_APP_PASSWORD)
+            server.send_message(message)
+    except Exception:
+        raise HTTPException(
+            status_code=status.HTTP_502_BAD_GATEWAY,
+            detail="The encrypted email could not be sent. You can still download the encrypted file locally and retry.",
+        )
+
+    return {"sent": True}
 
 
 @router.post("/generate", response_model=ReportOut, status_code=status.HTTP_200_OK)
