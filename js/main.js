@@ -35,8 +35,8 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     /* --------------------------------
-       Education cascading navigation
-       Menu levels open on click; only final topic links navigate.
+       Education dropdown and Fitness flyout
+       Education opens the five direct subjects; Fitness opens a right-side submenu.
     -------------------------------- */
     const educationDropdown = document.querySelector("nav .dropdown");
     const educationToggle = educationDropdown && educationDropdown.querySelector(":scope > a");
@@ -47,28 +47,21 @@ document.addEventListener("DOMContentLoaded", function () {
         educationToggle.setAttribute("aria-haspopup", "true");
         educationToggle.setAttribute("aria-expanded", "false");
 
+        const closeFitnessFlyout = function () {
+            educationMenu.querySelectorAll(".education-submenu-category.is-open").forEach(function (item) {
+                item.classList.remove("is-open");
+                const trigger = item.querySelector(":scope > a");
+                if (trigger) trigger.setAttribute("aria-expanded", "false");
+            });
+        };
+
         educationToggle.addEventListener("click", function (event) {
             event.preventDefault();
             const isOpen = educationDropdown.classList.toggle("is-open");
             educationToggle.setAttribute("aria-expanded", String(isOpen));
-            if (!isOpen) {
-                educationMenu.querySelectorAll(".education-menu-category.is-open").forEach(function (item) {
-                    item.classList.remove("is-open");
-                    const trigger = item.querySelector(":scope > a");
-                    if (trigger) trigger.setAttribute("aria-expanded", "false");
-                });
-                educationMenu.querySelectorAll(".education-submenu-category.is-open").forEach(function (item) {
-                    item.classList.remove("is-open");
-                    const nestedTrigger = item.querySelector(":scope > a");
-                    if (nestedTrigger) nestedTrigger.setAttribute("aria-expanded", "false");
-                });
-                educationMenu.querySelectorAll(".education-fitness-disclosure[open]").forEach(function (item) {
-                    item.removeAttribute("open");
-                });
-            }
+            if (!isOpen) closeFitnessFlyout();
         });
 
-        // Fitness is a peer item inside the Public Health submenu.
         educationMenu.querySelectorAll(".education-submenu-category > a").forEach(function (trigger) {
             trigger.setAttribute("role", "button");
             trigger.setAttribute("aria-haspopup", "true");
@@ -77,11 +70,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 event.preventDefault();
                 const item = trigger.parentElement;
                 const willOpen = !item.classList.contains("is-open");
-                item.parentElement.querySelectorAll(".education-submenu-category.is-open").forEach(function (other) {
-                    other.classList.remove("is-open");
-                    const otherTrigger = other.querySelector(":scope > a");
-                    if (otherTrigger) otherTrigger.setAttribute("aria-expanded", "false");
-                });
+                closeFitnessFlyout();
                 if (willOpen) {
                     item.classList.add("is-open");
                     trigger.setAttribute("aria-expanded", "true");
@@ -89,45 +78,11 @@ document.addEventListener("DOMContentLoaded", function () {
             });
         });
 
-        educationMenu.querySelectorAll(".education-menu-category > a").forEach(function (trigger) {
-            trigger.setAttribute("role", "button");
-            trigger.setAttribute("aria-haspopup", "true");
-            trigger.setAttribute("aria-expanded", "false");
-            trigger.addEventListener("click", function (event) {
-                event.preventDefault();
-                const category = trigger.parentElement;
-                const willOpen = !category.classList.contains("is-open");
-                educationMenu.querySelectorAll(".education-menu-category.is-open").forEach(function (item) {
-                    item.classList.remove("is-open");
-                    const otherTrigger = item.querySelector(":scope > a");
-                    if (otherTrigger) otherTrigger.setAttribute("aria-expanded", "false");
-                });
-                if (willOpen) {
-                    category.classList.add("is-open");
-                    trigger.setAttribute("aria-expanded", "true");
-                }
-                educationMenu.querySelectorAll(".education-submenu-category.is-open").forEach(function (item) {
-                    item.classList.remove("is-open");
-                    const nestedTrigger = item.querySelector(":scope > a");
-                    if (nestedTrigger) nestedTrigger.setAttribute("aria-expanded", "false");
-                });
-            });
-        });
-
         document.addEventListener("click", function (event) {
             if (!educationDropdown.contains(event.target)) {
                 educationDropdown.classList.remove("is-open");
                 educationToggle.setAttribute("aria-expanded", "false");
-                educationMenu.querySelectorAll(".education-menu-category.is-open").forEach(function (item) {
-                    item.classList.remove("is-open");
-                    const trigger = item.querySelector(":scope > a");
-                    if (trigger) trigger.setAttribute("aria-expanded", "false");
-                });
-                educationMenu.querySelectorAll(".education-submenu-category.is-open").forEach(function (item) {
-                    item.classList.remove("is-open");
-                    const nestedTrigger = item.querySelector(":scope > a");
-                    if (nestedTrigger) nestedTrigger.setAttribute("aria-expanded", "false");
-                });
+                closeFitnessFlyout();
             }
         });
 
@@ -135,16 +90,7 @@ document.addEventListener("DOMContentLoaded", function () {
             if (event.key === "Escape") {
                 educationDropdown.classList.remove("is-open");
                 educationToggle.setAttribute("aria-expanded", "false");
-                educationMenu.querySelectorAll(".education-menu-category.is-open").forEach(function (item) {
-                    item.classList.remove("is-open");
-                    const trigger = item.querySelector(":scope > a");
-                    if (trigger) trigger.setAttribute("aria-expanded", "false");
-                });
-                educationMenu.querySelectorAll(".education-submenu-category.is-open").forEach(function (item) {
-                    item.classList.remove("is-open");
-                    const nestedTrigger = item.querySelector(":scope > a");
-                    if (nestedTrigger) nestedTrigger.setAttribute("aria-expanded", "false");
-                });
+                closeFitnessFlyout();
                 educationToggle.focus();
             }
         });
