@@ -93,3 +93,39 @@ test("sitemap lists public pages and private pages carry noindex metadata", () =
         assert.match(html, /<meta name="robots" content="noindex, nofollow">/, page);
     }
 });
+
+
+test("all visible text inside inline SVG illustrations has translation keys", () => {
+    const illustrationPages = [
+        "index.html",
+        "marketplace.html",
+        "fitness/strength.html",
+        "fitness/control.html",
+        "fitness/power.html"
+    ];
+    const missing = [];
+
+    for (const page of illustrationPages) {
+        const html = fs.readFileSync(path.join(ROOT, page), "utf8");
+        for (const svg of html.matchAll(/<svg\b[\s\S]*?<\/svg>/gi)) {
+            for (const label of svg[0].matchAll(/<(?:text|title|desc)\b([^>]*)>/gi)) {
+                if (!/\bdata-i18n=/.test(label[1])) {
+                    missing.push(page + ": " + label[0]);
+                }
+            }
+        }
+    }
+
+    assert.deepEqual(missing, []);
+});
+
+test("every SVG illustration translation key exists in all supported languages", () => {
+    const translations = fs.readFileSync(path.join(ROOT, "js/i18n/translations.js"), "utf8");
+    const keys = [...new Set([...translations.matchAll(/"(art\.(?:home|market|strength|control|power)\.[^"]+)":/g)].map((match) => match[1]))];
+
+    assert.ok(keys.length > 0, "Expected SVG illustration translation keys");
+    for (const key of keys) {
+        const occurrences = translations.split('"' + key + '":').length - 1;
+        assert.equal(occurrences, 3, key + " must have Chinese, Japanese and Korean translations");
+    }
+});
