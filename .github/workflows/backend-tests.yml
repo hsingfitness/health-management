@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - "backend/**"
+      - "docs/**"
       - "*.html"
       - "legal/**"
       - "assets/**"
@@ -16,6 +17,7 @@ on:
   pull_request:
     paths:
       - "backend/**"
+      - "docs/**"
       - "*.html"
       - "legal/**"
       - "assets/**"
