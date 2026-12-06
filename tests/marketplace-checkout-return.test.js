@@ -33,3 +33,12 @@ test("canceled checkout preserves the cart and removes the pending order credent
     assert.match(marketplace, /checkoutState === "canceled"[\s\S]*?clearPendingOrder\(\)[\s\S]*?checkoutText\("canceled"\)/);
     assert.match(marketplace, /Checkout was canceled\. Your cart has been kept unchanged\./);
 });
+
+
+test("customer order cards display canceled delivery status instead of preparing", () => {
+    assert.match(marketplace, /const deliveryKey = \["shipped","delivered","canceled"\]\.includes\(order\.delivery_status\)/);
+    assert.match(marketplace, /en: \{[^\n]*canceled:"Canceled"/);
+    assert.match(marketplace, /zh: \{[^\n]*canceled:"已取消"/);
+    assert.match(marketplace, /ja: \{[^\n]*canceled:"キャンセル"/);
+    assert.match(marketplace, /ko: \{[^\n]*canceled:"취소됨"/);
+});
