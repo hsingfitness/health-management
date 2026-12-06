@@ -138,7 +138,8 @@ test("education and fitness pathway pages expose click-driven menu levels and th
  for(const page of ["index.html","marketplace.html","contact.html","signup.html","fitness/strength.html","fitness/control.html","fitness/power.html"]){
   const html=fs.readFileSync(path.join(ROOT,page),"utf8");
   assert.match(html,/data-i18n="nav\.education"/,page);
-  assert.match(html,/class="education-fitness-disclosure"/,page);
+  assert.match(html,/class="education-submenu-category"/,page);
+  assert.match(html,/class="education-submenu-flyout"/,page);
   for(const key of ["nav.strength","nav.control","nav.power"]) assert.match(html,new RegExp('data-i18n="'+key+'"'),page+" must expose "+key);
   assert.doesNotMatch(html,/data-i18n="nav\.fitnessOverview"/,page+" must not add Fitness overview as a fourth dropdown choice");
  }
@@ -146,6 +147,8 @@ test("education and fitness pathway pages expose click-driven menu levels and th
  assert.match(main,/education-menu-category > a/);
  assert.match(main,/event\.preventDefault\(\)/);
  assert.match(main,/category\.classList\.add\("is-open"\)/);
+ assert.match(main,/education-submenu-category > a/);
+ assert.match(main,/item\.classList\.add\("is-open"\)/);
  assert.match(main,/Keep the mobile navigation open while the user moves through menu levels/);
 });
 
