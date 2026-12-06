@@ -217,3 +217,40 @@ connection works. The root `/` endpoint is only a lightweight process
 check. As of the latest Render service inspection, the service's
 `healthCheckPath` setting is blank; do not assume Render is monitoring
 database connectivity until that setting is configured and verified.
+
+
+## Education paid membership (December 2026)
+
+Education is a separate recurring membership. It does not reuse the one-off
+assessment `users.plan` field and does not change Marketplace checkout.
+
+- Public GitHub Pages files contain only access shells. Full Education and
+  Fitness page HTML is stored in Supabase's private `private.education_content`
+  schema and returned by the API only after an active-membership check.
+- `public.education_memberships` stores Stripe customer/subscription IDs,
+  status, paid-through date, cancellation-at-period-end and a payment-risk flag.
+  Browser roles have no table grants; RLS is enabled.
+- Add `EDUCATION_STRIPE_PRICE_ID` to the existing Render service. It must be an
+  active recurring AUD Stripe Price, not a Payment Link or one-time Price.
+  Checkout remains disabled until both `STRIPE_SECRET_KEY` and this Price ID
+  are configured.
+- Configure the existing webhook endpoint
+  `https://health-management-llck.onrender.com/api/payments/webhook` for
+  `checkout.session.completed`, `customer.subscription.created`,
+  `customer.subscription.updated`, `customer.subscription.deleted`,
+  `invoice.paid`, `invoice.payment_failed`, `charge.dispute.created`,
+  `charge.refunded`, and `radar.early_fraud_warning.created`.
+  Keep its signing secret in `STRIPE_WEBHOOK_SECRET`.
+- Configure Stripe Customer Portal in the Dashboard before members use
+  self-service subscription management.
+- Confirm Australian GST registration and tax treatment before selling.
+  Automatic tax is deliberately not enabled because the applicable
+  registration and product tax classification must be verified first.
+- Supabase migrations `20261206082319` and `20261206082410` are applied to
+  the existing project. The five current page bodies and their zh/ja/ko
+  translations are stored in the private content table.
+
+Important limitation: these pages were previously published in a public
+GitHub repository. Replacing the current files prevents future direct access
+through the live site and API without membership, but cannot retract copies,
+browser/search-engine caches, or content in earlier public Git history.
