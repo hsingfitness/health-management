@@ -231,3 +231,19 @@ test("homepage declares a canonical URL and complete social preview metadata", (
  assert.ok(html.includes('<meta name="twitter:title" content="Health Management | Everyday Health, Explained">'));
  assert.ok(html.includes('<meta name="twitter:description" content="Practical health education across nutrition, sleep, movement and everyday environments.">'));
 });
+
+test("public assessment, marketplace and contact pages have canonical and social metadata", () => {
+ const pages = [
+  ["assessment.html", "assessment.html", "One-off Health Information | Health Management"],
+  ["marketplace.html", "marketplace.html", "Marketplace | Health Management"],
+  ["contact.html", "contact.html", "Contact | Health Management"]
+ ];
+ for (const [file, slug, title] of pages) {
+  const html = fs.readFileSync(path.join(ROOT, file), "utf8");
+  const url = "https://hsingfitness.github.io/health-management/" + slug;
+  assert.ok(html.includes('<link rel="canonical" href="' + url + '">'), file + " canonical URL");
+  assert.ok(html.includes('<meta property="og:url" content="' + url + '">'), file + " Open Graph URL");
+  assert.ok(html.includes('<meta name="twitter:title" content="' + title + '">'), file + " Twitter title");
+  assert.match(html, /<meta name="twitter:description" content="[^"]+">/, file + " Twitter description");
+ }
+});
