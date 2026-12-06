@@ -63,6 +63,27 @@ document.addEventListener("DOMContentLoaded", function () {
             }
         });
 
+        // Fitness is a peer item inside the Public Health submenu.
+        educationMenu.querySelectorAll(".education-submenu-category > a").forEach(function (trigger) {
+            trigger.setAttribute("role", "button");
+            trigger.setAttribute("aria-haspopup", "true");
+            trigger.setAttribute("aria-expanded", "false");
+            trigger.addEventListener("click", function (event) {
+                event.preventDefault();
+                const item = trigger.parentElement;
+                const willOpen = !item.classList.contains("is-open");
+                item.parentElement.querySelectorAll(".education-submenu-category.is-open").forEach(function (other) {
+                    other.classList.remove("is-open");
+                    const otherTrigger = other.querySelector(":scope > a");
+                    if (otherTrigger) otherTrigger.setAttribute("aria-expanded", "false");
+                });
+                if (willOpen) {
+                    item.classList.add("is-open");
+                    trigger.setAttribute("aria-expanded", "true");
+                }
+            });
+        });
+
         educationMenu.querySelectorAll(".education-menu-category > a").forEach(function (trigger) {
             trigger.setAttribute("role", "button");
             trigger.setAttribute("aria-haspopup", "true");
@@ -80,6 +101,11 @@ document.addEventListener("DOMContentLoaded", function () {
                     category.classList.add("is-open");
                     trigger.setAttribute("aria-expanded", "true");
                 }
+                educationMenu.querySelectorAll(".education-submenu-category.is-open").forEach(function (item) {
+                    item.classList.remove("is-open");
+                    const nestedTrigger = item.querySelector(":scope > a");
+                    if (nestedTrigger) nestedTrigger.setAttribute("aria-expanded", "false");
+                });
             });
         });
 
