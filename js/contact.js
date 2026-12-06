@@ -38,8 +38,11 @@ document.addEventListener("DOMContentLoaded", function () {
         if (!messageBox) {
             messageBox = document.createElement("div");
             messageBox.className = "form-message";
+            messageBox.setAttribute("aria-atomic", "true");
             contactForm.appendChild(messageBox);
         }
+        messageBox.setAttribute("role", type === "error" ? "alert" : "status");
+        messageBox.setAttribute("aria-live", type === "error" ? "assertive" : "polite");
         messageBox.textContent = text;
         messageBox.className = "form-message " + type;
     }
