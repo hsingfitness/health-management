@@ -171,6 +171,12 @@ document.addEventListener("DOMContentLoaded", function () {
 
         mainNav.querySelectorAll("a").forEach(function (link) {
             link.addEventListener("click", function () {
+                // Keep the mobile navigation open while the user moves through menu levels.
+                if (link.matches("nav .dropdown > a") ||
+                    (link.parentElement && link.parentElement.classList.contains("education-menu-category"))) {
+                    return;
+                }
+                // Close only after a final topic link is selected.
                 mainNav.classList.remove("nav-open");
                 navToggle.setAttribute("aria-expanded", "false");
             });
