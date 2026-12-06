@@ -168,6 +168,10 @@ document.addEventListener("DOMContentLoaded", function () {
     const mainNav = document.querySelector("header nav");
 
     if (navToggle && mainNav) {
+        // Connect the menu button to the navigation landmark for assistive technology.
+        mainNav.id = mainNav.id || "primary-navigation";
+        navToggle.setAttribute("aria-controls", mainNav.id);
+
         navToggle.addEventListener("click", function () {
             const isOpen = mainNav.classList.toggle("nav-open");
             navToggle.setAttribute("aria-expanded", String(isOpen));
@@ -191,6 +195,13 @@ document.addEventListener("DOMContentLoaded", function () {
             if (mainNav.contains(event.target) || navToggle.contains(event.target)) return;
             mainNav.classList.remove("nav-open");
             navToggle.setAttribute("aria-expanded", "false");
+        });
+
+        document.addEventListener("keydown", function (event) {
+            if (event.key !== "Escape" || !mainNav.classList.contains("nav-open")) return;
+            mainNav.classList.remove("nav-open");
+            navToggle.setAttribute("aria-expanded", "false");
+            navToggle.focus();
         });
     }
 
