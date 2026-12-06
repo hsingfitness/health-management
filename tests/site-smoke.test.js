@@ -129,3 +129,15 @@ test("every SVG illustration translation key exists in all supported languages",
         assert.equal(occurrences, 3, key + " must have Chinese, Japanese and Korean translations");
     }
 });
+
+test("education and fitness pathway pages exist and expose the three fitness foundations", () => {
+ const education=fs.readFileSync(path.join(ROOT,"education.html"),"utf8");
+ const fitness=fs.readFileSync(path.join(ROOT,"fitness/index.html"),"utf8");
+ assert.match(education,/href="fitness\/index\.html"/);
+ for(const target of ["strength.html","control.html","power.html"]) assert.match(fitness,new RegExp('href="'+target+'"'));
+ for(const page of ["index.html","marketplace.html","contact.html","fitness/strength.html","fitness/control.html","fitness/power.html"]){
+  const html=fs.readFileSync(path.join(ROOT,page),"utf8");
+  assert.match(html,/data-i18n="nav\.education"/,page);
+  assert.match(html,/data-i18n="nav\.fitnessOverview"/,page);
+ }
+});
