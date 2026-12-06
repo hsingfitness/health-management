@@ -121,7 +121,7 @@ test("all visible text inside inline SVG illustrations has translation keys", ()
 
 test("every SVG illustration translation key exists in all supported languages", () => {
     const translations = fs.readFileSync(path.join(ROOT, "js/i18n/translations.js"), "utf8");
-    const keys = [...new Set([...translations.matchAll(/"(art\\.(?:home|market|strength|control|power)\\.[^"]+)":/g)].map((match) => match[1]))];
+    const keys = [...new Set([...translations.matchAll(/"(art\.(?:home|market|strength|control|power)\.[^"]+)":/g)].map((match) => match[1]))];
 
     assert.ok(keys.length > 0, "Expected SVG illustration translation keys");
     for (const key of keys) {
