@@ -278,6 +278,7 @@ test("contact page uses a single semantic level-one page heading", () => {
 });
 
 
+
 test("public pages have one main heading, descriptive image alternatives and working local links", () => {
  const pages = [
   "404.html",
