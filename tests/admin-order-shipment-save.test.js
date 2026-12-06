@@ -27,13 +27,13 @@ test("customer shipment email is a manual email-app draft, never an automatic se
     assert.match(adminJs, /admin-customer-update-btn/);
     assert.match(adminJs, /window\.location\.href = mailto/);
     assert.match(adminJs, /Email draft opened in your email app\. Review it before sending\./);
-    assert.match(adminJs, /encodeURIComponent\\(email\\)/);
+    assert.match(adminJs, /encodeURIComponent\(email\)/);
     assert.match(adminJs, /parsed\.protocol === "https:"/);
-    assert.doesNotMatch(adminJs, /fetch\\([^)]*customer.*email/i);
+    assert.doesNotMatch(adminJs, /fetch\([^)]*customer.*email/i);
 });
 
 test("customer email draft is unavailable without a customer email or shipment status", () => {
-    assert.match(adminJs, /\["shipped", "delivered"\]\.includes\\(o\.delivery_status\\)/);
+    assert.match(adminJs, /\["shipped", "delivered"\]\.includes\(o\.delivery_status\)/);
     assert.match(adminJs, /typeof o\.customer_email === "string"/);
     assert.match(adminJs, /emailButton\.disabled = !canPrepare/);
 });
