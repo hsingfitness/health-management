@@ -146,7 +146,7 @@ test("Education dropdown shows five direct subjects and Fitness opens three righ
  }
  const main = fs.readFileSync(path.join(ROOT,"js/main.js"),"utf8");
  assert.match(main,/education-submenu-category > a/);
- assert.match(main,/item.classList.add("is-open")/);
+ assert.match(main,/item\\.classList\\.add\\("is-open"\\)/);
  assert.match(main,/closeFitnessFlyout/);
  assert.doesNotMatch(main,/education-menu-category > a/);
  assert.match(main,/Keep the mobile navigation open while the user moves through menu levels/);
