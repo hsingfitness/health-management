@@ -28,7 +28,8 @@ test("customer shipment email is a manual email-app draft, never an automatic se
     assert.match(adminJs, /window\.location\.href = mailto/);
     assert.match(adminJs, /Email draft opened in your email app\. Review it before sending\./);
     assert.match(adminJs, /encodeURIComponent\(email\)/);
-    assert.match(adminJs, /parsed\.protocol === "https:"/);\n    assert.match(adminJs, /!parsed\.username && !parsed\.password/);
+    assert.match(adminJs, /parsed\.protocol === "https:"/);
+    assert.match(adminJs, /!parsed\.username && !parsed\.password/);
     assert.doesNotMatch(adminJs, /fetch\([^)]*customer.*email/i);
 });
 
