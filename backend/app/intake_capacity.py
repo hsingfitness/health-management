@@ -22,7 +22,7 @@ class IntakeCapacitySettings(Base):
     id = Column(Integer, primary_key=True)
     daily_limit = Column(Integer, nullable=False, server_default="10")
     accepting = Column(Boolean, nullable=False, server_default=text("TRUE"))
-    updated_at = Column(DateTime, nullable=False, default=datetime.utcnow, onupdate=datetime.utcnow)
+    updated_at = Column(DateTime, nullable=False, server_default=text("CURRENT_TIMESTAMP"), default=datetime.utcnow, onupdate=datetime.utcnow)
 
 
 class IntakeDailyCount(Base):
