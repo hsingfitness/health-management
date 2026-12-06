@@ -188,3 +188,25 @@ test("admin operator tools provide searchable staff records and visible permissi
  assert.match(script, /admin\.operator\.saveFailed/);
  assert.match(script, /box\.disabled = true/);
 });
+
+
+test("Education presents the six connected prevention and health learning pillars", () => {
+ const html = fs.readFileSync(path.join(ROOT, "education.html"), "utf8");
+ const translations = fs.readFileSync(path.join(ROOT, "js/i18n/translations.js"), "utf8");
+ const keys = [
+  "education.publicHealth.title",
+  "education.foodSafety.title",
+  "education.oral.title",
+  "education.detox.title",
+  "education.fitness.title",
+  "education.nutrition.title",
+  "education.foundation.title",
+  "education.foundation.body"
+ ];
+ for (const key of keys) {
+  assert.match(html, new RegExp('data-i18n="' + key.replaceAll(".", "\\\\.") + '"'), key + " is used on Education");
+  assert.equal(translations.split(JSON.stringify(key) + ":").length - 1, 3, key + " must be translated into Chinese, Japanese and Korean");
+ }
+ assert.match(html, /liver, kidneys, lungs and digestive system/);
+ assert.match(html, /water activity, time, temperature, handling, cooling and storage/);
+});
