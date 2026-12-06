@@ -46,6 +46,16 @@ function renderAssessmentResult(report) {
                 : "Generated from what you described. Not a medical diagnosis.";
     }
 
+    const coverageList = document.getElementById("result-information-coverage");
+    if (coverageList) {
+        coverageList.replaceChildren();
+        (Array.isArray(report.information_coverage) ? report.information_coverage : []).forEach((item) => {
+            const li = document.createElement("li");
+            li.textContent = item;
+            coverageList.appendChild(li);
+        });
+    }
+
     const list = document.getElementById("result-recommendations");
     list.innerHTML = "";
     report.recommendations.forEach((tip) => {
