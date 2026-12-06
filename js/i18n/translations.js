@@ -29,101 +29,101 @@ window.I18N = {
         "nav.myAssessments": "我的评估",
         "nav.myOrders": "我的订单",
         "nav.admin": "管理后台",
-        "fitness.strength.heroTitle": "增肌塑形",
-        "fitness.strength.heroSubtitle": "为日常生活建立力量。",
-        "fitness.strength.heroBody": "通过有效的训练、合理的营养和持续的恢复，增长精瘦肌肉。",
-        "fitness.strength.whyTitle": "为什么要增肌？",
-        "fitness.strength.whyBody": "力量训练可以提高肌肉力量，支持日常活动。通过适当的训练安排和恢复，也有助于长期身体功能与骨骼健康。",
-        "fitness.strength.benefitsTitle": "益处",
-        "fitness.strength.benefit1": "增加肌肉量",
-        "fitness.strength.benefit2": "改善身体成分",
-        "fitness.strength.benefit3": "提高日常身体能力",
-        "fitness.strength.benefit4": "增强力量",
-        "fitness.strength.benefit5": "增强动作信心",
-        "fitness.strength.benefit6": "支持骨骼健康",
-        "fitness.strength.exercisesTitle": "核心训练动作",
-        "fitness.strength.exercise1": "深蹲",
-        "fitness.strength.exercise2": "卧推",
-        "fitness.strength.exercise3": "硬拉",
-        "fitness.strength.exercise4": "引体向上",
-        "fitness.strength.exercise5": "过头推举",
-        "fitness.strength.exercise6": "划船",
-        "fitness.strength.essentialsTitle": "增肌要点",
-        "fitness.strength.essential1": "坚持规律训练",
-        "fitness.strength.essential2": "采用渐进式超负荷",
-        "fitness.strength.essential3": "摄入充足蛋白质",
-        "fitness.strength.essential4": "重视恢复",
-        "fitness.strength.essential5": "保证充足睡眠并重视恢复",
-        "fitness.strength.ctaTitle": "今天就开始增肌",
-        "fitness.strength.ctaBody": "从可承受的负荷开始，先掌握动作技术，再逐步增加训练量。选择适合自身经验、器材和当前能力的动作。",
-        "fitness.control.heroTitle": "培养动作控制能力",
-        "fitness.control.heroSubtitle": "平衡 · 协调 · 身体觉察",
-        "fitness.control.heroBody": "通过受控动作、循序渐进的练习和适当恢复，培养平衡、协调与身体觉察能力。",
-        "fitness.control.whyTitle": "为什么动作控制很重要？",
-        "fitness.control.whyBody": "动作控制帮助我们组织姿势、平衡与协调动作。它依赖感觉反馈、注意力和神经系统，根据不断变化的要求调整动作。",
-        "fitness.control.benefitsTitle": "益处",
-        "fitness.control.benefit1": "培养稳定的平衡能力",
-        "fitness.control.benefit2": "提高身体觉察",
-        "fitness.control.benefit3": "协调全身动作",
-        "fitness.control.benefit4": "练习受控重心转移",
-        "fitness.control.benefit5": "提升动作信心",
-        "fitness.control.benefit6": "建立可重复的动作技能",
-        "fitness.control.waysTitle": "动作控制练习方法",
-        "fitness.control.way1": "单腿平衡练习",
-        "fitness.control.way2": "受控力量练习",
-        "fitness.control.way3": "关节活动度练习",
-        "fitness.control.way4": "留出恢复时间",
-        "fitness.control.way5": "选择稳定、安全的练习环境",
-        "fitness.control.way6": "打断长时间静坐",
-        "fitness.control.habitsTitle": "练习原则",
-        "fitness.control.habit1": "以可承受的水平规律练习",
-        "fitness.control.habit2": "循序渐进",
-        "fitness.control.habit3": "重视睡眠与恢复",
-        "fitness.control.habit4": "专注动作技术",
-        "fitness.control.habit5": "若出现疼痛或头晕，应停止练习",
-        "fitness.control.ctaTitle": "通过持续练习培养控制力",
-        "fitness.control.ctaBody": "从简单、稳定的动作开始。只有在动作控制稳定后才逐步增加难度。若存在健康问题，平衡训练不能替代专业评估或康复治疗。",
-        "fitness.power.heroTitle": "释放您的爆发力",
-        "fitness.power.heroBody": "将力量转化为速度、爆发力与高水平的运动表现。",
-        "fitness.power.whatTitle": "什么是爆发力？",
-        "fitness.power.whatBody1": "爆发力是指快速产生力量的能力，它结合了力量与速度，从而产生爆发性的动作。",
-        "fitness.power.whatBody2": "从跳跃、冲刺到格斗与各类运动，爆发力决定了身体产生动作的效率。",
-        "fitness.power.scienceTitle": "爆发力的科学原理",
-        "fitness.power.scienceIntro": "爆发力取决于两个主要因素：",
-        "fitness.power.factor1": "力量输出（力量）",
-        "fitness.power.factor2": "动作速度（速度）",
-        "fitness.power.scienceBody": "提升爆发力需要训练神经系统，使其能在保持控制的同时快速产生力量。",
-        "fitness.power.methodsTitle": "爆发力训练方法",
-        "fitness.power.method1Title": "增强式训练",
-        "fitness.power.method1Body": "跳跃、蹦跳等训练动作能提升快速产生力量的能力。",
-        "fitness.power.method2Title": "爆发性力量训练",
-        "fitness.power.method2Body": "带阻力的快速动作能培养以高速施加力量的能力。",
-        "fitness.power.method3Title": "速度训练",
-        "fitness.power.method3Body": "冲刺、加速训练与反应训练能提升动作速度。",
-        "fitness.power.method4Title": "动态动作训练",
-        "fitness.power.method4Body": "旋转动作、投掷与运动专项训练能提升全身协调性。",
-        "fitness.power.exercisesTitle": "爆发力训练动作",
-        "fitness.power.exercise1": "跳跃深蹲",
-        "fitness.power.exercise2": "药球抛掷",
-        "fitness.power.exercise3": "壶铃摆荡",
-        "fitness.power.exercise4": "奥林匹克举重变式",
-        "fitness.power.exercise5": "冲刺间歇训练",
-        "fitness.power.exercise6": "爆发式俯卧撑",
-        "fitness.power.benefitsTitle": "爆发力训练的益处",
-        "fitness.power.benefit1": "提升运动表现",
-        "fitness.power.benefit2": "改善反应速度",
-        "fitness.power.benefit3": "增强协调性",
-        "fitness.power.benefit4": "培养爆发性动作能力",
-        "fitness.power.benefit5": "提升功能性能力",
-        "fitness.power.benefit6": "支持健康衰老",
-        "fitness.power.philosophyTitle": "力量 + 控制 = 爆发力",
-        "fitness.power.philosophyBody": "真正的爆发力并非仅来自力量，它需要坚实的基础、精准的控制，以及在恰当时机释放力量的能力。",
-        "fitness.power.progressionIntro": "力量-控制-爆发力体系遵循简单的进阶路径：",
-        "fitness.power.progression1": "建立力量",
-        "fitness.power.progression2": "培养控制力",
-        "fitness.power.progression3": "释放爆发力",
-        "fitness.power.ctaTitle": "培养您的爆发力",
-        "fitness.power.ctaBody": "先建立力量基础。使用适当负荷练习技术，循序渐进；复杂举重动作应在合格教练指导下进行。如动作引起疼痛或头晕，应停止练习。",
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
         "fitness.contactCta": "联系我们了解更多",
         "legal.disclaimer.title": "免责声明",
         "legal.disclaimer.p1": "本平台仅提供一般性的健康与保健信息。",
@@ -282,42 +282,42 @@ window.I18N = {
         "art.market.title": "均衡的日常营养食物",
         "art.market.desc": "一碗精心搭配的谷物、彩色蔬菜、豆类、种子和绿叶蔬菜，体现实用的饮食选择。",
         "art.market.tag": "天然食物 · 实用选择",
-        "art.strength.title": "有控制的阻力力量训练",
-        "art.strength.desc": "运动者以稳定的前蹲姿势握住杠铃，图示强调身体对齐和阻力控制。",
-        "art.strength.tag": "控制负荷 · 稳定姿势",
-        "art.control.title": "平衡、协调与身体控制",
-        "art.control.desc": "人物单腿站立并伸展双臂，周围的同心圆象征稳定性和本体感觉。",
-        "art.control.tag": "平衡 · 协调 · 控制",
-        "art.power.title": "动态运动与运动爆发力",
-        "art.power.desc": "跑步者向前加速，运动轨迹和方向弧线代表速度与力量输出。",
-        "art.power.tag": "加速 · 力量 · 速度",
-        "path.stage1": "第一阶段",
-        "path.stage2": "第二阶段",
+
+
+
+
+
+
+
+
+
+
+
         "education.title": "教育",
-        "education.intro": "通过系统化的学科课程，建立清晰的健康知识体系。",
+
         "education.card1.title": "理解人体系统",
         "education.card1.body": "学习健康、人体系统、运动、恢复与日常习惯的基础知识。",
         "education.next": "进入健身",
         "education.card2.title": "把知识连接到实践",
         "education.card2.body": "运用清晰的原则，逐步建立明智、可持续的训练方式。",
-        "fitness.overview.title": "健身",
-        "fitness.overview.intro": "通过三个相互关联的基础能力发展身体素质：力量、控制与爆发力。",
-        "fitness.overview.strength": "发展产生并持续输出力量的能力。",
-        "fitness.overview.control": "改善平衡、协调、姿势与动作质量。",
-        "fitness.overview.power": "发展快速而有效地产生力量的能力。",
-        "fitness.explore": "了解更多",
-        "fitness.backEducation": "← 返回教育",
-        "education.paidAccess": "付费学习",
-        "education.paidCourse": "付费课程",
-        "education.explore": "查看课程",
+
+
+
+
+
+
+
+
+
+
         "education.fitness.title": "健身",
-        "education.fitness.body": "学习身体能力的基础：力量、动作控制与爆发力。",
+
         "education.nutrition.title": "营养学",
-        "education.nutrition.body": "了解营养素、食物选择、消化与新陈代谢。",
+
         "education.biology.title": "人体生物学",
         "education.biology.body": "探索细胞、器官以及调节人体的各个系统。",
         "education.foodSafety.title": "食品安全",
-        "education.foodSafety.body": "学习微生物、时间、温度和操作方式如何影响食品安全。",
+
         "education.recovery.title": "睡眠与恢复",
         "education.recovery.body": "了解睡眠、恢复以及人体的日常调节。",
         "education.systems.title": "健康系统",
@@ -434,11 +434,11 @@ window.I18N = {
         "education.nav.technology": "健康技术与系统",
         "education.nav.research": "科学研究与证据",
         "education.publicHealth.title": "公共卫生与预防框架",
-        "education.publicHealth.body": "从个人与社区层面理解预防：风险因素、早期干预、健康素养与循证公共卫生。",
+
         "education.oral.title": "口腔健康管理",
-        "education.oral.body": "学习口腔卫生、牙齿与牙龈健康、口腔微生物群、营养，以及口腔健康与全身健康的联系。",
+
         "education.detox.title": "体内清除与解毒机制",
-        "education.detox.body": "理解肝脏、肾脏、肺和消化系统如何处理、转化并排出物质，以及哪些解毒说法有科学证据支持。",
+
         "education.foundation.eyebrow": "学习方法",
         "education.foundation.title": "一个相互连接的健康框架",
         "education.foundation.body": "学习科学原理，理解作用机制，应用实际控制方法，并持续评估结果。人体生物学、睡眠与恢复将贯穿这六大学习领域。",
@@ -467,101 +467,101 @@ window.I18N = {
         "nav.myAssessments": "マイ評価",
         "nav.myOrders": "マイ注文",
         "nav.admin": "管理ダッシュボード",
-        "fitness.strength.heroTitle": "筋肉をつける",
-        "fitness.strength.heroSubtitle": "日常生活のための筋力をつくる。",
-        "fitness.strength.heroBody": "効果的なトレーニング、適切な栄養、そして継続的な回復を通じて、引き締まった筋肉を育てましょう。",
-        "fitness.strength.whyTitle": "なぜ筋肉をつけるのか？",
-        "fitness.strength.whyBody": "筋力トレーニングは筋力を高め、日常活動を支えます。適切なプログラムと回復により、長期的な身体機能や骨の健康にも役立つ可能性があります。",
-        "fitness.strength.benefitsTitle": "メリット",
-        "fitness.strength.benefit1": "筋肉量の増加",
-        "fitness.strength.benefit2": "体組成の改善",
-        "fitness.strength.benefit3": "日常の身体能力を高める",
-        "fitness.strength.benefit4": "筋力の向上",
-        "fitness.strength.benefit5": "動作への自信を支える",
-        "fitness.strength.benefit6": "骨の健康をサポート",
-        "fitness.strength.exercisesTitle": "主要なエクササイズ",
-        "fitness.strength.exercise1": "スクワット",
-        "fitness.strength.exercise2": "ベンチプレス",
-        "fitness.strength.exercise3": "デッドリフト",
-        "fitness.strength.exercise4": "懸垂",
-        "fitness.strength.exercise5": "オーバーヘッドプレス",
-        "fitness.strength.exercise6": "ロウイング",
-        "fitness.strength.essentialsTitle": "筋肉づくりの要点",
-        "fitness.strength.essential1": "継続的にトレーニングする",
-        "fitness.strength.essential2": "漸進的過負荷を活用する",
-        "fitness.strength.essential3": "十分なタンパク質を摂取する",
-        "fitness.strength.essential4": "回復を優先する",
-        "fitness.strength.essential5": "十分な睡眠と回復を確保する",
-        "fitness.strength.ctaTitle": "今日から始めよう",
-        "fitness.strength.ctaBody": "無理のない負荷から始め、正しいフォームを学び、段階的に進めましょう。経験、器具、現在の能力に合ったエクササイズを選んでください。",
-        "fitness.control.heroTitle": "動作コントロールを高める",
-        "fitness.control.heroSubtitle": "バランス・協調性・身体認識",
-        "fitness.control.heroBody": "コントロールされた動き、段階的な練習、適切な回復を通じて、バランス、協調性、身体認識を養います。",
-        "fitness.control.whyTitle": "なぜ動作コントロールが重要なのか",
-        "fitness.control.whyBody": "動作コントロールは姿勢、バランス、協調した動きを整えるのに役立ちます。感覚フィードバック、注意、神経系を使い、変化する要求に合わせて動きを調整します。",
-        "fitness.control.benefitsTitle": "メリット",
-        "fitness.control.benefit1": "安定したバランスを養う",
-        "fitness.control.benefit2": "身体認識を高める",
-        "fitness.control.benefit3": "全身の動きを協調させる",
-        "fitness.control.benefit4": "重心移動をコントロールする",
-        "fitness.control.benefit5": "動作への自信を高める",
-        "fitness.control.benefit6": "再現できる動作スキルを育てる",
-        "fitness.control.waysTitle": "動作コントロールの練習方法",
-        "fitness.control.way1": "片脚バランス練習",
-        "fitness.control.way2": "コントロールされた筋力運動",
-        "fitness.control.way3": "関節可動域とモビリティ",
-        "fitness.control.way4": "回復の時間を確保する",
-        "fitness.control.way5": "安定した安全な練習環境を選ぶ",
-        "fitness.control.way6": "長時間の座位を中断する",
-        "fitness.control.habitsTitle": "練習の原則",
-        "fitness.control.habit1": "無理のないレベルで継続する",
-        "fitness.control.habit2": "段階的に進める",
-        "fitness.control.habit3": "睡眠と回復を優先する",
-        "fitness.control.habit4": "動作の技術に集中する",
-        "fitness.control.habit5": "痛みやめまいがあれば中止する",
-        "fitness.control.ctaTitle": "継続的な練習でコントロールを養う",
-        "fitness.control.ctaBody": "簡単で安定した動きから始めましょう。コントロールが安定してから難易度を上げてください。健康上の問題がある場合、バランストレーニングは専門家による評価やリハビリテーションの代わりにはなりません。",
-        "fitness.power.heroTitle": "パワーを解放しよう",
-        "fitness.power.heroBody": "筋力をスピード、爆発力、そして高いパフォーマンスの動きへと変えましょう。",
-        "fitness.power.whatTitle": "パワーとは？",
-        "fitness.power.whatBody1": "パワーとは、素早く力を発揮する能力のことです。筋力とスピードを組み合わせることで、爆発的な動きが生まれます。",
-        "fitness.power.whatBody2": "ジャンプやスプリントから格闘技、スポーツまで、パワーは体がどれだけ効率的に動きを生み出せるかを左右します。",
-        "fitness.power.scienceTitle": "パワーの科学",
-        "fitness.power.scienceIntro": "パワーは主に2つの要素によって決まります：",
-        "fitness.power.factor1": "力の発揮（筋力）",
-        "fitness.power.factor2": "動作速度（スピード）",
-        "fitness.power.scienceBody": "パワーを高めるには、コントロールを保ちながら素早く力を発揮できるよう神経系を鍛える必要があります。",
-        "fitness.power.methodsTitle": "パワートレーニングの方法",
-        "fitness.power.method1Title": "プライオメトリックトレーニング",
-        "fitness.power.method1Body": "ジャンプやバウンドなどのエクササイズは、素早く力を発揮する能力を高めます。",
-        "fitness.power.method2Title": "爆発的筋力トレーニング",
-        "fitness.power.method2Body": "負荷をかけた素早い動きは、高速で力を発揮する能力を養います。",
-        "fitness.power.method3Title": "スピードトレーニング",
-        "fitness.power.method3Body": "スプリント、加速ドリル、反応トレーニングは動作速度を高めます。",
-        "fitness.power.method4Title": "ダイナミックムーブメント",
-        "fitness.power.method4Body": "回旋動作、投擲、アスレチックドリルは全身の協調性を高めます。",
-        "fitness.power.exercisesTitle": "パワーエクササイズ",
-        "fitness.power.exercise1": "ジャンプスクワット",
-        "fitness.power.exercise2": "メディシンボールスロー",
-        "fitness.power.exercise3": "ケトルベルスイング",
-        "fitness.power.exercise4": "オリンピックリフティングのバリエーション",
-        "fitness.power.exercise5": "スプリントインターバル",
-        "fitness.power.exercise6": "爆発的プッシュアップ",
-        "fitness.power.benefitsTitle": "パワートレーニングのメリット",
-        "fitness.power.benefit1": "運動能力の向上",
-        "fitness.power.benefit2": "反応速度の改善",
-        "fitness.power.benefit3": "協調性の向上",
-        "fitness.power.benefit4": "爆発的な動きの習得",
-        "fitness.power.benefit5": "機能的能力の向上",
-        "fitness.power.benefit6": "健やかな加齢をサポート",
-        "fitness.power.philosophyTitle": "筋力 + コントロール = パワー",
-        "fitness.power.philosophyBody": "真のパワーは筋力だけから生まれるものではありません。強固な土台、正確なコントロール、そして適切な瞬間に力を発揮する能力が必要です。",
-        "fitness.power.progressionIntro": "ストレングス・コントロール・パワーシステムは、シンプルな段階を踏みます：",
-        "fitness.power.progression1": "筋力を築く",
-        "fitness.power.progression2": "コントロールを養う",
-        "fitness.power.progression3": "パワーを発揮する",
-        "fitness.power.ctaTitle": "あなたのパワーを育てよう",
-        "fitness.power.ctaBody": "まず筋力の基礎をつくりましょう。無理のない負荷で技術を練習し、段階的に進めてください。複雑なリフティングは有資格コーチの指導を受け、痛みやめまいがあれば中止してください。",
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
         "fitness.contactCta": "詳しくはお問い合わせください",
         "legal.disclaimer.title": "免責事項",
         "legal.disclaimer.p1": "本プラットフォームは一般的な健康およびウェルネス情報のみを提供します。",
@@ -720,42 +720,42 @@ window.I18N = {
         "art.market.title": "毎日のバランスのよい食事",
         "art.market.desc": "穀物、色とりどりの野菜、豆類、種子、葉物野菜を盛り合わせた、実践的な食事選択を表すボウルです。",
         "art.market.tag": "自然な食品 · 実践的な選択",
-        "art.strength.title": "負荷をコントロールする筋力トレーニング",
-        "art.strength.desc": "姿勢と負荷のコントロールを示す、安定したフロントスクワット姿勢でバーベルを持つ選手のイラストです。",
-        "art.strength.tag": "負荷の制御 · 安定したフォーム",
-        "art.control.title": "バランス、協調性、身体のコントロール",
-        "art.control.desc": "両腕を広げて片脚でバランスを取る人物と、安定性や固有受容感覚を表す同心円です。",
-        "art.control.tag": "バランス · 協調性 · コントロール",
-        "art.power.title": "動きと運動パワー",
-        "art.power.desc": "前方へ加速するランナーと、速度や力の発揮を表す動きの軌跡や方向線です。",
-        "art.power.tag": "加速 · 力 · 速度",
-        "path.stage1": "ステージ 1",
-        "path.stage2": "ステージ 2",
+
+
+
+
+
+
+
+
+
+
+
         "education.title": "教育",
-        "education.intro": "分野別の体系的な学習を通じて、健康への理解を深めます。",
+
         "education.card1.title": "身体システムを理解する",
         "education.card1.body": "健康、身体システム、運動、回復、日常習慣の基礎を学びます。",
         "education.next": "フィットネスへ進む",
         "education.card2.title": "知識を実践につなげる",
         "education.card2.body": "明確な原則に基づき、無理なく継続できるトレーニングを選びます。",
-        "fitness.overview.title": "フィットネス",
-        "fitness.overview.intro": "筋力、コントロール、パワーという3つのつながった基礎能力を育てます。",
-        "fitness.overview.strength": "力を生み出し、維持する能力を高めます。",
-        "fitness.overview.control": "バランス、協調性、姿勢、動作の質を高めます。",
-        "fitness.overview.power": "力を素早く効率的に発揮する能力を育てます。",
-        "fitness.explore": "詳しく見る",
-        "fitness.backEducation": "← 教育に戻る",
-        "education.paidAccess": "有料学習",
-        "education.paidCourse": "有料コース",
-        "education.explore": "コースを見る",
+
+
+
+
+
+
+
+
+
+
         "education.fitness.title": "フィットネス",
-        "education.fitness.body": "筋力、動作コントロール、パワーという身体能力の基礎を学びます。",
+
         "education.nutrition.title": "栄養学",
-        "education.nutrition.body": "栄養素、食品の選択、消化、代謝について学びます。",
+
         "education.biology.title": "人体生物学",
         "education.biology.body": "細胞、器官、そして人体を調節する各システムを学びます。",
         "education.foodSafety.title": "食品安全",
-        "education.foodSafety.body": "微生物、時間、温度、取り扱いが食品安全に与える影響を学びます。",
+
         "education.recovery.title": "睡眠と回復",
         "education.recovery.body": "睡眠、回復、そして身体の日々の調節機能を理解します。",
         "education.systems.title": "健康システム",
@@ -872,11 +872,11 @@ window.I18N = {
         "education.nav.technology": "健康テクノロジーとシステム",
         "education.nav.research": "科学研究とエビデンス",
         "education.publicHealth.title": "公衆衛生と予防の枠組み",
-        "education.publicHealth.body": "個人と地域社会の両面から、リスク要因、早期対応、ヘルスリテラシー、科学的根拠に基づく公衆衛生を学びます。",
+
         "education.oral.title": "口腔ヘルスケア",
-        "education.oral.body": "口腔衛生、歯と歯ぐきの健康、口腔マイクロバイオーム、栄養、口腔と全身の健康のつながりを学びます。",
+
         "education.detox.title": "体内の処理・排出と解毒",
-        "education.detox.body": "肝臓、腎臓、肺、消化器系が物質を処理・変換・排出する仕組みと、科学的根拠のある解毒情報を学びます。",
+
         "education.foundation.eyebrow": "学習方法",
         "education.foundation.title": "つながりのある健康フレームワーク",
         "education.foundation.body": "科学を学び、仕組みを理解し、実践的な管理方法を適用し、結果を振り返ります。人体生物学と睡眠・回復は、6つの学習領域すべてに組み込まれています。",
@@ -905,101 +905,101 @@ window.I18N = {
         "nav.myAssessments": "내 평가",
         "nav.myOrders": "내 주문",
         "nav.admin": "관리자 대시보드",
-        "fitness.strength.heroTitle": "근육 만들기",
-        "fitness.strength.heroSubtitle": "일상생활을 위한 근력 만들기.",
-        "fitness.strength.heroBody": "효과적인 트레이닝, 올바른 영양, 꾸준한 회복을 통해 탄탄한 근육을 만드세요.",
-        "fitness.strength.whyTitle": "왜 근육을 만들어야 할까요?",
-        "fitness.strength.whyBody": "근력 운동은 근력을 높이고 일상 활동을 지원할 수 있습니다. 적절한 프로그램과 회복을 병행하면 장기적인 신체 기능과 뼈 건강에도 도움이 될 수 있습니다.",
-        "fitness.strength.benefitsTitle": "효과",
-        "fitness.strength.benefit1": "근육량 증가",
-        "fitness.strength.benefit2": "체성분 개선",
-        "fitness.strength.benefit3": "일상 신체 능력 향상",
-        "fitness.strength.benefit4": "근력 향상",
-        "fitness.strength.benefit5": "움직임 자신감 지원",
-        "fitness.strength.benefit6": "뼈 건강 지원",
-        "fitness.strength.exercisesTitle": "핵심 운동",
-        "fitness.strength.exercise1": "스쿼트",
-        "fitness.strength.exercise2": "벤치프레스",
-        "fitness.strength.exercise3": "데드리프트",
-        "fitness.strength.exercise4": "풀업",
-        "fitness.strength.exercise5": "오버헤드 프레스",
-        "fitness.strength.exercise6": "로우",
-        "fitness.strength.essentialsTitle": "근육 형성 필수 요소",
-        "fitness.strength.essential1": "꾸준히 훈련하기",
-        "fitness.strength.essential2": "점진적 과부하 적용하기",
-        "fitness.strength.essential3": "충분한 단백질 섭취하기",
-        "fitness.strength.essential4": "회복 우선시하기",
-        "fitness.strength.essential5": "충분한 수면과 회복 확보",
-        "fitness.strength.ctaTitle": "오늘부터 시작하세요",
-        "fitness.strength.ctaBody": "감당할 수 있는 부하로 시작하고 올바른 자세를 익힌 뒤 점진적으로 진행하세요. 경험, 장비와 현재 능력에 맞는 운동을 선택하세요.",
-        "fitness.control.heroTitle": "움직임 조절 능력 기르기",
-        "fitness.control.heroSubtitle": "균형 · 협응 · 신체 인식",
-        "fitness.control.heroBody": "조절된 움직임, 점진적인 연습과 적절한 회복을 통해 균형, 협응 및 신체 인식을 기릅니다.",
-        "fitness.control.whyTitle": "움직임 조절이 중요한 이유",
-        "fitness.control.whyBody": "움직임 조절은 자세, 균형 및 협응된 동작을 구성하도록 돕습니다. 감각 피드백, 주의력과 신경계를 활용해 변화하는 요구에 맞춰 움직임을 조정합니다.",
-        "fitness.control.benefitsTitle": "효과",
-        "fitness.control.benefit1": "안정적인 균형 능력 기르기",
-        "fitness.control.benefit2": "신체 인식 향상",
-        "fitness.control.benefit3": "전신 움직임 협응",
-        "fitness.control.benefit4": "조절된 체중 이동 연습",
-        "fitness.control.benefit5": "움직임에 대한 자신감 향상",
-        "fitness.control.benefit6": "반복 가능한 움직임 기술 형성",
-        "fitness.control.waysTitle": "움직임 조절 연습 방법",
-        "fitness.control.way1": "한 발 균형 연습",
-        "fitness.control.way2": "조절된 근력 운동",
-        "fitness.control.way3": "관절 가동성과 움직임 범위",
-        "fitness.control.way4": "회복 시간 확보",
-        "fitness.control.way5": "안정적이고 안전한 연습 공간 선택",
-        "fitness.control.way6": "오래 앉아 있는 시간 나누기",
-        "fitness.control.habitsTitle": "연습 원칙",
-        "fitness.control.habit1": "감당 가능한 수준에서 규칙적으로 연습",
-        "fitness.control.habit2": "점진적으로 진행",
-        "fitness.control.habit3": "수면과 회복 우선",
-        "fitness.control.habit4": "동작 기술에 집중",
-        "fitness.control.habit5": "통증이나 어지럼이 있으면 중단",
-        "fitness.control.ctaTitle": "꾸준한 연습으로 조절 능력 기르기",
-        "fitness.control.ctaBody": "간단하고 안정적인 동작부터 시작하세요. 조절 능력이 일정해진 뒤에만 난이도를 높이세요. 건강 문제가 있다면 균형 훈련은 전문가의 평가나 재활을 대신할 수 없습니다.",
-        "fitness.power.heroTitle": "당신의 파워를 깨우세요",
-        "fitness.power.heroBody": "근력을 스피드, 폭발력, 그리고 높은 수준의 움직임으로 전환하세요.",
-        "fitness.power.whatTitle": "파워란 무엇인가?",
-        "fitness.power.whatBody1": "파워는 빠르게 힘을 발휘하는 능력입니다. 근력과 스피드가 결합되어 폭발적인 움직임을 만들어냅니다.",
-        "fitness.power.whatBody2": "점프와 스프린트부터 무술과 스포츠까지, 파워는 신체가 얼마나 효율적으로 움직임을 만들어낼 수 있는지를 결정합니다.",
-        "fitness.power.scienceTitle": "파워의 과학",
-        "fitness.power.scienceIntro": "파워는 두 가지 주요 요소에 달려 있습니다:",
-        "fitness.power.factor1": "힘의 발생 (근력)",
-        "fitness.power.factor2": "움직임 속도 (스피드)",
-        "fitness.power.scienceBody": "파워를 향상시키려면 통제력을 유지하면서 빠르게 힘을 발휘하도록 신경계를 훈련해야 합니다.",
-        "fitness.power.methodsTitle": "파워 트레이닝 방법",
-        "fitness.power.method1Title": "플라이오메트릭 트레이닝",
-        "fitness.power.method1Body": "점프와 바운드 같은 운동은 빠르게 힘을 발생시키는 능력을 향상시킵니다.",
-        "fitness.power.method2Title": "폭발적 근력 트레이닝",
-        "fitness.power.method2Body": "저항을 이용한 빠른 움직임은 고속으로 힘을 발휘하는 능력을 발달시킵니다.",
-        "fitness.power.method3Title": "스피드 트레이닝",
-        "fitness.power.method3Body": "스프린트, 가속 드릴, 반응 훈련은 움직임 속도를 향상시킵니다.",
-        "fitness.power.method4Title": "다이나믹 무브먼트",
-        "fitness.power.method4Body": "회전 동작, 던지기, 애슬레틱 드릴은 전신 협응력을 향상시킵니다.",
-        "fitness.power.exercisesTitle": "파워 운동",
-        "fitness.power.exercise1": "점프 스쿼트",
-        "fitness.power.exercise2": "메디신볼 던지기",
-        "fitness.power.exercise3": "케틀벨 스윙",
-        "fitness.power.exercise4": "올림픽 리프팅 변형 동작",
-        "fitness.power.exercise5": "스프린트 인터벌",
-        "fitness.power.exercise6": "폭발적 푸시업",
-        "fitness.power.benefitsTitle": "파워 트레이닝의 효과",
-        "fitness.power.benefit1": "운동 수행 능력 향상",
-        "fitness.power.benefit2": "반응 속도 개선",
-        "fitness.power.benefit3": "협응력 향상",
-        "fitness.power.benefit4": "폭발적인 움직임 개발",
-        "fitness.power.benefit5": "기능적 능력 향상",
-        "fitness.power.benefit6": "건강한 노화 지원",
-        "fitness.power.philosophyTitle": "근력 + 컨트롤 = 파워",
-        "fitness.power.philosophyBody": "진정한 파워는 근력만으로 만들어지지 않습니다. 견고한 기초, 정밀한 컨트롤, 그리고 적절한 순간에 힘을 발휘하는 능력이 필요합니다.",
-        "fitness.power.progressionIntro": "스트렝스-컨트롤-파워 시스템은 간단한 단계를 따릅니다:",
-        "fitness.power.progression1": "근력 기르기",
-        "fitness.power.progression2": "컨트롤 개발하기",
-        "fitness.power.progression3": "파워 발휘하기",
-        "fitness.power.ctaTitle": "당신의 파워를 개발하세요",
-        "fitness.power.ctaBody": "먼저 근력 기반을 만드세요. 감당 가능한 부하로 기술을 연습하고 점진적으로 진행하세요. 기술적인 리프팅은 자격을 갖춘 코치의 지도를 받고 통증이나 어지럼이 있으면 중단하세요.",
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
         "fitness.contactCta": "더 알아보려면 문의하세요",
         "legal.disclaimer.title": "면책조항",
         "legal.disclaimer.p1": "본 플랫폼은 일반적인 건강 및 웰니스 정보만을 제공합니다.",
@@ -1158,42 +1158,42 @@ window.I18N = {
         "art.market.title": "일상에 필요한 균형 잡힌 식품",
         "art.market.desc": "곡물, 다채로운 채소, 콩류, 씨앗 및 잎채소를 담아 실용적인 식품 선택을 보여주는 그릇입니다.",
         "art.market.tag": "자연 식품 · 실용적인 선택",
-        "art.strength.title": "부하를 조절하는 근력 운동",
-        "art.strength.desc": "정렬과 저항 조절을 보여주기 위해 안정적인 프런트 스쿼트 자세로 바벨을 든 운동선수의 그림입니다.",
-        "art.strength.tag": "부하 조절 · 안정된 자세",
-        "art.control.title": "균형, 협응력 및 신체 조절",
-        "art.control.desc": "팔을 뻗고 한쪽 다리로 균형을 잡는 사람과 안정성 및 고유수용감각을 나타내는 동심원입니다.",
-        "art.control.tag": "균형 · 협응 · 조절",
-        "art.power.title": "역동적인 움직임과 운동 파워",
-        "art.power.desc": "앞으로 가속하는 달리기 선수와 속도 및 힘의 발휘를 나타내는 움직임 궤적과 방향선입니다.",
-        "art.power.tag": "가속 · 힘 · 속도",
-        "path.stage1": "1단계",
-        "path.stage2": "2단계",
+
+
+
+
+
+
+
+
+
+
+
         "education.title": "교육",
-        "education.intro": "체계적인 주제별 학습을 통해 건강에 대한 이해를 쌓습니다.",
+
         "education.card1.title": "인체 시스템 이해하기",
         "education.card1.body": "건강, 신체 시스템, 움직임, 회복 및 일상 습관의 기초를 배웁니다.",
         "education.next": "피트니스로 이동",
         "education.card2.title": "지식을 실천으로 연결하기",
         "education.card2.body": "명확한 원칙을 바탕으로 점진적이고 지속 가능한 훈련을 선택합니다.",
-        "fitness.overview.title": "피트니스",
-        "fitness.overview.intro": "근력, 컨트롤, 파워라는 서로 연결된 세 가지 기초 능력을 개발합니다.",
-        "fitness.overview.strength": "힘을 만들어 내고 유지하는 능력을 기릅니다.",
-        "fitness.overview.control": "균형, 협응력, 자세 및 움직임의 질을 향상합니다.",
-        "fitness.overview.power": "힘을 빠르고 효율적으로 발휘하는 능력을 기릅니다.",
-        "fitness.explore": "자세히 보기",
-        "fitness.backEducation": "← 교육으로 돌아가기",
-        "education.paidAccess": "유료 교육",
-        "education.paidCourse": "유료 강좌",
-        "education.explore": "강좌 살펴보기",
+
+
+
+
+
+
+
+
+
+
         "education.fitness.title": "피트니스",
-        "education.fitness.body": "근력, 동작 조절, 파워라는 신체 능력의 기초를 배웁니다.",
+
         "education.nutrition.title": "영양학",
-        "education.nutrition.body": "영양소, 식품 선택, 소화 및 대사에 대해 이해합니다.",
+
         "education.biology.title": "인체 생물학",
         "education.biology.body": "세포, 기관, 인체를 조절하는 여러 시스템을 살펴봅니다.",
         "education.foodSafety.title": "식품 안전",
-        "education.foodSafety.body": "미생물, 시간, 온도 및 취급 방식이 식품 안전에 미치는 영향을 배웁니다.",
+
         "education.recovery.title": "수면 및 회복",
         "education.recovery.body": "수면, 회복, 인체의 일상적인 조절 과정을 이해합니다.",
         "education.systems.title": "건강 시스템",
@@ -1310,11 +1310,11 @@ window.I18N = {
         "education.nav.technology": "헬스 기술 및 시스템",
         "education.nav.research": "과학 연구 및 근거",
         "education.publicHealth.title": "공중보건 및 예방 프레임워크",
-        "education.publicHealth.body": "개인과 지역사회 차원에서 위험 요인, 조기 대응, 건강 문해력, 근거 기반 공중보건을 이해합니다.",
+
         "education.oral.title": "구강 건강 관리",
-        "education.oral.body": "구강 위생, 치아와 잇몸 건강, 구강 미생물군, 영양, 구강 건강과 전신 건강의 연관성을 살펴봅니다.",
+
         "education.detox.title": "체내 처리·배출 및 해독",
-        "education.detox.body": "간, 신장, 폐, 소화기관이 물질을 처리·변환·배출하는 과정과 과학적 근거가 있는 해독 정보를 이해합니다.",
+
         "education.foundation.eyebrow": "학습 방법",
         "education.foundation.title": "서로 연결된 건강 프레임워크",
         "education.foundation.body": "과학을 배우고, 작동 원리를 이해하며, 실질적인 관리 방법을 적용하고, 결과를 검토합니다. 인체 생물학과 수면·회복은 여섯 학습 영역 전반에 통합됩니다.",
