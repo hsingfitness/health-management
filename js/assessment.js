@@ -32,6 +32,12 @@ function renderAssessmentResult(report) {
     document.getElementById("result-summary").textContent = report.summary;
     document.getElementById("result-disclaimer").textContent = report.disclaimer;
 
+    const created = document.getElementById("result-created-at");
+    if (created) {
+        const date = report.created_at ? new Date(report.created_at) : new Date();
+        created.textContent = "Generated " + date.toLocaleString();
+    }
+
     const tierNote = document.getElementById("result-tier-note");
     if (tierNote) {
         tierNote.textContent =
@@ -53,6 +59,21 @@ function renderAssessmentResult(report) {
 }
 
 function initAssessmentForm() {
+    const counterTarget = document.getElementById("symptom-details");
+    const counterLabel = document.getElementById("symptom-details-count");
+    if (counterTarget && counterLabel) {
+        const updateCounter = () => {
+            counterLabel.textContent = counterTarget.value.length + " / 4000 characters";
+        };
+        counterTarget.addEventListener("input", updateCounter);
+        updateCounter();
+    }
+
+    const printButton = document.getElementById("print-assessment-result");
+    if (printButton) {
+        printButton.addEventListener("click", () => window.print());
+    }
+
     const form = document.getElementById("assessment-form");
     if (!form) return;
 
