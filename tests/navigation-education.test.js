@@ -7,7 +7,7 @@ const pages = [
   "index.html", "education.html", "marketplace.html", "contact.html",
   "login.html", "signup.html", "admin.html", "assessment.html",
   "assessment_member.html", "assessment_vip.html", "fitness/index.html",
-  "fitness/strength.html", "fitness/control.html", "fitness/power.html"
+  "fitness/strength.html", "fitness/control.html", "fitness/power.html", "education-membership.html"
 ];
 
 test("all site navigation uses one Education dropdown instead of a separate Fitness button", () => {
