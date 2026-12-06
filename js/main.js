@@ -128,8 +128,10 @@ document.addEventListener("DOMContentLoaded", function () {
 
             if (target) {
                 event.preventDefault();
+                const reduceMotion = window.matchMedia &&
+                    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
                 target.scrollIntoView({
-                    behavior: "smooth"
+                    behavior: reduceMotion ? "auto" : "smooth"
                 });
             }
         });
