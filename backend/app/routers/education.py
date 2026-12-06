@@ -110,6 +110,8 @@ def create_education_checkout(
         raise HTTPException(status_code=409, detail="Your Education membership is already active.")
     if membership and membership.risk_flag:
         raise HTTPException(status_code=403, detail="Your membership requires a manual payment review.")
+    if membership and membership.stripe_subscription_id and membership.status not in {"canceled", "incomplete_expired"}:
+        raise HTTPException(status_code=409, detail="An existing subscription needs attention. Use Manage subscription before starting another one.")
 
     client = StripeClient(settings.STRIPE_SECRET_KEY, max_network_retries=2)
     try:
@@ -135,7 +137,7 @@ def create_education_checkout(
             membership.stripe_customer_id = customer.id
             db.commit()
 
-        # Mark the pending attempt before contacting Checkout so a fast webhook\n        # cannot be overwritten by a late "incomplete" write.\n        if membership.status == "canceled":\n            membership.stripe_subscription_id = None\n        membership.status = "incomplete"\n        membership.current_period_end = None\n        membership.cancel_at_period_end = False\n        db.commit()\n\n        key = (request.headers.get("idempotency-key") or "").strip()
+        # Mark the pending attempt before contacting Checkout so a fast webhook\n        # cannot be overwritten by a late "incomplete" write.\n        if membership.status in {"canceled", "incomplete_expired"}:\n            membership.stripe_subscription_id = None\n        membership.status = "incomplete"\n        membership.current_period_end = None\n        membership.cancel_at_period_end = False\n        db.commit()\n\n        key = (request.headers.get("idempotency-key") or "").strip()
         if not re.fullmatch(r"[A-Za-z0-9._:-]{8,128}", key):
             key = secrets.token_urlsafe(24)
         base = _frontend_base_url()
