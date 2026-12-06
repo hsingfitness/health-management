@@ -71,11 +71,11 @@
 
             <section id="local-health-intake" class="admin-form" hidden>
                 <h2>Local Health Submission Receiver</h2>
-                <p>Keep this admin dashboard open to receive one-off health submissions. Submissions are held in memory only until you download them to this computer; they are not queued in the website database.</p>
+                <p>Keep this admin dashboard open to receive one-off health submissions. The API temporarily holds each submission in process memory while it is relayed; it does not create a health-history database record or persistent queue. Data is protected in transit by HTTPS/WSS, then encrypted by this browser before the local file download. This is not end-to-end encryption: the API process temporarily handles the submitted content in memory.</p>
                 <p><strong>Receiver status:</strong> <span id="local-health-receiver-status">Connecting…</span></p>
-                <label for="local-health-passphrase">Local file encryption passphrase (12+ characters)</label>
-                <input id="local-health-passphrase" type="password" minlength="12" autocomplete="off" spellcheck="false" placeholder="Enter a strong passphrase">
-                <p class="admin-muted">The passphrase stays in this browser memory only. It is not sent to the server or saved by the website. Files are encrypted with AES-256-GCM before download. Keep the passphrase safe; without it, encrypted files cannot be opened.</p>
+                <label for="local-health-passphrase">Local file encryption passphrase (16+ characters)</label>
+                <input id="local-health-passphrase" type="password" minlength="16" autocomplete="off" spellcheck="false" placeholder="Enter a strong passphrase">
+                <p class="admin-muted">The passphrase stays in this browser memory only. It is not sent to the server or saved by the website. Files are encrypted with AES-256-GCM before download. Use a unique passphrase of at least 16 characters. Keep this admin session on a private, disk-encrypted computer with automatic screen locking. Avoid shared devices and unreviewed cloud-synchronised download folders. The browser can confirm that a download was initiated, but you must verify that the file was actually saved.</p>
                 <p><a href="tools/local-health-decrypt.html" target="_blank" rel="noopener">Open the offline health-file decryptor</a></p>
                 <div id="local-health-inbox" aria-live="polite">
                     <p class="admin-muted">No pending submissions.</p>
