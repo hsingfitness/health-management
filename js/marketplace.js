@@ -732,7 +732,7 @@
         const status = document.createElement("div");
         status.className = "hm-order-card__status";
         const paymentKey = ["paid","pending","canceled"].includes(order.status) ? order.status : "pending";
-        const deliveryKey = ["shipped","delivered"].includes(order.delivery_status) ? order.delivery_status : "preparing";
+        const deliveryKey = ["shipped","delivered","canceled"].includes(order.delivery_status) ? order.delivery_status : "preparing";
         for (const pair of [[orderText("payment"),orderText(paymentKey),paymentKey],[orderText("delivery"),orderText(deliveryKey),deliveryKey]]) {
             const p=document.createElement("p"), label=document.createElement("span"), value=document.createElement("b");
             label.textContent=pair[0]; value.textContent=pair[1]; value.className="is-"+pair[2]; p.append(label,value); status.appendChild(p);
