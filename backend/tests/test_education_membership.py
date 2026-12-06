@@ -19,6 +19,7 @@ def test_active_subscription_with_future_period_is_allowed():
 def test_inactive_and_past_due_subscriptions_are_denied():
     assert not membership_is_active(make_membership(status="inactive"))
     assert not membership_is_active(make_membership(status="past_due"))
+    assert not membership_is_active(make_membership(status="trialing"))
 
 
 def test_expired_subscription_is_denied():
