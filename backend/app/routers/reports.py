@@ -58,6 +58,45 @@ def _missing_meals(payload: ReportRequest) -> list[str]:
     ]
 
 
+def _build_information_coverage(payload: ReportRequest) -> list[str]:
+    """Describe which sections were entered without interpreting blank fields."""
+    sections = [
+        ("Main concern", [("description", payload.symptom_details)]),
+        ("Basic information", [
+            ("age", payload.age),
+            ("height", payload.height_cm),
+            ("weight", payload.weight_kg),
+        ]),
+        ("Medical background", [
+            ("health conditions", payload.medical_history),
+            ("previous treatment", payload.surgery_history),
+            ("allergies or sensitivities", payload.allergies),
+            ("medicines or supplements", payload.medications),
+        ]),
+        ("Daily habits", [
+            ("breakfast", payload.breakfast),
+            ("lunch", payload.lunch),
+            ("dinner", payload.dinner),
+            ("sleep", payload.sleep),
+            ("physical activity", payload.exercise),
+            ("stress and routine", payload.stress),
+        ]),
+        ("Measurements", [("measurements", payload.measurements)]),
+        ("Health goals", [("goals", payload.health_goals)]),
+    ]
+    coverage = []
+    for section, fields in sections:
+        entered = [
+            label for label, value in fields
+            if value is not None and (not isinstance(value, str) or value.strip())
+        ]
+        if entered:
+            coverage.append(f"{section}: entered {', '.join(entered)}.")
+        else:
+            coverage.append(f"{section}: no information entered in this submission.")
+    return coverage
+
+
 def _build_summary(payload: ReportRequest, risk_level: str, tier: str) -> str:
     missing = _missing_meals(payload)
     meal_note = f" Your log is missing {', '.join(missing)}, so nutrition suggestions are limited." if missing else ""
@@ -233,6 +272,7 @@ async def generate_report(
         "summary": _build_summary(payload, risk_level, tier),
         "risk_level": risk_level,
         "recommendations": _build_recommendations(payload, risk_level, tier),
+        "information_coverage": _build_information_coverage(payload),
         "disclaimer": DISCLAIMER,
         "tier": tier,
     }
