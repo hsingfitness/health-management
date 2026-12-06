@@ -57,6 +57,7 @@ def _membership_response(membership):
         "status": membership.status if membership else "inactive",
         "current_period_end": membership.current_period_end.isoformat() if membership and membership.current_period_end else None,
         "cancel_at_period_end": bool(membership.cancel_at_period_end) if membership else False,
+        "requires_review": bool(membership and membership.risk_flag),
         "checkout_enabled": bool(settings.STRIPE_SECRET_KEY and settings.EDUCATION_STRIPE_PRICE_ID and (not membership or not membership.stripe_subscription_id or membership.status in {"canceled", "incomplete_expired"})),
         "portal_enabled": bool(membership and membership.stripe_customer_id and settings.STRIPE_SECRET_KEY),
     }
