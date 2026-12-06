@@ -267,3 +267,12 @@ test("public legal pages have canonical, Open Graph and Twitter metadata", () =>
   assert.match(html, /<meta name="twitter:description" content="[^"]+">/, file + " Twitter description");
  }
 });
+
+
+test("contact page uses a single semantic level-one page heading", () => {
+ const html = fs.readFileSync(path.join(ROOT, "contact.html"), "utf8");
+ const css = fs.readFileSync(path.join(ROOT, "assets/css/contact-experience.css"), "utf8");
+ assert.match(html, /<h1 data-i18n="contact.heading">Contact us<\/h1>/);
+ assert.equal((html.match(/<h1\b/gi) || []).length, 1);
+ assert.match(css, /\.contact-section > h1\s*\{/);
+});
