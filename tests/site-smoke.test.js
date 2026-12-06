@@ -155,3 +155,36 @@ test("Education and Fitness pathway copy is translated in every supported langua
   assert.equal(occurrences, 3, key + " must have Chinese, Japanese and Korean translations");
  }
 });
+
+test("every static translation key used by the website exists in all supported languages", () => {
+ const translations = fs.readFileSync(path.join(ROOT, "js/i18n/translations.js"), "utf8");
+ const keys = new Set();
+ for (const file of walk(ROOT).filter((item) => item.endsWith(".html"))) {
+  const html = fs.readFileSync(file, "utf8");
+  for (const match of html.matchAll(/data-i18n(?:-placeholder|-aria-label|-title)?="([^"]+)"/g)) keys.add(match[1]);
+ }
+ for (const key of keys) {
+  const occurrences = translations.split(JSON.stringify(key) + ":").length - 1;
+  assert.equal(occurrences, 3, key + " must have Chinese, Japanese and Korean translations");
+ }
+});
+
+test("language engine translates dynamically rendered content and accessible labels", () => {
+ const runtime = fs.readFileSync(path.join(ROOT, "js/i18n.js"), "utf8");
+ assert.match(runtime, /MutationObserver/);
+ assert.match(runtime, /translateElements\(node, dict, getLanguage\(\)\)/);
+ assert.match(runtime, /data-i18n-aria-label/);
+ assert.match(runtime, /data-i18n-title/);
+});
+
+test("admin operator tools provide searchable staff records and visible permission feedback", () => {
+ const html = fs.readFileSync(path.join(ROOT, "admin.html"), "utf8");
+ const script = fs.readFileSync(path.join(ROOT, "js/admin.js"), "utf8");
+ assert.match(html, /id="operator-search"/);
+ assert.match(html, /id="operator-status"/);
+ assert.match(html, /aria-controls="tab-operators"/);
+ assert.match(script, /function filterOperators/);
+ assert.match(script, /admin\.operator\.saved/);
+ assert.match(script, /admin\.operator\.saveFailed/);
+ assert.match(script, /box\.disabled = true/);
+});
