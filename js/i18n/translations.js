@@ -426,6 +426,16 @@ window.I18N = {
         "assessment.vipTitle": "健康评估",
         "assessment.vipIntro": "根据您填写的信息（包括生活方式背景）生成更完整的一次性健康生活摘要。此摘要不预测医疗风险，也不提供诊断。",
         "assessment.submitVip": "提交并获取扩展健康生活摘要",
+    
+        "education.publicHealth.title": "公共卫生与预防框架",
+        "education.publicHealth.body": "从个人与社区层面理解预防：风险因素、早期干预、健康素养与循证公共卫生。",
+        "education.oral.title": "口腔健康管理",
+        "education.oral.body": "学习口腔卫生、牙齿与牙龈健康、口腔微生物群、营养，以及口腔健康与全身健康的联系。",
+        "education.detox.title": "体内清除与解毒机制",
+        "education.detox.body": "理解肝脏、肾脏、肺和消化系统如何处理、转化并排出物质，以及哪些解毒说法有科学证据支持。",
+        "education.foundation.eyebrow": "学习方法",
+        "education.foundation.title": "一个相互连接的健康框架",
+        "education.foundation.body": "学习科学原理，理解作用机制，应用实际控制方法，并持续评估结果。人体生物学、睡眠与恢复将贯穿这六大学习领域。",
     },
 
     ja: {
@@ -848,6 +858,16 @@ window.I18N = {
         "assessment.vipTitle": "健康情報の確認",
         "assessment.vipIntro": "生活習慣の背景を含む入力情報に基づき、より詳しい単発のウェルネスサマリーを作成します。医療リスクの予測や診断は行いません。",
         "assessment.submitVip": "拡張ウェルネスサマリーを依頼する",
+    
+        "education.publicHealth.title": "公衆衛生と予防の枠組み",
+        "education.publicHealth.body": "個人と地域社会の両面から、リスク要因、早期対応、ヘルスリテラシー、科学的根拠に基づく公衆衛生を学びます。",
+        "education.oral.title": "口腔ヘルスケア",
+        "education.oral.body": "口腔衛生、歯と歯ぐきの健康、口腔マイクロバイオーム、栄養、口腔と全身の健康のつながりを学びます。",
+        "education.detox.title": "体内の処理・排出と解毒",
+        "education.detox.body": "肝臓、腎臓、肺、消化器系が物質を処理・変換・排出する仕組みと、科学的根拠のある解毒情報を学びます。",
+        "education.foundation.eyebrow": "学習方法",
+        "education.foundation.title": "つながりのある健康フレームワーク",
+        "education.foundation.body": "科学を学び、仕組みを理解し、実践的な管理方法を適用し、結果を振り返ります。人体生物学と睡眠・回復は、6つの学習領域すべてに組み込まれています。",
     },
 
     ko: {
@@ -1270,5 +1290,15 @@ window.I18N = {
         "assessment.vipTitle": "건강 평가",
         "assessment.vipIntro": "생활습관 정보를 포함해 입력한 내용을 바탕으로 확장된 일회성 웰니스 요약을 제공합니다. 의료 위험을 예측하거나 진단하지 않습니다.",
         "assessment.submitVip": "확장 웰니스 요약 제출",
+    
+        "education.publicHealth.title": "공중보건 및 예방 프레임워크",
+        "education.publicHealth.body": "개인과 지역사회 차원에서 위험 요인, 조기 대응, 건강 문해력, 근거 기반 공중보건을 이해합니다.",
+        "education.oral.title": "구강 건강 관리",
+        "education.oral.body": "구강 위생, 치아와 잇몸 건강, 구강 미생물군, 영양, 구강 건강과 전신 건강의 연관성을 살펴봅니다.",
+        "education.detox.title": "체내 처리·배출 및 해독",
+        "education.detox.body": "간, 신장, 폐, 소화기관이 물질을 처리·변환·배출하는 과정과 과학적 근거가 있는 해독 정보를 이해합니다.",
+        "education.foundation.eyebrow": "학습 방법",
+        "education.foundation.title": "서로 연결된 건강 프레임워크",
+        "education.foundation.body": "과학을 배우고, 작동 원리를 이해하며, 실질적인 관리 방법을 적용하고, 결과를 검토합니다. 인체 생물학과 수면·회복은 여섯 학습 영역 전반에 통합됩니다.",
     }
 };
