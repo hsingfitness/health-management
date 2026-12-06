@@ -23,9 +23,11 @@
       } else if (access.checkout_enabled) {
         status.textContent = "Stripe will show the subscription price and billing interval before you confirm payment.";
         checkout.disabled = false;
+        portal.hidden = !access.portal_enabled;
       } else {
         status.textContent = "Membership checkout is being configured. Please check back soon.";
         checkout.disabled = true;
+        portal.hidden = !access.portal_enabled;
       }
     } catch (error) { status.textContent = error.message; checkout.disabled = true; }
   }
