@@ -1,4 +1,5 @@
 import asyncio
+import base64
 import json
 import smtplib
 import uuid
@@ -329,11 +330,21 @@ def email_encrypted_submission(
     if (
         set(encrypted.keys()) != expected_fields
         or encrypted.get("format") != "HM-ENCRYPTED-HEALTH-SUBMISSION"
+        or encrypted.get("version") != 1
         or encrypted.get("cipher") != "AES-256-GCM"
         or encrypted.get("kdf") != "PBKDF2-SHA256"
-        or not isinstance(encrypted.get("ciphertext"), str)
+        or encrypted.get("iterations") != 310000
+        or not all(isinstance(encrypted.get(key), str) for key in ("salt", "iv", "ciphertext"))
     ):
         raise HTTPException(status_code=422, detail="Only the supported encrypted health-file format can be emailed.")
+    try:
+        salt = base64.b64decode(encrypted["salt"], validate=True)
+        iv = base64.b64decode(encrypted["iv"], validate=True)
+        ciphertext = base64.b64decode(encrypted["ciphertext"], validate=True)
+    except (ValueError, TypeError):
+        raise HTTPException(status_code=422, detail="The encrypted attachment is malformed.")
+    if len(salt) != 16 or len(iv) != 12 or len(ciphertext) < 16:
+        raise HTTPException(status_code=422, detail="The encrypted attachment is malformed.")
 
     attachment = json.dumps(encrypted, separators=(",", ":")).encode("utf-8")
     if len(attachment) > 3_000_000:
