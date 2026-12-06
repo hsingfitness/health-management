@@ -4686,9 +4686,9 @@ footer a:hover { color: #BDE5DC; }
 
 
 /* Education mega-navigation: category list with right-side flyout panels */
-.education-nav-item{position:relative}
+.dropdown{position:relative}
 .education-mega-menu{display:none;position:absolute;top:100%;left:0;width:320px;max-height:75vh;overflow:visible;padding:10px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);z-index:1200}
-.education-nav-item:hover>.education-mega-menu,.education-nav-item:focus-within>.education-mega-menu,.education-nav-item.is-open>.education-mega-menu{display:block}
+.dropdown:hover>.education-mega-menu,.dropdown:focus-within>.education-mega-menu,.dropdown.is-open>.education-mega-menu{display:block}
 .education-menu-category{position:relative}
 .education-menu-category>a{display:flex;align-items:center;justify-content:space-between;padding:11px 13px;border-radius:9px;color:var(--ink);font-size:14px;white-space:normal}
 .education-menu-category>a:after{content:"›";font-size:20px;color:var(--brand);margin-left:12px}
@@ -4702,7 +4702,7 @@ footer a:hover { color: #BDE5DC; }
 .education-mega-menu a:focus-visible{outline:3px solid rgba(16,163,134,.35);outline-offset:2px}
 @media(max-width:1000px){
  nav .education-mega-menu{position:static;width:auto;max-height:none;overflow:visible;border:0;border-radius:0;box-shadow:none;padding:4px 0 4px 12px;display:none}
- nav .education-nav-item:hover>.education-mega-menu,nav .education-nav-item:focus-within>.education-mega-menu,nav .education-nav-item.is-open>.education-mega-menu{display:block}
+ nav .dropdown:hover>.education-mega-menu,nav .dropdown:focus-within>.education-mega-menu,nav .dropdown.is-open>.education-mega-menu{display:block}
  nav .education-menu-category>a{font-size:14px;padding:9px}
  nav .education-submenu{position:static;width:auto;max-height:none;overflow:visible;display:block;border:0;border-left:2px solid #d8ebe4;border-radius:0;box-shadow:none;margin:0 0 6px 12px;padding:3px 0 3px 8px}
  nav .education-menu-category>a:after{content:""}
