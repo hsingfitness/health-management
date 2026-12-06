@@ -168,6 +168,7 @@ def test_submission_is_relayed_to_local_receiver_and_waits_for_ack(monkeypatch):
     assert "consent" not in receiver.messages[0]["data"]
     assert receiver.messages[0]["data"]["consent_record"]["accepted"] is True
     assert receiver.messages[0]["data"]["consent_record"]["notice_version"] == "health-review-2026-12-06-v1"
+    assert receiver.messages[0]["data"]["consent_record"]["recorded_at"].endswith("Z")
     assert "submission-test" not in reports_router._pending_submissions
 
 
