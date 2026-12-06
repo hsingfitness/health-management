@@ -12,10 +12,12 @@
     location.replace(root + "login.html?redirect=" + encodeURIComponent(current));
   }
   function locked(message) {
-    mount.innerHTML = '<section class="section-heading"><div class="container"><p class="eyebrow">MEMBERS ONLY</p><h1>Education Library</h1><p>' +
-      message + '</p><p>One active membership unlocks all five Education areas and the complete Fitness pathway.</p>' +
+    mount.innerHTML = '<section class="section-heading"><div class="container"><p class="eyebrow">MEMBERS ONLY</p><h1>Education Library</h1>' +
+      '<p id="education-lock-message"></p><p>One active membership unlocks all five Education areas and the complete Fitness pathway.</p>' +
       '<a class="button button-primary" href="' + root + 'education-membership.html">View Education Membership</a> ' +
       '<a class="button" href="' + root + 'index.html">Return Home</a></div></section>';
+    const messageElement = mount.querySelector("#education-lock-message");
+    if (messageElement) messageElement.textContent = message;
   }
   async function load() {
     const token = localStorage.getItem("hm_token");
