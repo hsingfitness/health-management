@@ -57,6 +57,11 @@ document.addEventListener("DOMContentLoaded", function () {
                     const trigger = item.querySelector(":scope > a");
                     if (trigger) trigger.setAttribute("aria-expanded", "false");
                 });
+                educationMenu.querySelectorAll(".education-submenu-category.is-open").forEach(function (item) {
+                    item.classList.remove("is-open");
+                    const nestedTrigger = item.querySelector(":scope > a");
+                    if (nestedTrigger) nestedTrigger.setAttribute("aria-expanded", "false");
+                });
                 educationMenu.querySelectorAll(".education-fitness-disclosure[open]").forEach(function (item) {
                     item.removeAttribute("open");
                 });
@@ -118,6 +123,11 @@ document.addEventListener("DOMContentLoaded", function () {
                     const trigger = item.querySelector(":scope > a");
                     if (trigger) trigger.setAttribute("aria-expanded", "false");
                 });
+                educationMenu.querySelectorAll(".education-submenu-category.is-open").forEach(function (item) {
+                    item.classList.remove("is-open");
+                    const nestedTrigger = item.querySelector(":scope > a");
+                    if (nestedTrigger) nestedTrigger.setAttribute("aria-expanded", "false");
+                });
             }
         });
 
@@ -129,6 +139,11 @@ document.addEventListener("DOMContentLoaded", function () {
                     item.classList.remove("is-open");
                     const trigger = item.querySelector(":scope > a");
                     if (trigger) trigger.setAttribute("aria-expanded", "false");
+                });
+                educationMenu.querySelectorAll(".education-submenu-category.is-open").forEach(function (item) {
+                    item.classList.remove("is-open");
+                    const nestedTrigger = item.querySelector(":scope > a");
+                    if (nestedTrigger) nestedTrigger.setAttribute("aria-expanded", "false");
                 });
                 educationToggle.focus();
             }
