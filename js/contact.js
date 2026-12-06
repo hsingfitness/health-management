@@ -1,7 +1,7 @@
 /* =========================================================
    Health Management — Contact Form
-   Sends customer enquiries through Web3Forms,
-   which forwards the message to the site owner's Gmail inbox.
+   Sends customer enquiries to the FastAPI backend,
+   which forwards the message to the site owner's configured inbox.
 ========================================================= */
 
 document.addEventListener("DOMContentLoaded", function () {
