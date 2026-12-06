@@ -258,7 +258,7 @@ def handle_education_event(event, db):
 
     client = StripeClient(settings.STRIPE_SECRET_KEY, max_network_retries=2)
     charge_data = data
-    if event_type == "radar.early_fraud_warning.created":
+    if event_type in ("charge.dispute.created", "radar.early_fraud_warning.created"):
         charge_id = _identifier(data.get("charge"))
         if not charge_id:
             return
