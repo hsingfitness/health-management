@@ -214,3 +214,94 @@ def test_information_coverage_lists_only_sections_actually_entered():
     assert coverage[1] == "Basic information: entered age, height."
     assert coverage[3] == "Daily habits: entered breakfast, sleep."
     assert coverage[4] == "Measurements: entered measurements."
+
+
+
+def test_encrypted_submission_email_sends_ciphertext_only_to_configured_recipient(monkeypatch):
+    sent_messages = []
+
+    class FakeSMTP:
+        def __init__(self, *args, **kwargs):
+            pass
+        def __enter__(self):
+            return self
+        def __exit__(self, *args):
+            return False
+        def login(self, username, password):
+            assert username == "sender@example.com"
+            assert password == "test-app-password"
+        def send_message(self, message):
+            sent_messages.append(message)
+
+    monkeypatch.setattr(reports_router.settings, "GMAIL_ADDRESS", "sender@example.com")
+    monkeypatch.setattr(reports_router.settings, "GMAIL_APP_PASSWORD", "test-app-password")
+    monkeypatch.setattr(reports_router.settings, "CUSTOMER_SUBMISSIONS_EMAIL", "owner@example.com")
+    monkeypatch.setattr(reports_router.smtplib, "SMTP_SSL", FakeSMTP)
+
+    with SessionLocal() as db:
+        admin = User(
+            name="Encrypted Mail Admin",
+            email="encrypted-mail-admin@example.com",
+            password_hash=hash_password("password123"),
+            role="super_admin",
+        )
+        db.add(admin)
+        db.commit()
+        db.refresh(admin)
+        headers = {"Authorization": f"Bearer {create_access_token(admin.id)}"}
+
+    encrypted_file = {
+        "format": "HM-ENCRYPTED-HEALTH-SUBMISSION",
+        "version": 1,
+        "cipher": "AES-256-GCM",
+        "kdf": "PBKDF2-SHA256",
+        "iterations": 310000,
+        "salt": "MDEyMzQ1Njc4OWFiY2RlZg==",
+        "iv": "MDEyMzQ1Njc4OWFi",
+        "ciphertext": "MDEyMzQ1Njc4OWFiY2RlZg==",
+    }
+    response = client.post(
+        "/api/reports/email-encrypted",
+        headers=headers,
+        json={"submission_id": "12345678-1234-1234-1234-123456789012", "encrypted_file": encrypted_file},
+    )
+    assert response.status_code == 200
+    assert response.json() == {"sent": True}
+    assert len(sent_messages) == 1
+    assert sent_messages[0]["To"] == "owner@example.com"
+    attachments = sent_messages[0].iter_attachments()
+    attachment = next(attachments)
+    assert attachment.get_filename() == "health-submission-12345678-1234-1234-1234-123456789012.encrypted.json"
+    assert b"HM-ENCRYPTED-HEALTH-SUBMISSION" in attachment.get_payload(decode=True)
+
+
+def test_encrypted_submission_email_rejects_plaintext_fields(monkeypatch):
+    with SessionLocal() as db:
+        admin = User(
+            name="Encrypted Mail Guard",
+            email="encrypted-mail-guard@example.com",
+            password_hash=hash_password("password123"),
+            role="super_admin",
+        )
+        db.add(admin)
+        db.commit()
+        db.refresh(admin)
+        headers = {"Authorization": f"Bearer {create_access_token(admin.id)}"}
+
+    encrypted_file = {
+        "format": "HM-ENCRYPTED-HEALTH-SUBMISSION",
+        "version": 1,
+        "cipher": "AES-256-GCM",
+        "kdf": "PBKDF2-SHA256",
+        "iterations": 310000,
+        "salt": "MDEyMzQ1Njc4OWFiY2RlZg==",
+        "iv": "MDEyMzQ1Njc4OWFi",
+        "ciphertext": "MDEyMzQ1Njc4OWFiY2RlZg==",
+        "plaintext": "must never be accepted",
+    }
+    response = client.post(
+        "/api/reports/email-encrypted",
+        headers=headers,
+        json={"submission_id": "12345678-1234-1234-1234-123456789012", "encrypted_file": encrypted_file},
+    )
+    assert response.status_code == 422

@@ -76,6 +76,9 @@
                 <label for="local-health-passphrase">Local file encryption passphrase (16+ characters)</label>
                 <input id="local-health-passphrase" type="password" minlength="16" autocomplete="off" spellcheck="false" placeholder="Enter a strong passphrase">
                 <p class="admin-muted">The passphrase stays in this browser memory only. It is not sent to the server or saved by the website. Files are encrypted with AES-256-GCM before download. Use a unique passphrase of at least 16 characters. Keep this admin session on a private, disk-encrypted computer with automatic screen locking. Avoid shared devices and unreviewed cloud-synchronised download folders. The browser can confirm that a download was initiated, but you must verify that the file was actually saved.</p>
+                <label class="admin-form__checkbox"><input type="checkbox" id="local-health-email-copy" checked> Email an encrypted copy to the configured submissions inbox</label>
+                <p id="local-health-email-status" class="admin-muted" role="status" aria-live="polite">Checking encrypted email configuration…</p>
+                <p class="admin-muted">Only the AES-256-GCM encrypted attachment is sent by email. The passphrase and unencrypted answers are never emailed. Keep the passphrase separate from the email.</p>
                 <p><a href="tools/local-health-decrypt.html" target="_blank" rel="noopener">Open the offline health-file decryptor</a></p>
                 <div id="local-health-inbox" aria-live="polite">
                     <p class="admin-muted">No pending submissions.</p>

@@ -40,13 +40,14 @@ def send_contact_message(
     msg = MIMEText(body)
     msg["Subject"] = f"[Contact Form] {payload.subject}"
     msg["From"] = formataddr(("Health Management Contact Form", settings.GMAIL_ADDRESS))
-    msg["To"] = settings.GMAIL_ADDRESS
+    recipient = settings.CUSTOMER_SUBMISSIONS_EMAIL or settings.GMAIL_ADDRESS
+    msg["To"] = recipient
     msg["Reply-To"] = payload.email
 
     try:
         with smtplib.SMTP_SSL("smtp.gmail.com", 465, timeout=15) as server:
             server.login(settings.GMAIL_ADDRESS, settings.GMAIL_APP_PASSWORD)
-            server.sendmail(settings.GMAIL_ADDRESS, [settings.GMAIL_ADDRESS], msg.as_string())
+            server.sendmail(settings.GMAIL_ADDRESS, [recipient], msg.as_string())
     except Exception:
         # Keep SMTP internals out of public API error responses.
         raise HTTPException(

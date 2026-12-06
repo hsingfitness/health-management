@@ -38,9 +38,11 @@ class Settings:
         # Active recurring Stripe Price dedicated to Education membership.
         self.EDUCATION_STRIPE_PRICE_ID = os.getenv("EDUCATION_STRIPE_PRICE_ID", "").strip()
 
-        # Gmail SMTP (used to forward contact-form submissions to your inbox)
+        # Gmail SMTP sender credentials; never expose these in frontend code.
         self.GMAIL_ADDRESS = os.getenv("GMAIL_ADDRESS", "")
         self.GMAIL_APP_PASSWORD = os.getenv("GMAIL_APP_PASSWORD", "")
+        # Destination for contact enquiries and encrypted health-submission copies.
+        self.CUSTOMER_SUBMISSIONS_EMAIL = os.getenv("CUSTOMER_SUBMISSIONS_EMAIL", "").strip()
 
     def validate(self) -> None:
         """Fail fast rather than silently running an unsafe production setup."""
