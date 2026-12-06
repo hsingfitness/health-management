@@ -4635,3 +4635,27 @@ footer a:hover { color: #BDE5DC; }
 
 /* Guest order tracking uses the same safe order card components as account history. */
 .hm-guest-order-tracking__forget { justify-self:start; margin-top:8px; }
+
+/* Education → Fitness learning pathway */
+.learning-path-page { padding-bottom:56px; }
+.learning-path-page .section-heading { padding:72px 0 36px; }
+.learning-path-page .section-heading .container { max-width:980px; }
+.learning-path-page .section-heading h1 { margin:10px 0 14px; }
+.learning-path-page .section-heading p { max-width:760px; line-height:1.7; }
+.eyebrow { color:var(--primary,#087F70); font-weight:700; letter-spacing:.12em; font-size:.78rem; }
+.learning-path { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:22px; padding-top:12px; }
+.learning-path.fitness-path { grid-template-columns:repeat(3,minmax(0,1fr)); }
+.learning-card { background:#fff; border:1px solid var(--line,#dce9e4); border-radius:20px; padding:28px; box-shadow:var(--shadow,0 8px 28px rgba(20,60,50,.06)); }
+.learning-step { display:inline-flex; align-items:center; justify-content:center; width:42px; height:42px; border-radius:50%; background:#e5f4ef; color:#087f70; font-weight:800; }
+.learning-card h2 { margin:20px 0 10px; }
+.learning-card p { line-height:1.7; min-height:76px; }
+.learning-card .button { display:inline-flex; margin-top:12px; }
+.path-back { margin-top:28px; }
+@media(max-width:760px){.learning-path,.learning-path.fitness-path{grid-template-columns:1fr}.learning-path-page .section-heading{padding:48px 0 24px}.learning-card p{min-height:0}}
+
+/* Education category grid and paid-course labels */
+.learning-path.education-path { grid-template-columns:repeat(3,minmax(0,1fr)); }
+.course-access { display:inline-flex; align-items:center; width:max-content; margin-top:12px; padding:6px 10px; border:1px solid #D5E8E1; border-radius:999px; background:#F1F8F5; color:#176E5C; font-size:.76rem; font-weight:750; }
+.learning-card .course-access { margin-top:14px; }
+@media(max-width:900px){.learning-path.education-path{grid-template-columns:repeat(2,minmax(0,1fr));}}
+@media(max-width:600px){.learning-path.education-path{grid-template-columns:1fr;}}
