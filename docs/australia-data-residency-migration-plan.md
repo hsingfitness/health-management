@@ -132,7 +132,7 @@ Controls to verify:
 - No health answers in URL parameters, browser analytics, or third-party scripts.
 - Explicit consent version and timestamp are included in the encrypted local submission.
 - Operator authentication and WebSocket origin checks remain enforced.
-- The browser acknowledges receipt only after the encrypted local file has been generated and the download/save workflow has been confirmed as designed.
+- The current browser code sends its acknowledgement after encryption and after initiating the browser download; it cannot prove that the operating system has finished saving the file. The operator must verify that the encrypted file is present before treating the intake as safely archived. Consider a stronger, explicitly verified save workflow before launch.
 - Failure, timeout and reconnect paths do not create a hidden queue.
 - The user-facing notice accurately explains that the API temporarily sees plaintext; this is not end-to-end encryption.
 
