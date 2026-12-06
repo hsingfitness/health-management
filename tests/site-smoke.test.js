@@ -207,3 +207,12 @@ test("admin operator tools provide searchable staff records and visible permissi
  assert.match(script, /admin\.operator\.saveFailed/);
  assert.match(script, /box\.disabled = true/);
 });
+
+
+test("mobile navigation toggle identifies its controlled navigation and supports Escape", () => {
+ const main = fs.readFileSync(path.join(ROOT, "js/main.js"), "utf8");
+ assert.match(main, /mainNav\.id = mainNav\.id \|\| "primary-navigation"/);
+ assert.match(main, /navToggle\.setAttribute\("aria-controls", mainNav\.id\)/);
+ assert.match(main, /event\.key !== "Escape" \|\| !mainNav\.classList\.contains\("nav-open"\)/);
+ assert.match(main, /navToggle\.focus\(\)/);
+});
