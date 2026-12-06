@@ -15,6 +15,8 @@ from ..rate_limit import enforce_rate_limit, rate_limit_dependency
 
 router = APIRouter(prefix="/reports", tags=["reports"])
 
+CONSENT_VERSION = "health-review-2026-12-06-v1"
+
 DISCLAIMER = (
     "This is general wellness information, not a medical assessment or diagnosis. "
     "This tool cannot rule out illness or an emergency. If symptoms are severe, sudden, "
@@ -170,13 +172,20 @@ async def _deliver_to_local_receiver(submission_id: str, payload: ReportRequest,
             "submission_id": submission_id,
             "received_at": datetime.utcnow().isoformat() + "Z",
             "tier": tier,
-            "data": payload.model_dump(exclude={"consent"}),
+            "data": {
+                **payload.model_dump(exclude={"consent", "consent_version"}),
+                "consent_record": {
+                    "accepted": True,
+                    "notice_version": payload.consent_version,
+                    "recorded_at": datetime.utcnow().isoformat() + "Z",
+                },
+            },
         })
         await asyncio.wait_for(future, timeout=60)
     except asyncio.TimeoutError:
         raise HTTPException(
             status_code=status.HTTP_504_GATEWAY_TIMEOUT,
-            detail="The local receiver did not confirm saving the submission. No health-history record was created.",
+            detail="The local receiver did not acknowledge receipt within the time limit. No health-history record was created.",
         )
     except HTTPException:
         raise
@@ -258,10 +267,10 @@ async def generate_report(
     _rate_limit: None = Depends(rate_limit_dependency("assessment", 10, 3600)),
 ):
     """Relay a one-off health submission to the operator's connected local browser; never persist it."""
-    if not payload.consent:
+    if not payload.consent or payload.consent_version != CONSENT_VERSION:
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-            detail="Please confirm that you agree to send this information to the Health Management operator.",
+            detail="Please review the current privacy notice and provide explicit consent before submitting.",
         )
     tier = "customized" if (current_user and current_user.plan in ("member", "vip")) else "free"
     submission_id = str(uuid.uuid4())

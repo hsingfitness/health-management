@@ -241,6 +241,7 @@ def test_health_reports_are_one_off_and_never_persisted(monkeypatch):
         "dinner": "Soup",
         "sleep": "7 hours",
         "consent": True,
+        "consent_version": "health-review-2026-12-06-v1",
     }
     response = client.post("/api/reports/generate", json=payload, headers=user_headers)
     assert response.status_code == 200

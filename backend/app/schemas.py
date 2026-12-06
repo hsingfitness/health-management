@@ -114,6 +114,7 @@ class ReportRequest(BaseModel):
     measurements: str = Field(default="", max_length=1500)
     health_goals: str = Field(default="", max_length=1000)
     consent: bool = False
+    consent_version: str = Field(default="", max_length=60)
 
 
 class ReportOut(BaseModel):
