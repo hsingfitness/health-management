@@ -150,7 +150,7 @@ test("Education dropdown shows five direct subjects and Fitness opens three righ
  assert.match(main,/closeFitnessFlyout/);
  assert.doesNotMatch(main,/education-menu-category > a/);
  assert.match(main,/Keep the mobile navigation open while the user moves through menu levels/);
- assert.match(main,/function activateOnSpace/);
+ assert.match(main,/activateOnSpace = function/);
  assert.match(main,/event\.key === " "/);
  assert.match(main,/aria-controls/);
 });
