@@ -135,7 +135,7 @@ def create_education_checkout(
             membership.stripe_customer_id = customer.id
             db.commit()
 
-        key = (request.headers.get("idempotency-key") or "").strip()
+        # Mark the pending attempt before contacting Checkout so a fast webhook\n        # cannot be overwritten by a late "incomplete" write.\n        if membership.status == "canceled":\n            membership.stripe_subscription_id = None\n        membership.status = "incomplete"\n        membership.current_period_end = None\n        membership.cancel_at_period_end = False\n        db.commit()\n\n        key = (request.headers.get("idempotency-key") or "").strip()
         if not re.fullmatch(r"[A-Za-z0-9._:-]{8,128}", key):
             key = secrets.token_urlsafe(24)
         base = _frontend_base_url()
@@ -157,8 +157,6 @@ def create_education_checkout(
     except stripe.StripeError:
         raise HTTPException(status_code=502, detail="Stripe could not start the Education checkout. Please try again.")
 
-    membership.status = "incomplete"
-    db.commit()
     return {"checkout_url": session.url}
 
 
