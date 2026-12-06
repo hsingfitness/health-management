@@ -100,31 +100,22 @@ document.addEventListener("DOMContentLoaded", function () {
         showMessage(t("sendingMsg", "Sending your message…"), "pending");
 
         try {
-            const accessKey = contactForm.querySelector("input[name=access_key]");
-            if (!accessKey || accessKey.value === "YOUR_ACCESS_KEY_HERE") {
-                throw new Error(t("missingAccessKey", "Please configure the Web3Forms access key first."));
-            }
-
-            const formData = new FormData(contactForm);
-            formData.set("subject", (subject.value || "New message from contact form").trim());
-
-            const response = await fetch(contactForm.action, {
+            const response = await fetch(API_BASE + "/contact", {
                 method: "POST",
-                headers: { "Accept": "application/json" },
-                body: formData
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    name: name.value.trim(),
+                    email: email.value.trim(),
+                    subject: (subject.value || "New message from contact form").trim(),
+                    message: message.value.trim()
+                })
             });
 
-            let data = null;
-            try {
-                data = await response.json();
-            } catch (err) {
-                // The JSON API must return an explicit success response.
-            }
-
-            if (!response.ok || !data || data.success !== true) {
+            if (!response.ok) {
+                let data = null;
+                try { data = await response.json(); } catch (err) {}
                 throw new Error(
                     formatErrorDetail(data && data.detail) ||
-                    formatProviderMessage(data) ||
                     t("sendFailed", "Couldn't send your message right now. Please try again later.")
                 );
             }
