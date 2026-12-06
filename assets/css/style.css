@@ -4742,3 +4742,71 @@ footer a:hover { color: #BDE5DC; }
   nav .education-menu-category:not(.is-open)>.education-submenu { display:none !important; }
   nav .education-menu-category.is-open>.education-submenu { display:block !important; }
 }
+
+
+/* Fitness is styled as a peer of the other Public Health submenu items.
+   Its three choices open in a second panel to the right. */
+.education-submenu-category { position:relative; }
+.education-submenu-category > a {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:9px 12px;
+  border-radius:8px;
+  color:var(--ink);
+  font-size:14px;
+  white-space:normal;
+}
+.education-submenu-category > a::after {
+  content:"›";
+  font-size:20px;
+  color:var(--brand);
+  margin-left:12px;
+}
+.education-submenu-category > a:hover,
+.education-submenu-category > a:focus-visible,
+.education-submenu-category.is-open > a {
+  background:#eff8f5;
+  color:var(--brand-dark);
+}
+.education-submenu-flyout {
+  display:none;
+  position:absolute;
+  left:calc(100% + 8px);
+  top:0;
+  width:210px;
+  padding:10px;
+  background:#fff;
+  border:1px solid var(--line);
+  border-radius:14px;
+  box-shadow:var(--shadow);
+  z-index:20;
+}
+.education-submenu-category.is-open > .education-submenu-flyout { display:block; }
+.education-submenu-flyout > a {
+  display:block;
+  padding:9px 12px;
+  border-radius:8px;
+  color:var(--ink);
+  font-size:14px;
+}
+.education-submenu-flyout > a:hover,
+.education-submenu-flyout > a:focus-visible {
+  background:#eff8f5;
+  color:var(--brand-dark);
+}
+@media(max-width:1000px) {
+  nav .education-submenu-category > a { padding:7px 10px; font-size:13px; }
+  nav .education-submenu-category > a::after { content:"›"; }
+  nav .education-submenu-flyout {
+    position:static;
+    width:auto;
+    margin:2px 0 6px 12px;
+    padding:3px 0 3px 8px;
+    border:0;
+    border-left:2px solid #d8ebe4;
+    border-radius:0;
+    box-shadow:none;
+  }
+  nav .education-submenu-flyout > a { padding:7px 10px; font-size:13px; }
+}
