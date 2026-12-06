@@ -7,7 +7,7 @@ const pages = [
   "index.html", "education.html", "marketplace.html", "contact.html",
   "login.html", "signup.html", "admin.html", "assessment.html",
   "assessment_member.html", "assessment_vip.html", "fitness/index.html",
-  "fitness/strength.html", "fitness/control.html", "fitness/power.html"
+  "fitness/strength.html", "fitness/control.html", "fitness/power.html", "education-membership.html"
 ];
 
 test("all site navigation uses one Education dropdown instead of a separate Fitness button", () => {
@@ -16,7 +16,7 @@ test("all site navigation uses one Education dropdown instead of a separate Fitn
     const html = fs.readFileSync(path.join(root, page), "utf8");
     assert.equal(html.split('data-i18n="nav.education"').length - 1, 1, page + " should have one Education navigation item");
     assert.equal(html.split('data-i18n="nav.fitness"').length - 1, 0, page + " should not have a separate Fitness navigation item");
-    const start = html.indexOf('<li class="dropdown">');
+    const start = html.indexOf('<li class="dropdown');
     const end = html.indexOf("</li>", start);
     assert.notEqual(start, -1, page + " should have a dropdown");
     const dropdown = html.slice(start, end);

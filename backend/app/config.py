@@ -35,6 +35,8 @@ class Settings:
         # Stripe (used once payments are wired up)
         self.STRIPE_SECRET_KEY = os.getenv("STRIPE_SECRET_KEY", "")
         self.STRIPE_WEBHOOK_SECRET = os.getenv("STRIPE_WEBHOOK_SECRET", "")
+        # Active recurring Stripe Price dedicated to Education membership.
+        self.EDUCATION_STRIPE_PRICE_ID = os.getenv("EDUCATION_STRIPE_PRICE_ID", "").strip()
 
         # Gmail SMTP (used to forward contact-form submissions to your inbox)
         self.GMAIL_ADDRESS = os.getenv("GMAIL_ADDRESS", "")

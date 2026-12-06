@@ -15,6 +15,7 @@ from ..deps import get_current_user, get_current_user_optional
 from ..models import Order, Product, User
 from ..schemas import CheckoutRequest, CheckoutResponse, OrderOut
 from ..rate_limit import rate_limit_dependency
+from .education import handle_education_event
 
 router = APIRouter(prefix="/payments", tags=["payments"])
 
@@ -464,6 +465,7 @@ async def stripe_webhook(request: Request, db: Session = Depends(get_db)):
     except (ValueError, stripe.error.SignatureVerificationError):
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid webhook signature.")
     _handle_checkout_session_event(event, db)
+    handle_education_event(event, db)
     return {"received": True}
 
 

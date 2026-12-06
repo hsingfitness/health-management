@@ -86,7 +86,13 @@ test("sitemap lists public pages and private pages carry noindex metadata", () =
         "signup.html",
         "assessment_member.html",
         "assessment_vip.html",
-        "tools/local-health-decrypt.html"
+        "tools/local-health-decrypt.html",
+        "education.html",
+        "education-membership.html",
+        "fitness/index.html",
+        "fitness/strength.html",
+        "fitness/control.html",
+        "fitness/power.html"
     ];
     for (const page of privatePages) {
         const html = fs.readFileSync(path.join(ROOT, page), "utf8");
