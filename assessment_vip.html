@@ -263,12 +263,13 @@
             <article class="assessment-form-card">
                 <div class="assessment-card-heading">
                     <h2 data-i18n="assessment.consentTitle">Submission and consent</h2>
-                    <p><span data-i18n="assessment.consentProcess">Your answers will be sent to the Health Management operator's connected admin browser and downloaded to the operator's computer. The operator must be online. The website does not keep a health-history record. If the receiver is offline, the submission will not be accepted.</span></p>
+                    <p><span data-i18n="assessment.consentProcess">Your answers are transmitted over HTTPS to the API host and relayed in memory to the connected, authenticated Health Management operator admin browser. The admin browser encrypts the file using AES-256-GCM before it is downloaded as an encrypted file to the operator's computer. The API temporarily handles the submission in memory; the website does not create a health-history database record or persistent queue. Technical metadata may be processed by service providers. The operator must be online and verify that the file was saved.</span></p>
                 </div>
+                <p><strong>How your information is used:</strong> Health information is sensitive. We collect the information you choose to provide to prepare this one-off educational wellness information review and disclose it to the authorised Health Management operator. The operator may retain an encrypted local file and any necessary working record to provide the service or meet applicable legal obligations. Optional fields may be left blank. Do not submit another person's information or information you do not want reviewed. You may request access or correction using the contact details in the Privacy Policy.</p>
                 <p class="assessment-privacy-link"><span data-i18n="assessment.privacyNotePrefix">Please read the</span> <a href="legal/privacy-policy.html" target="_blank" rel="noopener noreferrer" data-i18n="assessment.privacyPolicyLink">Privacy Policy</a> <span data-i18n="assessment.privacyNoteSuffix">before submitting, including how your information is handled and retained.</span></p>
                 <label class="assessment-consent">
                     <input type="checkbox" id="health-data-consent" name="consent" required>
-                    <span data-i18n="assessment.consentStatement"><span data-i18n="assessment.agree">I agree to send the health information I entered to the Health Management operator for review and to be downloaded as an encrypted file to the operator's computer.</span></span>
+                    <span data-i18n="assessment.consentStatement">I explicitly consent to Health Management collecting and using the health information I enter for this one-off personalised wellness information review and disclosing it to the authorised operator. I have read the Privacy Policy.</span>
                 </label>
             </article>
 
