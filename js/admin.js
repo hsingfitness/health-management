@@ -1360,7 +1360,7 @@
                     (opt) => `<option value="${opt}" ${o.delivery_status === opt ? "selected" : ""}>${opt}</option>`
                 ).join("");
                 const canPrepareCustomerEmail = ["shipped", "delivered"].includes(o.delivery_status) &&
-                    typeof o.customer_email === "string" && /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(o.customer_email);
+                    typeof o.customer_email === "string" && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(o.customer_email);
 
                 return `
                 <tr data-id="${escapeHtml(o.id)}">
@@ -1394,7 +1394,7 @@
 
         // Save delivery status and tracking details together in one PATCH.
         // Saving the dropdown immediately would race with the shipment-details save.
-        tbody.querySelectorAll(".admin-customer-update-btn:not(:disabled)").forEach((button) => {
+        tbody.querySelectorAll(".admin-customer-update-btn").forEach((button) => {
             button.addEventListener("click", (e) => {
                 const row = e.target.closest("tr");
                 const email = button.dataset.customerEmail || "";
@@ -1423,7 +1423,7 @@
                     "",
                     "Thank you,",
                     "Health Management"
-                ].filter(Boolean).join("\\n");
+                ].filter(Boolean).join("\n");
                 const mailto = "mailto:" + encodeURIComponent(email) +
                     "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
                 window.location.href = mailto;
@@ -1454,7 +1454,7 @@
                     if (emailButton) {
                         const canPrepare = ["shipped", "delivered"].includes(savedOrder.delivery_status) &&
                             typeof emailButton.dataset.customerEmail === "string" &&
-                            /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(emailButton.dataset.customerEmail);
+                            /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailButton.dataset.customerEmail);
                         emailButton.disabled = !canPrepare;
                     }
                     button.textContent = "Saved";
