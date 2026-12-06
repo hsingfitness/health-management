@@ -9,6 +9,19 @@
 (function () {
     "use strict";
 
+    function adminText(key, fallback) {
+        const code = window.HMLang && window.HMLang.get ? window.HMLang.get() : "en";
+        const dictionary = window.I18N && window.I18N[code] ? window.I18N[code] : {};
+        return code !== "en" && dictionary[key] ? dictionary[key] : fallback;
+    }
+
+    function updateAdminRoleLine(user) {
+        const line = document.getElementById("admin-role-line");
+        if (!line || !user) return;
+        const role = user.role === "super_admin" ? adminText("admin.role.super", "Super Admin") : adminText("admin.role.operator", "Operator");
+        line.textContent = adminText("admin.role.signedIn", "Signed in as") + " " + user.name + " — " + role;
+    }
+
     async function authedRequest(path, options) {
         options = options || {};
         const headers = Object.assign(
@@ -90,8 +103,9 @@
         }
 
         document.getElementById("admin-content").hidden = false;
-        document.getElementById("admin-role-line").textContent =
-            "Signed in as " + me.name + " — " + (isSuperAdmin ? "Super Admin" : "Operator");
+        window.__hmAdminUser = me;
+        updateAdminRoleLine(me);
+        document.addEventListener("hm:languagechange", () => updateAdminRoleLine(me));
 
         initTabs();
 
@@ -241,15 +255,34 @@
     }
 
     function initTabs() {
-        const buttons = document.querySelectorAll(".admin-tab");
+        const buttons = Array.from(document.querySelectorAll(".admin-tab"));
+        function activate(btn, moveFocus) {
+            if (!btn || btn.hidden) return;
+            buttons.forEach((item) => {
+                const active = item === btn;
+                item.classList.toggle("is-active", active);
+                item.setAttribute("aria-selected", active ? "true" : "false");
+                item.tabIndex = active ? 0 : -1;
+            });
+            document.querySelectorAll(".admin-panel").forEach((panel) => { panel.hidden = true; });
+            const panel = document.getElementById(btn.getAttribute("aria-controls") || ("tab-" + btn.dataset.tab));
+            if (panel) panel.hidden = false;
+            if (moveFocus) btn.focus();
+        }
         buttons.forEach((btn) => {
-            btn.addEventListener("click", () => {
-                buttons.forEach((b) => b.classList.remove("is-active"));
-                btn.classList.add("is-active");
-                document.querySelectorAll(".admin-panel").forEach((p) => (p.hidden = true));
-                document.getElementById("tab-" + btn.dataset.tab).hidden = false;
+            btn.addEventListener("click", () => activate(btn, false));
+            btn.addEventListener("keydown", (event) => {
+                if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
+                event.preventDefault();
+                const visible = buttons.filter((item) => !item.hidden);
+                const current = visible.indexOf(btn);
+                const next = event.key === "Home" ? 0 : event.key === "End" ? visible.length - 1
+                    : (current + (event.key === "ArrowRight" ? 1 : -1) + visible.length) % visible.length;
+                activate(visible[next], true);
             });
         });
+        const initial = buttons.find((btn) => btn.classList.contains("is-active") && !btn.hidden) || buttons.find((btn) => !btn.hidden);
+        if (initial) activate(initial, false);
     }
 
     /* ============================================================
@@ -1493,13 +1526,24 @@
 
     async function initOperators(me) {
         document.getElementById("operator-form").addEventListener("submit", (e) => onOperatorFormSubmit(e, me));
+        const search = document.getElementById("operator-search");
+        if (search) search.addEventListener("input", filterOperators);
         await loadOperators(me);
+    }
+
+    function filterOperators() {
+        const query = (document.getElementById("operator-search")?.value || "").trim().toLowerCase();
+        const rows = Array.from(document.querySelectorAll("#operators-tbody tr[data-search]"));
+        rows.forEach((row) => { row.hidden = Boolean(query) && !row.dataset.search.includes(query); });
+        const status = document.getElementById("operator-status");
+        if (status) status.textContent = query ? adminText("admin.operator.matches", "Matching operators") + ": " + rows.filter((row) => !row.hidden).length : "";
     }
 
     async function loadOperators(me) {
         try {
             const operators = await authedRequest("/admin/operators");
             renderOperatorsTable(operators, me);
+            filterOperators();
         } catch (err) {
             document.getElementById("operators-tbody").innerHTML =
                 '<tr><td colspan="5" class="admin-table__loading">' + escapeHtml(err.message) + "</td></tr>";
@@ -1508,100 +1552,87 @@
 
     function renderOperatorsTable(operators, me) {
         const tbody = document.getElementById("operators-tbody");
-
         if (!operators.length) {
-            tbody.innerHTML = '<tr><td colspan="5" class="admin-table__loading">No operators yet.</td></tr>';
+            tbody.innerHTML = '<tr><td colspan="5" class="admin-table__loading" data-i18n="admin.operator.none">No operators yet.</td></tr>';
             return;
         }
-
-        const PERMISSION_LABELS = {
-            manage_products: "Products",
-            manage_orders: "Orders & Delivery",
-            manage_reports: "Reports (currently unavailable)",
-            manage_suppliers: "Supplier CRM"
+        const permissionLabels = {
+            manage_products: ["admin.permission.productsShort", "Products"],
+            manage_orders: ["admin.permission.ordersShort", "Orders & Delivery"],
+            manage_reports: ["admin.permission.reports", "Reports (currently unavailable)"],
+            manage_suppliers: ["admin.permission.suppliersShort", "Supplier CRM"]
         };
+        tbody.innerHTML = operators.map((op) => {
+            const isSelf = op.id === me.id;
+            const isSuper = op.role === "super_admin";
+            const perms = op.permissions || {};
+            const permCheckboxes = Object.keys(permissionLabels).map((key) => {
+                const [translationKey, fallback] = permissionLabels[key];
+                return `<label class="admin-perm-toggle">
+                    <input type="checkbox" class="admin-perm-checkbox" data-permission="${key}" ${perms[key] ? "checked" : ""}>
+                    <span data-i18n="${translationKey}">${fallback}</span>
+                </label>`;
+            }).join("");
+            const roleKey = isSuper ? "admin.role.super" : "admin.role.operator";
+            const roleFallback = isSuper ? "Super Admin" : "Operator";
+            return `<tr data-id="${escapeHtml(op.id)}" data-search="${escapeHtml((op.name + " " + op.email + " " + roleFallback).toLowerCase())}">
+                <td>${escapeHtml(op.name)}${isSelf ? ' <span data-i18n="admin.operator.you">(you)</span>' : ""}</td>
+                <td>${escapeHtml(op.email)}</td>
+                <td data-i18n="${roleKey}">${roleFallback}</td>
+                <td>${isSuper ? '<span class="admin-muted" data-i18n="admin.operator.fullAccess">Full access</span>' : `<div class="admin-perm-toggles">${permCheckboxes}</div>`}</td>
+                <td class="admin-table__actions">${isSuper ? "" : '<button type="button" class="button admin-remove-operator-btn admin-delete-btn--danger" data-i18n="admin.operator.remove">Remove</button>'}</td>
+            </tr>`;
+        }).join("");
 
-        tbody.innerHTML = operators
-            .map((op) => {
-                const isSelf = op.id === me.id;
-                const isSuper = op.role === "super_admin";
-                const perms = op.permissions || {};
-
-                const permCheckboxes = Object.keys(PERMISSION_LABELS)
-                    .map(
-                        (key) => `
-                        <label class="admin-perm-toggle">
-                            <input type="checkbox" class="admin-perm-checkbox" data-permission="${key}" ${perms[key] ? "checked" : ""}>
-                            ${PERMISSION_LABELS[key]}
-                        </label>`
-                    )
-                    .join("");
-
-                return `
-                <tr data-id="${escapeHtml(op.id)}">
-                    <td>${escapeHtml(op.name)}${isSelf ? " (you)" : ""}</td>
-                    <td>${escapeHtml(op.email)}</td>
-                    <td>${isSuper ? "Super Admin" : "Operator"}</td>
-                    <td>
-                        ${isSuper ? '<span class="admin-muted">Full access</span>' : `<div class="admin-perm-toggles">${permCheckboxes}</div>`}
-                    </td>
-                    <td class="admin-table__actions">
-                        ${
-                            isSuper
-                                ? ""
-                                : `<button type="button" class="button admin-remove-operator-btn admin-delete-btn--danger">Remove</button>`
-                        }
-                    </td>
-                </tr>`;
-            })
-            .join("");
-
-        tbody.querySelectorAll(".admin-perm-checkbox").forEach((cb) => {
-            cb.addEventListener("change", async (e) => {
-                const row = e.target.closest("tr");
-                const id = row.dataset.id;
+        tbody.querySelectorAll(".admin-perm-checkbox").forEach((checkbox) => {
+            checkbox.addEventListener("change", async (event) => {
+                const row = event.target.closest("tr");
+                const previousValue = !event.target.checked;
+                const checkboxes = Array.from(row.querySelectorAll(".admin-perm-checkbox"));
                 const permissions = {};
-                row.querySelectorAll(".admin-perm-checkbox").forEach((box) => {
-                    permissions[box.dataset.permission] = box.checked;
-                });
-
+                checkboxes.forEach((box) => { permissions[box.dataset.permission] = box.checked; box.disabled = true; });
+                const status = document.getElementById("operator-status");
+                if (status) status.textContent = adminText("admin.operator.saving", "Saving permission changes…");
                 try {
-                    await authedRequest("/admin/operators/" + encodeURIComponent(id), {
-                        method: "PATCH",
-                        body: JSON.stringify({ permissions })
+                    await authedRequest("/admin/operators/" + encodeURIComponent(row.dataset.id), {
+                        method: "PATCH", body: JSON.stringify({ permissions })
                     });
+                    if (status) status.textContent = adminText("admin.operator.saved", "Permissions saved.");
                 } catch (err) {
-                    alert(err.message);
-                    e.target.checked = !e.target.checked;
+                    event.target.checked = previousValue;
+                    if (status) status.textContent = adminText("admin.operator.saveFailed", "Could not save permissions. Your change was reversed.") + " " + err.message;
+                } finally {
+                    checkboxes.forEach((box) => { box.disabled = false; });
                 }
             });
         });
 
-        tbody.querySelectorAll(".admin-remove-operator-btn").forEach((btn) => {
-            btn.addEventListener("click", async (e) => {
-                const id = e.target.closest("tr").dataset.id;
-                if (!confirm("Remove this operator's admin access?")) return;
-
+        tbody.querySelectorAll(".admin-remove-operator-btn").forEach((button) => {
+            button.addEventListener("click", async (event) => {
+                const row = event.target.closest("tr");
+                if (!confirm(adminText("admin.operator.removeConfirm", "Remove this operator's admin access?"))) return;
+                button.disabled = true;
                 try {
-                    await authedRequest("/admin/operators/" + encodeURIComponent(id), { method: "DELETE" });
+                    await authedRequest("/admin/operators/" + encodeURIComponent(row.dataset.id), { method: "DELETE" });
+                    const status = document.getElementById("operator-status");
+                    if (status) status.textContent = adminText("admin.operator.removed", "Operator access removed.");
                     await loadOperators(me);
                 } catch (err) {
+                    button.disabled = false;
                     alert(err.message);
                 }
             });
         });
     }
 
-    async function onOperatorFormSubmit(e, me) {
-        e.preventDefault();
-        const form = e.target;
+    async function onOperatorFormSubmit(event, me) {
+        event.preventDefault();
+        const form = event.target;
         clearFormError(form);
-
+        const submit = form.querySelector('button[type="submit"]');
+        const status = document.getElementById("operator-status");
         const payload = {
-            name: [
-                document.getElementById("operator-first-name").value.trim(),
-                document.getElementById("operator-last-name").value.trim()
-            ].filter(Boolean).join(" "),
+            name: [document.getElementById("operator-first-name").value.trim(), document.getElementById("operator-last-name").value.trim()].filter(Boolean).join(" "),
             email: document.getElementById("operator-email").value.trim(),
             password: document.getElementById("operator-password").value,
             permissions: {
@@ -1611,13 +1642,18 @@
                 manage_suppliers: document.getElementById("operator-perm-manage-suppliers").checked
             }
         };
-
+        submit.disabled = true;
+        submit.textContent = adminText("admin.operator.creating", "Creating operator…");
         try {
             await authedRequest("/admin/operators", { method: "POST", body: JSON.stringify(payload) });
             form.reset();
+            if (status) status.textContent = adminText("admin.operator.created", "Operator account created.");
             await loadOperators(me);
         } catch (err) {
             showFormError(form, err.message);
+        } finally {
+            submit.disabled = false;
+            submit.textContent = adminText("admin.operator.addButton", "Add Operator");
         }
     }
 
