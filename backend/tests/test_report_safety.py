@@ -104,7 +104,7 @@ def test_authenticated_assessment_is_one_off_and_not_persisted(monkeypatch):
     response = client.post(
         "/api/reports/generate",
         headers=headers,
-        json={"symptom_details": "A personal symptom description", "consent": True},
+        json={"symptom_details": "A personal symptom description", "consent": True, "consent_version": "health-review-2026-12-06-v1"},
     )
     assert response.status_code == 200
     assert response.json()["id"]
