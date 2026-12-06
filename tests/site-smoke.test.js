@@ -130,25 +130,25 @@ test("every SVG illustration translation key exists in all supported languages",
     }
 });
 
-test("education and fitness pathway pages expose click-driven menu levels and three final fitness choices", () => {
- const education=fs.readFileSync(path.join(ROOT,"education.html"),"utf8");
- const fitness=fs.readFileSync(path.join(ROOT,"fitness/index.html"),"utf8");
- assert.match(education,/href="fitness\/index\.html"/);
- for(const target of ["strength.html","control.html","power.html"]) assert.match(fitness,new RegExp('href="'+target+'"'));
- for(const page of ["index.html","marketplace.html","contact.html","signup.html","fitness/strength.html","fitness/control.html","fitness/power.html"]){
-  const html=fs.readFileSync(path.join(ROOT,page),"utf8");
-  assert.match(html,/data-i18n="nav\.education"/,page);
-  assert.match(html,/class="education-submenu-category"/,page);
-  assert.match(html,/class="education-submenu-flyout"/,page);
-  for(const key of ["nav.strength","nav.control","nav.power"]) assert.match(html,new RegExp('data-i18n="'+key+'"'),page+" must expose "+key);
-  assert.doesNotMatch(html,/data-i18n="nav\.fitnessOverview"/,page+" must not add Fitness overview as a fourth dropdown choice");
+test("Education dropdown shows five direct subjects and Fitness opens three right-side choices", () => {
+ const pages = ["education.html","index.html","marketplace.html","contact.html","signup.html","login.html","assessment.html","assessment_member.html","assessment_vip.html","admin.html","fitness/index.html","fitness/strength.html","fitness/control.html","fitness/power.html"];
+ const labels = ["education.foodSafety.title","education.oral.title","education.detox.title","education.fitness.title","education.nutrition.title"];
+ for (const page of pages) {
+  const html = fs.readFileSync(path.join(ROOT,page),"utf8");
+  const start = html.indexOf('<div class="dropdown-menu education-mega-menu"');
+  const end = html.indexOf("</div></li>", start);
+  assert.ok(start >= 0 && end > start, page + " must have an Education dropdown");
+  const menu = html.slice(start,end);
+  for (const key of labels) assert.match(menu,new RegExp('data-i18n="'+key+'"'),page+" must show "+key);
+  assert.doesNotMatch(menu,/education-menu-category|Public Health &amp; Prevention|Human Biology &amp; Physiology|Diseases &amp; Pathophysiology|Diagnostics &amp; Biomarkers|Human Performance &amp; Lifestyle|Health Technology &amp; Systems|Scientific Research &amp; Evidence/);
+  assert.match(menu,/class="education-submenu-flyout"/);
+  for (const key of ["nav.strength","nav.control","nav.power"]) assert.match(menu,new RegExp('data-i18n="'+key+'"'),page);
  }
- const main=fs.readFileSync(path.join(ROOT,"js/main.js"),"utf8");
- assert.match(main,/education-menu-category > a/);
- assert.match(main,/event\.preventDefault\(\)/);
- assert.match(main,/category\.classList\.add\("is-open"\)/);
+ const main = fs.readFileSync(path.join(ROOT,"js/main.js"),"utf8");
  assert.match(main,/education-submenu-category > a/);
- assert.match(main,/item\.classList\.add\("is-open"\)/);
+ assert.match(main,/item.classList.add("is-open")/);
+ assert.match(main,/closeFitnessFlyout/);
+ assert.doesNotMatch(main,/education-menu-category > a/);
  assert.match(main,/Keep the mobile navigation open while the user moves through menu levels/);
 });
 
