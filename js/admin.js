@@ -1379,7 +1379,8 @@
                             <input class="admin-shipping-carrier" aria-label="Shipping carrier" placeholder="Carrier" value="${escapeHtml(o.shipping_carrier || "")}">
                             <input class="admin-tracking-number" aria-label="Tracking number" placeholder="Tracking number" value="${escapeHtml(o.tracking_number || "")}">
                             <input class="admin-tracking-url" aria-label="Tracking URL" placeholder="HTTPS tracking URL" value="${escapeHtml(o.tracking_url || "")}">
-                            <button type="button" class="button button-outline admin-save-shipment-btn">Save tracking</button>
+                            <button type="button" class="button button-outline admin-save-shipment-btn">Save shipment</button>
+                            <span class="admin-shipment-save-status" role="status" aria-live="polite"></span>
                         </div>
                         ${o.shipped_at ? '<small class="admin-muted">Shipped: ' + new Date(o.shipped_at).toLocaleString() + '</small>' : ''}
                         ${o.delivered_at ? '<small class="admin-muted">Delivered: ' + new Date(o.delivered_at).toLocaleString() + '</small>' : ''}
@@ -1388,38 +1389,35 @@
             })
             .join("");
 
-        tbody.querySelectorAll(".admin-delivery-select").forEach((select) => {
-            select.addEventListener("change", async (e) => {
-                const id = e.target.closest("tr").dataset.id;
-                try {
-                    await authedRequest("/admin/orders/" + encodeURIComponent(id) + "/delivery", {
-                        method: "PATCH",
-                        body: JSON.stringify({ delivery_status: e.target.value })
-                    });
-                } catch (err) {
-                    alert(err.message);
-                    await initOrders();
-                }
-            });
-        });
-
+        // Save delivery status and tracking details together in one PATCH.
+        // Saving the dropdown immediately would race with the shipment-details save.
         tbody.querySelectorAll(".admin-save-shipment-btn").forEach((button) => {
             button.addEventListener("click", async (e) => {
                 const row = e.target.closest("tr");
                 const id = row.dataset.id;
+                const status = row.querySelector(".admin-shipment-save-status");
                 const payload = {
                     delivery_status: row.querySelector(".admin-delivery-select").value,
                     shipping_carrier: row.querySelector(".admin-shipping-carrier").value.trim() || null,
                     tracking_number: row.querySelector(".admin-tracking-number").value.trim() || null,
                     tracking_url: row.querySelector(".admin-tracking-url").value.trim() || null
                 };
+                button.disabled = true;
+                button.textContent = "Saving…";
+                if (status) status.textContent = "";
                 try {
                     await authedRequest("/admin/orders/" + encodeURIComponent(id) + "/delivery", {
                         method: "PATCH", body: JSON.stringify(payload)
                     });
                     button.textContent = "Saved";
-                    setTimeout(() => { button.textContent = "Save tracking"; }, 1600);
-                } catch (err) { alert(err.message); }
+                    if (status) status.textContent = "Shipment details saved.";
+                    setTimeout(() => { button.textContent = "Save shipment"; }, 1600);
+                } catch (err) {
+                    button.textContent = "Save shipment";
+                    if (status) status.textContent = "Save failed: " + (err.message || "Please try again.");
+                } finally {
+                    button.disabled = false;
+                }
             });
         });
     }
