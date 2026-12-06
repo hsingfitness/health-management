@@ -107,9 +107,9 @@ test("all visible text inside inline SVG illustrations has translation keys", ()
 
     for (const page of illustrationPages) {
         const html = fs.readFileSync(path.join(ROOT, page), "utf8");
-        for (const svg of html.matchAll(/<svg\\b[\\s\\S]*?<\\/svg>/gi)) {
-            for (const label of svg[0].matchAll(/<(?:text|title|desc)\\b([^>]*)>/gi)) {
-                if (!/\\bdata-i18n=/.test(label[1])) {
+        for (const svg of html.matchAll(/<svg\b[\s\S]*?<\/svg>/gi)) {
+            for (const label of svg[0].matchAll(/<(?:text|title|desc)\b([^>]*)>/gi)) {
+                if (!/\bdata-i18n=/.test(label[1])) {
                     missing.push(page + ": " + label[0]);
                 }
             }
