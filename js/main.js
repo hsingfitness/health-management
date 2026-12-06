@@ -160,7 +160,7 @@ document.addEventListener("DOMContentLoaded", function () {
             link.addEventListener("click", function () {
                 // Keep the mobile navigation open while the user moves through menu levels.
                 if (link.matches("nav .dropdown > a") ||
-                    (link.parentElement && link.parentElement.classList.contains("education-menu-category"))) {
+                    (link.parentElement && (link.parentElement.classList.contains("education-menu-category") || link.parentElement.classList.contains("education-submenu-category")) )) {
                     return;
                 }
                 // Close only after a final topic link is selected.
