@@ -27,7 +27,8 @@
 
     function getLanguage() {
         try {
-            return window.localStorage.getItem(STORAGE_KEY) || "en";
+            var stored = window.localStorage.getItem(STORAGE_KEY) || "en";
+            return LANGUAGES.some(function (item) { return item.code === stored; }) ? stored : "en";
         } catch (err) {
             return "en";
         }
@@ -160,32 +161,40 @@
 
         restoreBrandName();
 
-        document.querySelectorAll("[data-i18n]").forEach(function (el) {
-            if (isBrandNameElement(el)) return;
-
-            if (el.dataset.i18nOriginal === undefined) {
-                el.dataset.i18nOriginal = el.textContent.trim();
-            }
-            var key = el.getAttribute("data-i18n");
-            el.textContent = (code !== "en" && dict[key]) ? dict[key] : el.dataset.i18nOriginal;
-        });
-
+        translateElements(document, dict, code);
         restoreBrandName();
-
-        document.querySelectorAll("[data-i18n-placeholder]").forEach(function (el) {
-            if (el.dataset.i18nPlaceholderOriginal === undefined) {
-                el.dataset.i18nPlaceholderOriginal = el.getAttribute("placeholder") || "";
-            }
-            var key = el.getAttribute("data-i18n-placeholder");
-            el.setAttribute(
-                "placeholder",
-                (code !== "en" && dict[key]) ? dict[key] : el.dataset.i18nPlaceholderOriginal
-            );
-        });
 
         translateAuthSlot(dict, code);
 
         document.dispatchEvent(new CustomEvent("hm:languagechange", { detail: { lang: code } }));
+    }
+
+    function translateElements(root, dict, code) {
+        var selector = "[data-i18n], [data-i18n-placeholder], [data-i18n-aria-label], [data-i18n-title]";
+        var elements = [];
+        if (root && root.nodeType === 1 && root.matches(selector)) elements.push(root);
+        if (root && root.querySelectorAll) {
+            root.querySelectorAll(selector).forEach(function (el) { elements.push(el); });
+        }
+        elements.forEach(function (el) {
+            if (el.hasAttribute("data-i18n") && !isBrandNameElement(el)) {
+                if (el.dataset.i18nOriginal === undefined) el.dataset.i18nOriginal = el.textContent.trim();
+                var key = el.getAttribute("data-i18n");
+                el.textContent = (code !== "en" && dict[key]) ? dict[key] : el.dataset.i18nOriginal;
+            }
+            ["placeholder", "aria-label", "title"].forEach(function (attribute) {
+                var dataAttribute = "data-i18n-" + (attribute === "aria-label" ? "aria-label" : attribute);
+                if (!el.hasAttribute(dataAttribute)) return;
+                var originalKey = "i18n" + attribute.split("-").map(function (part) {
+                    return part.charAt(0).toUpperCase() + part.slice(1);
+                }).join("") + "Original";
+                if (el.dataset[originalKey] === undefined) {
+                    el.dataset[originalKey] = el.getAttribute(attribute) || "";
+                }
+                var translation = dict[el.getAttribute(dataAttribute)];
+                el.setAttribute(attribute, code !== "en" && translation ? translation : el.dataset[originalKey]);
+            });
+        });
     }
 
     function isBrandNameElement(el) {
@@ -252,6 +261,20 @@
     function init() {
         ensureLanguageDropdown();
         applyLanguage(getLanguage());
+
+        // Translate controls and copy added after initial page load (for example,
+        // order cards, admin tables and product results rendered from API data).
+        if (document.body && window.MutationObserver) {
+            var contentObserver = new MutationObserver(function (records) {
+                var dict = (window.I18N && window.I18N[getLanguage()]) || {};
+                records.forEach(function (record) {
+                    record.addedNodes.forEach(function (node) {
+                        if (node.nodeType === 1) translateElements(node, dict, getLanguage());
+                    });
+                });
+            });
+            contentObserver.observe(document.body, { childList: true, subtree: true });
+        }
 
         // If auth.js (or anything else) re-renders the login/account
         // slot after we've already translated the page, re-apply.
