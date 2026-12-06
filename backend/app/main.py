@@ -7,7 +7,7 @@ from .config import settings
 from .deps import require_role
 from .models import User
 from .database import Base, SessionLocal, engine, run_column_migrations, run_data_backfills
-from .routers import admin, auth, categories, contact, payments, products, reports, suppliers, supplier_catalogue, purchase_orders
+from .routers import admin, auth, categories, contact, education, payments, products, reports, suppliers, supplier_catalogue, purchase_orders
 from .seed import reorganize_into_health_goals, seed_categories, seed_products
 
 # Creates tables if they don't exist yet. Fine for this project's current size;
@@ -63,6 +63,7 @@ async def add_security_headers(request, call_next):
 
 app.include_router(auth.router, prefix="/api")
 app.include_router(payments.router, prefix="/api")
+app.include_router(education.router, prefix="/api")
 app.include_router(reports.router, prefix="/api")
 app.include_router(products.router, prefix="/api")
 app.include_router(categories.router, prefix="/api")
