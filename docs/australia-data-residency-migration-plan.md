@@ -1,181 +1,87 @@
-# Australia data-residency migration plan
+# Sydney customer-input receiving plan
 
-**Status:** planning only — no cloud resources created, no production configuration changed, and no customer or health data moved.
+**Scope:** receive customer submissions from the existing GitHub Pages website and deliver them to the owner's computer in Sydney. This plan does not move or redesign the whole website, commerce database, memberships, or payment system.
 
-**Review date:** 6 December 2026
+**Status:** implementation preparation only. No paid cloud resource has been created, no production settings changed, and no customer data moved.
 
-## 1. Target outcome
+## 1. Simple architecture
 
-Make Australia the primary operating and data-processing location for Health Management, with Sydney as the default region where the provider offers it.
+- Website: keep the current GitHub Pages site unchanged.
+- Receiver: move the existing FastAPI backend to an Australian hosting region, initially Azure App Service Linux in Australia East (NSW).
+- Operator: keep the existing admin dashboard open on the owner's computer. It maintains an authenticated WebSocket connection to the API.
+- Delivery: customer submissions are relayed in memory to the connected admin browser. The browser encrypts health submissions with AES-256-GCM and initiates a local download.
+- Storage: no health-history table, persistent queue, server-side file spool, or email containing health details.
 
-The target design is:
+GitHub Pages is static hosting; it cannot itself receive private form submissions securely. The backend is the receiving endpoint.
 
-- Public static website: GitHub Pages, containing public pages only.
-- Application API: Azure App Service on Linux in **Australia East**.
-- Application database: a new Supabase project in **Sydney, Australia (`ap-southeast-2`)**.
-- Health Assessment: transient API-memory processing and authenticated WebSocket relay to the authorised operator browser; no health-history table, database queue, or server-side file spool.
-- Final health-review file: encrypted in the operator browser and saved to the operator's controlled local computer.
-- Payment processing: Stripe remains a separate processor; its data-location and contractual terms must be reviewed rather than assumed to be Australia-only.
+## 2. What stays as it is
 
-This is a data-location objective, not a statement that the service is automatically compliant with Australian privacy law.
+- GitHub Pages and the public website stay where they are.
+- Existing Render backend remains active until the Australian backend is deployed and tested.
+- Existing Supabase project remains in Tokyo for existing account, membership, product, order and supplier application data. **We are not migrating Supabase as part of this limited customer-intake task.**
+- Stripe and existing payment configuration remain untouched.
 
-## 2. Verified current state
+The backend uses Supabase for account authentication and other website functions. The assessment payload itself is relayed in memory and is not inserted into Supabase. Therefore, this design aims to keep the health-submission processing in Australia, but it does not mean every website record or every provider is Australia-only.
 
-The following facts were checked against the connected services and current repository on 6 December 2026:
+## 3. Current submission behaviour verified in code
 
-| Component | Current location / behaviour | Required action |
-|---|---|---|
-| Static website | GitHub Pages; public website files | Keep health answers and private records out of the static site and repository |
-| FastAPI backend | Render, Oregon, United States | Replace with an Australian deployment |
-| Supabase project `health-management` | Tokyo, Japan (`ap-northeast-1`) | Create a Sydney project and migrate the application database |
-| Health Assessment relay | In-memory FastAPI state; authenticated WebSocket to the connected super-admin browser | Preserve transient relay; test on the new host |
-| Health report history | API history endpoint is disabled; health submissions are not saved as report-history rows | Keep this boundary and test it after migration |
-| Stripe | External payment processor | Review its privacy terms, data processing terms, international processing and retention |
-| Contact-form provider | External service is configured in the website | Verify the provider's current processing locations and retention |
+The current health assessment endpoint is `POST /api/reports/generate`. It requires the current explicit consent version and relays the payload to the authenticated super-admin WebSocket at `/api/reports/local-receiver`.
 
-### Backend details that affect hosting
+- If the operator dashboard is offline, the API returns an error; it does not save the submission for later.
+- The API holds the pending acknowledgement in memory, with a 60-second timeout.
+- The admin browser encrypts the health submission and starts a local file download.
+- The browser acknowledgement confirms the encryption/download initiation flow, not that the operating system has definitely saved the file. The owner must verify the file exists.
+- The report-history endpoint returns HTTP 410; the website does not provide stored health-report history.
 
-The current backend is Python FastAPI. The assessment receiver is implemented as a WebSocket endpoint at `/api/reports/local-receiver`. The active receiver and pending acknowledgements are held in process memory.
+The contact form is currently different: it sends its message to the configured Gmail inbox. It is not part of the local encrypted health-submission relay. Keep this distinction clear; do not send health assessment details by email.
 
-Consequences:
+## 4. Australian API host
 
-1. The initial Azure deployment must use **one App Service instance** and one application process.
-2. Do not enable scale-out or deploy multiple API replicas while the relay state remains process-local.
-3. If the operator browser disconnects, the service restarts, or the acknowledgement times out, the submission must fail visibly. It must not silently fall back to a database queue or disk spool.
-4. A later high-availability design would need a separately reviewed relay architecture that does not persist health content.
+Initial target: Azure App Service for Linux in **Australia East**.
 
-The current `/api/health` endpoint checks both the API and its database connection.
+The existing FastAPI service uses an in-memory WebSocket receiver and pending-submission dictionary. Therefore:
 
-## 3. Target API host: Azure App Service
+1. Start with exactly one App Service instance.
+2. Run one Uvicorn worker/process.
+3. Do not enable autoscale or multiple replicas.
+4. Keep WebSockets enabled/supported.
+5. If the operator disconnects or the service restarts, fail the submission visibly; never add a database queue or disk fallback for health data.
+6. Configure HTTPS, exact CORS origin, rate limiting, secret settings and health checks.
+7. Ensure logs never include request bodies, health answers, tokens or passwords.
 
-Use Azure App Service for Linux in **Australia East** as the first migration candidate.
+Azure's Linux App Service supports Python applications and WebSockets. For Python 3.12, configure an explicit Uvicorn startup command. Confirm the live price and availability in the owner's Azure subscription before creating the B1 plan.
 
-Reasons:
+## 5. Deployment sequence
 
-- It supports Python web applications, including FastAPI with Uvicorn.
-- Linux App Service supports WebSockets.
-- Australia East is an available Azure region.
-- A managed App Service is operationally simpler than maintaining a VM or a custom container cluster for this small API.
+1. Create an Azure resource group in Australia East.
+2. Create one Linux App Service Plan (initial sizing candidate: Basic B1) and one Python 3.12 Web App in Australia East.
+3. Configure the app settings privately. Copy the existing production settings from Render where required; do not place secrets in GitHub.
+4. Deploy the backend code from the repository's `backend/` directory.
+5. Configure startup as `python -m uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 1`.
+6. Set the health check to `/api/health`.
+7. Test API health, login, authenticated admin WebSocket, free and member assessment submissions, offline receiver, timeout, reconnect, restart and encrypted file download.
+8. Confirm no health payload appears in Supabase, logs, email, analytics, server files or persistent queues.
+9. Only after all tests pass, change the website's API base URL to the new Australian endpoint and verify the live website.
+10. Keep Render available for rollback until the new service has passed the agreed observation period.
 
-### Initial production configuration
+The existing backend also serves accounts, products, payments, education, suppliers and contact forms. Those functions must be smoke-tested after moving the API; their existing database and payment settings must be preserved. Do not modify Stripe products, prices, payment links, customer records or payment data as part of this work.
 
-- Operating system: Linux
-- Runtime: Python 3.12 initially, matching the current backend CI runtime
-- Region: Australia East
-- Plan: Basic B1 as the initial production sizing candidate; confirm the live regional price in the Azure subscription before creation
-- Instance count: one
-- Application process: one Uvicorn worker initially
-- HTTPS only
-- Minimum TLS: 1.2 or higher where supported
-- Health endpoint: `/api/health`
-- Secrets: App Service application settings or Azure Key Vault references; never commit secrets to Git
-- Logs: application events only; never log request bodies, symptom descriptions, assessment payloads, access tokens, passwords, or health submissions
+## 6. Owner computer requirements
 
-The Free App Service tier has a five-WebSocket-connection limit for Linux apps. It is suitable only for a limited technical test, not the intended production configuration. The initial design needs one authenticated operator WebSocket, but production should use a paid tier with a reviewed capacity and support profile.
+- The owner must be logged into the admin dashboard and keep it open to receive submissions.
+- Use a strong unique passphrase for each encrypted health file, at least 16 characters.
+- Verify the downloaded encrypted file exists before considering the submission received.
+- Keep local files in an encrypted device/storage location with backups controlled by the owner.
+- If the computer is offline, submissions should fail clearly and customers should be asked to retry later. Do not silently queue sensitive health information on the server.
 
-Do not assume the service is regionally contained merely because the App Service is created in Australia East. Configure and verify the region of any linked Application Insights, Log Analytics, Key Vault, storage, backup, and other resources. Review Microsoft's current data-residency exceptions and contractual terms.
+## 7. Australian privacy and launch checks
 
-## 4. Target database: Supabase Sydney
+Australian hosting is a data-location control, not a guarantee of legal compliance. Before accepting real health information, review which obligations apply to this business and service model, including the Privacy Act 1988 (Cth), Australian Privacy Principles and, where applicable, NSW Health Records and Information Privacy Act 2002 / Health Privacy Principles.
 
-The current Supabase project is confirmed as:
+The privacy notice must accurately identify the Australian API host, the fact that the API temporarily handles submitted content in memory, the overseas providers still used for other website functions, the local encrypted download, operator access, and retention/deletion arrangements. Review provider contracts, logs, monitoring, email and backups. Obtain Australian privacy/legal advice where required.
 
-- Project: `health-management`
-- Project ref: `fcmjcwiqsgffkuuobamd`
-- Current region: `ap-northeast-1` (Tokyo)
-- Target region: `ap-southeast-2` (Sydney)
+## 8. Cost and safety boundary
 
-Supabase project region is selected when a project is created; a project transfer between organisations does not change its region. Treat this as a new-project migration, not an in-place region switch.
+This repository change is documentation/deployment preparation only. Azure resources can incur ongoing charges. No resource should be created until the owner has reviewed and approved the Azure subscription, region, plan and estimated price.
 
-### Migration requirements
-
-Before creating the replacement project:
-
-1. Confirm the Supabase organisation and obtain the current cost estimate for a new Sydney project.
-2. Obtain explicit approval for any recurring or one-off charge.
-3. Inventory schemas, tables, indexes, constraints, roles, grants, RLS, functions, triggers, extensions, database settings, and any storage or Edge Function resources.
-4. Confirm the backup and restore method supported by the current Supabase plan.
-5. Prepare a rollback plan that keeps the existing Tokyo project intact.
-
-Migrate and verify the application data and schema, including user accounts and password hashes, products, categories, orders, education memberships, private education content, supplier CRM records, and supplier purchase-order records. Preserve identifiers and relationships.
-
-Do not assume that a database-only restore copies Storage objects, Edge Functions, Auth configuration, API keys, Realtime settings, extensions, or other project settings. Verify and recreate each required component explicitly.
-
-### Cutover sequence
-
-1. Create the Sydney project only after the cost and organisation are confirmed.
-2. Apply and verify the schema and security configuration.
-3. Copy data using the supported Supabase migration/backup process over a protected connection.
-4. Compare table counts, key relationships, indexes, RLS, grants, functions and required settings.
-5. Test login, account access, product catalogue, order history, membership entitlement, supplier CRM and payment webhook behaviour against the new database.
-6. Schedule a short write freeze for final synchronisation.
-7. Update the backend's private `DATABASE_URL` to the Sydney project connection string.
-8. Verify `/api/health` and application workflows.
-9. Keep the Tokyo project unchanged and available for rollback until the new service has passed its observation period and retention obligations have been assessed.
-
-Never place database connection strings or service-role credentials in frontend code, GitHub, public issues, or this document.
-
-## 5. Health Assessment privacy boundary
-
-The intended flow remains:
-
-1. The user submits the form over HTTPS.
-2. The Australian API validates consent and handles the payload in memory.
-3. The API relays it over an authenticated WSS connection to the connected super-admin browser.
-4. The browser encrypts the local download using AES-256-GCM.
-5. The operator saves the encrypted file to a controlled local computer.
-6. The API removes the pending in-memory acknowledgement state after completion or failure.
-
-Controls to verify:
-
-- No health payload in Postgres, Supabase Storage, Redis, analytics, error traces, access logs, email, or server files.
-- No request-body logging or payload capture in monitoring.
-- No health answers in URL parameters, browser analytics, or third-party scripts.
-- Explicit consent version and timestamp are included in the encrypted local submission.
-- Operator authentication and WebSocket origin checks remain enforced.
-- The current browser code sends its acknowledgement after encryption and after initiating the browser download; it cannot prove that the operating system has finished saving the file. The operator must verify that the encrypted file is present before treating the intake as safely archived. Consider a stronger, explicitly verified save workflow before launch.
-- Failure, timeout and reconnect paths do not create a hidden queue.
-- The user-facing notice accurately explains that the API temporarily sees plaintext; this is not end-to-end encryption.
-
-The existing implementation should be tested for all of these conditions before accepting real submissions.
-
-## 6. Australian privacy and regulatory review
-
-Before public launch, obtain advice on which laws apply to the actual business and service model.
-
-At minimum, review:
-
-- Privacy Act 1988 (Cth) and the Australian Privacy Principles, including APP 8 for overseas disclosure.
-- Whether the small-business exemption applies. The exemption has important exceptions, including certain organisations that provide a health service and hold health information.
-- NSW Health Records and Information Privacy Act 2002 and its 15 Health Privacy Principles, if the organisation is a NSW health service provider or otherwise within scope.
-- NSW HPP 14 requirements for transfers of health information outside NSW, where applicable.
-- Australian Consumer Law, recordkeeping and tax obligations.
-- Whether any future software function could be regulated as a medical device under the Therapeutic Goods Act and TGA software guidance. A disclaimer alone does not determine regulatory status.
-
-Do not describe the business as legally compliant solely because it hosts data in Australia. Data residency is one control within a broader privacy, security and governance program.
-
-## 7. Go-live gates
-
-Do not accept real health submissions until all of the following are true:
-
-- [ ] Australian API deployment is live in Australia East.
-- [ ] The database migration to Sydney is complete, or a documented legal assessment approves the remaining overseas database processing.
-- [ ] The API and database health check succeeds.
-- [ ] Single-instance WebSocket relay tests pass, including operator offline, timeout, reconnect and restart cases.
-- [ ] Tests confirm health answers are not persisted or logged.
-- [ ] Secrets, admin access, TLS, CORS, rate limits and monitoring have been reviewed.
-- [ ] Stripe and contact-form provider locations and contracts have been reviewed.
-- [ ] Privacy Policy and collection notice name the actual providers, purposes, locations, disclosures and retention periods.
-- [ ] Australian legal review has confirmed the relevant obligations and any required changes.
-- [ ] Rollback and incident-response procedures are documented.
-
-## 8. Cost and approval boundary
-
-This plan does not create resources or incur charges.
-
-Before deployment, the owner must review and approve:
-
-- Azure App Service plan and any monitoring, Key Vault, Redis or networking charges.
-- A new Supabase Sydney project and any backup/restore or plan charges.
-- Any additional third-party service costs.
-
-No existing Render or Supabase resource should be deleted until the Australian replacement has passed verification and the owner has approved retirement.
+Do not shut down Render, change Supabase region, migrate application data, change Stripe configuration, or delete existing resources as part of this limited task.
