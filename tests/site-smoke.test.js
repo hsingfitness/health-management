@@ -79,6 +79,11 @@ test("sitemap lists public pages and private pages carry noindex metadata", () =
 
     assert.doesNotMatch(sitemap, /admin\.html|login\.html|signup\.html|assessment_member\.html|assessment_vip\.html|local-health-decrypt/);
     assert.match(sitemap, /https:\/\/hsingfitness\.github\.io\/health-management\//);
+    assert.match(sitemap, /https:\/\/hsingfitness\.github\.io\/health-management\/health-services\.html/);
+    const healthServices = fs.readFileSync(path.join(ROOT, "health-services.html"), "utf8");
+    assert.match(healthServices, /<link rel="canonical" href="https:\/\/hsingfitness\.github\.io\/health-management\/health-services\.html">/);
+    assert.match(healthServices, /<meta property="og:url"/);
+    assert.doesNotMatch(healthServices, /<meta name="robots" content="noindex, nofollow">/);
 
     const privatePages = [
         "admin.html",
