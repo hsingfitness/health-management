@@ -4708,3 +4708,15 @@ footer a:hover { color: #BDE5DC; }
  nav .education-menu-category>a:after{content:""}
  nav .education-submenu>a{font-size:13px;padding:7px 10px}
 }
+
+
+/* Click-to-expand Fitness sub-menu inside Education */
+.education-fitness-disclosure{margin:2px 0 6px 12px;padding:0 0 0 10px;border-left:2px solid #cce8df}
+.education-fitness-disclosure>summary{cursor:pointer;list-style:none;padding:9px 12px;border-radius:8px;color:var(--ink);font-size:14px;font-weight:600}
+.education-fitness-disclosure>summary::-webkit-details-marker{display:none}
+.education-fitness-disclosure>summary:after{content:"＋";float:right;color:var(--brand)}
+.education-fitness-disclosure[open]>summary:after{content:"−"}
+.education-fitness-disclosure>summary:hover,.education-fitness-disclosure>summary:focus-visible{background:#eff8f5;color:var(--brand-dark)}
+.education-fitness-options{padding:3px 0 4px 10px}
+.education-fitness-options>a{display:block;padding:8px 12px;border-radius:8px;color:var(--ink);font-size:13px}
+.education-fitness-options>a:hover,.education-fitness-options>a:focus-visible{background:#eff8f5;color:var(--brand-dark)}
