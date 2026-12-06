@@ -43,9 +43,22 @@ document.addEventListener("DOMContentLoaded", function () {
     const educationMenu = educationDropdown && educationDropdown.querySelector(":scope > .education-mega-menu");
 
     if (educationDropdown && educationToggle && educationMenu) {
+        educationMenu.id = educationMenu.id || "education-subject-menu";
         educationToggle.setAttribute("role", "button");
         educationToggle.setAttribute("aria-haspopup", "true");
+        educationToggle.setAttribute("aria-controls", educationMenu.id);
         educationToggle.setAttribute("aria-expanded", "false");
+
+        const activateOnSpace = function (element) {
+            element.addEventListener("keydown", function (event) {
+                if (event.key === " ") {
+                    event.preventDefault();
+                    element.click();
+                }
+            });
+        };
+
+        activateOnSpace(educationToggle);
 
         const closeFitnessFlyout = function () {
             educationMenu.querySelectorAll(".education-submenu-category.is-open").forEach(function (item) {
@@ -65,7 +78,9 @@ document.addEventListener("DOMContentLoaded", function () {
         educationMenu.querySelectorAll(".education-submenu-category > a").forEach(function (trigger) {
             trigger.setAttribute("role", "button");
             trigger.setAttribute("aria-haspopup", "true");
+            trigger.setAttribute("aria-controls", trigger.nextElementSibling.id || (trigger.nextElementSibling.id = "education-fitness-options"));
             trigger.setAttribute("aria-expanded", "false");
+            activateOnSpace(trigger);
             trigger.addEventListener("click", function (event) {
                 event.preventDefault();
                 const item = trigger.parentElement;
@@ -87,7 +102,7 @@ document.addEventListener("DOMContentLoaded", function () {
         });
 
         document.addEventListener("keydown", function (event) {
-            if (event.key === "Escape") {
+            if (event.key === "Escape" && educationDropdown.classList.contains("is-open")) {
                 educationDropdown.classList.remove("is-open");
                 educationToggle.setAttribute("aria-expanded", "false");
                 closeFitnessFlyout();
