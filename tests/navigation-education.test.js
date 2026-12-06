@@ -1,0 +1,35 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+
+const pages = [
+  "index.html", "education.html", "marketplace.html", "contact.html",
+  "login.html", "signup.html", "admin.html", "assessment.html",
+  "assessment_member.html", "assessment_vip.html", "fitness/index.html",
+  "fitness/strength.html", "fitness/control.html", "fitness/power.html"
+];
+
+test("all site navigation uses one Education dropdown instead of a separate Fitness button", () => {
+  const root = path.join(__dirname, "..");
+  for (const page of pages) {
+    const html = fs.readFileSync(path.join(root, page), "utf8");
+    assert.equal(html.split('data-i18n="nav.education"').length - 1, 1, page + " should have one Education navigation item");
+    assert.equal(html.split('data-i18n="nav.fitness"').length - 1, 0, page + " should not have a separate Fitness navigation item");
+    const start = html.indexOf('<li class="dropdown">');
+    const end = html.indexOf("</li>", start);
+    assert.notEqual(start, -1, page + " should have a dropdown");
+    const dropdown = html.slice(start, end);
+    assert.ok(dropdown.includes('data-i18n="nav.education"'), page + " dropdown should be Education");
+    for (const key of ["education.foodSafety.title", "education.oral.title", "education.detox.title", "education.fitness.title", "education.nutrition.title"]) {
+      assert.ok(dropdown.includes('data-i18n="' + key + '"'), page + " dropdown missing " + key);
+    }
+  }
+});
+
+test("Education dropdown section links have matching anchor targets", () => {
+  const html = fs.readFileSync(path.join(__dirname, "..", "education.html"), "utf8");
+  for (const id of ["food-preservation", "oral-healthcare", "internal-detoxification", "fitness", "nutrition"]) {
+    assert.ok(html.includes('id="' + id + '"'), "missing Education section anchor: " + id);
+  }
+});
