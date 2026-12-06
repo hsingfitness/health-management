@@ -4810,3 +4810,25 @@ footer a:hover { color: #BDE5DC; }
   }
   nav .education-submenu-flyout > a { padding:7px 10px; font-size:13px; }
 }
+
+
+/* Education menu now displays five direct subjects; Fitness opens its own side panel. */
+.education-mega-menu > a {
+  display:block;
+  padding:10px 12px;
+  border-radius:8px;
+  color:var(--ink);
+  font-size:14px;
+  white-space:normal;
+}
+.education-mega-menu > a:hover,
+.education-mega-menu > a:focus-visible {
+  background:#eff8f5;
+  color:var(--brand-dark);
+}
+.education-mega-menu > .education-submenu-category { margin:0; }
+.education-mega-menu > .education-submenu-category > a { padding:10px 12px; }
+@media(max-width:1000px) {
+  nav .education-mega-menu > a { padding:8px 10px; font-size:13px; }
+  nav .education-mega-menu > .education-submenu-category > a { padding:8px 10px; }
+}
