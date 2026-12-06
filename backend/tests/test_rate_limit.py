@@ -140,6 +140,7 @@ def test_assessment_endpoint_enforces_shared_limit_without_storing_health_text(m
     payload = {
         "symptom_details": "Private symptom description that must not enter Redis keys",
         "consent": True,
+        "consent_version": "health-review-2026-12-06-v1",
     }
 
     for _ in range(10):
