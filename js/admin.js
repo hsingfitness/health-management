@@ -1408,7 +1408,11 @@
                 if (rawTrackingUrl) {
                     try {
                         const parsed = new URL(rawTrackingUrl);
-                        if (parsed.protocol === "https:") trackingUrl = parsed.href;
+                        if (
+                            parsed.protocol === "https:" && parsed.hostname &&
+                            !parsed.username && !parsed.password &&
+                            !/[\\s\\u0000-\\u001f]/.test(rawTrackingUrl)
+                        ) trackingUrl = parsed.href;
                     } catch (_) { /* Leave an invalid optional link out of the draft. */ }
                 }
                 const statusLabel = deliveryStatus === "delivered" ? "delivered" : "shipped";
