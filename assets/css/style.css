@@ -4670,3 +4670,16 @@ footer a:hover { color: #BDE5DC; }
 .admin-tab[aria-selected="true"] { font-weight:800; }
 .admin-table tr[hidden] { display:none; }
 @media(max-width:640px){.admin-operator-tools{grid-template-columns:1fr}.admin-operator-status{grid-column:auto}}
+
+
+/* Education hierarchy: Public Health & Prevention contains five core content areas. */
+.education-parent { padding-top:12px; padding-bottom:12px; }
+.education-parent-card { width:100%; }
+.education-parent-card > h2 { margin-top:18px; }
+.education-parent-card > p { max-width:900px; min-height:0; }
+.education-subject-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; margin-top:24px; padding-top:24px; border-top:1px solid var(--line,#dce9e4); }
+.education-subject-card { min-width:0; padding:20px; border:1px solid var(--line,#dce9e4); border-radius:15px; background:#f8fbfa; }
+.education-subject-card h3 { margin:14px 0 8px; color:var(--navy); font-size:1.08rem; line-height:1.4; }
+.education-subject-card p { min-height:0; margin-bottom:0; line-height:1.65; }
+.education-subject-card .button { margin-top:14px; }
+@media(max-width:640px){.education-subject-grid{grid-template-columns:1fr}.education-subject-card{padding:18px}}
