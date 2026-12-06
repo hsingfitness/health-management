@@ -247,3 +247,23 @@ test("public assessment, marketplace and contact pages have canonical and social
   assert.match(html, /<meta name="twitter:description" content="[^"]+">/, file + " Twitter description");
  }
 });
+
+
+test("public legal pages have canonical, Open Graph and Twitter metadata", () => {
+ const pages = [
+  ["legal/privacy-policy.html", "legal/privacy-policy.html", "Privacy Policy | Health Management"],
+  ["legal/terms-of-service.html", "legal/terms-of-service.html", "Terms of Service | Health Management"],
+  ["legal/disclaimer.html", "legal/disclaimer.html", "Disclaimer | Health Management"]
+ ];
+ for (const [file, slug, title] of pages) {
+  const html = fs.readFileSync(path.join(ROOT, file), "utf8");
+  const url = "https://hsingfitness.github.io/health-management/" + slug;
+  assert.ok(html.includes('<link rel="canonical" href="' + url + '">'), file + " canonical URL");
+  assert.ok(html.includes('<meta property="og:url" content="' + url + '">'), file + " Open Graph URL");
+  assert.ok(html.includes('<meta property="og:title" content="' + title + '">'), file + " Open Graph title");
+  assert.ok(html.includes('<meta name="twitter:card" content="summary">'), file + " Twitter card");
+  assert.ok(html.includes('<meta name="twitter:title" content="' + title + '">'), file + " Twitter title");
+  assert.match(html, /<meta name="description" content="[^"]+">/, file + " description");
+  assert.match(html, /<meta name="twitter:description" content="[^"]+">/, file + " Twitter description");
+ }
+});
