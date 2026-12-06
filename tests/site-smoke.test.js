@@ -141,3 +141,17 @@ test("education and fitness pathway pages exist and expose the three fitness fou
   assert.match(html,/data-i18n="nav\.fitnessOverview"/,page);
  }
 });
+
+test("Education and Fitness pathway copy is translated in every supported language", () => {
+ const translations = fs.readFileSync(path.join(ROOT, "js/i18n/translations.js"), "utf8");
+ const pages = ["education.html", "fitness/index.html"];
+ const keys = new Set();
+ for (const page of pages) {
+  const html = fs.readFileSync(path.join(ROOT, page), "utf8");
+  for (const match of html.matchAll(/data-i18n="([^"]+)"/g)) keys.add(match[1]);
+ }
+ for (const key of keys) {
+  const occurrences = translations.split(JSON.stringify(key) + ":").length - 1;
+  assert.equal(occurrences, 3, key + " must have Chinese, Japanese and Korean translations");
+ }
+});
