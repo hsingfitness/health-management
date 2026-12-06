@@ -163,6 +163,23 @@
             });
         };
         connect();
+        const emailStatus = document.getElementById("local-health-email-status");
+        const emailCopy = document.getElementById("local-health-email-copy");
+        if (emailStatus) {
+            authedRequest("/reports/intake-email-status")
+                .then((result) => {
+                    if (result.configured) {
+                        emailStatus.textContent = "Encrypted copies will be sent to " + result.recipient + ".";
+                    } else {
+                        emailStatus.textContent = "Email forwarding is not configured yet. Local encrypted downloads remain available.";
+                        if (emailCopy) emailCopy.checked = false;
+                    }
+                })
+                .catch(() => {
+                    emailStatus.textContent = "Email forwarding status could not be checked. Local encrypted downloads remain available.";
+                    if (emailCopy) emailCopy.checked = false;
+                });
+        }
     }
 
     function renderLocalHealthSubmission(message, inbox, socket) {
@@ -227,6 +244,17 @@
                     iv: toBase64(iv),
                     ciphertext: toBase64(ciphertext)
                 };
+                const emailCopy = document.getElementById("local-health-email-copy");
+                if (emailCopy && emailCopy.checked) {
+                    save.textContent = "Sending encrypted email copy…";
+                    await authedRequest("/reports/email-encrypted", {
+                        method: "POST",
+                        body: JSON.stringify({
+                            submission_id: message.submission_id,
+                            encrypted_file: encryptedFile
+                        })
+                    });
+                }
                 const blob = new Blob([JSON.stringify(encryptedFile, null, 2)], { type: "application/json" });
                 const url = URL.createObjectURL(blob);
                 const link = document.createElement("a");
@@ -242,7 +270,9 @@
                 socket.send(JSON.stringify({ type: "ack", submission_id: message.submission_id }));
                 message.data = null;
                 document.getElementById("local-health-passphrase").value = "";
-                save.textContent = "Download initiated and receipt acknowledged — verify that the encrypted file was saved";
+                save.textContent = emailCopy && emailCopy.checked
+                    ? "Encrypted email sent and local download initiated — verify that the file was saved"
+                    : "Download initiated and receipt acknowledged — verify that the encrypted file was saved";
             } catch (err) {
                 alert("The encrypted download or server acknowledgement could not be completed. The submission was not confirmed. " + (err.message || ""));
                 save.disabled = false;
