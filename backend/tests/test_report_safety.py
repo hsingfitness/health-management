@@ -20,6 +20,7 @@ from app.models import User
 from app.routers import reports as reports_router
 from app.routers.reports import (
     DISCLAIMER,
+    _build_information_coverage,
     _build_recommendations,
     _build_summary,
     _risk_level,
@@ -173,3 +174,32 @@ def test_intake_version_advertises_structured_ephemeral_relay():
     response = client.get("/api/reports/intake-version")
     assert response.status_code == 200
     assert response.json() == {"version": 2, "delivery": "ephemeral-local-relay"}
+
+
+
+def test_information_coverage_distinguishes_blank_sections_from_negative_findings():
+    payload = ReportRequest(symptom_details="A description of a concern")
+    coverage = _build_information_coverage(payload)
+
+    assert coverage[0] == "Main concern: entered description."
+    assert coverage[1] == "Basic information: no information entered in this submission."
+    assert coverage[2] == "Medical background: no information entered in this submission."
+    assert coverage[3] == "Daily habits: no information entered in this submission."
+    assert coverage[4] == "Measurements: no information entered in this submission."
+    assert coverage[5] == "Health goals: no information entered in this submission."
+
+
+def test_information_coverage_lists_only_sections_actually_entered():
+    payload = ReportRequest(
+        symptom_details="A description",
+        age=42,
+        height_cm=175,
+        breakfast="8am oats",
+        sleep="7 hours",
+        measurements="BP 120/80 mmHg",
+    )
+    coverage = _build_information_coverage(payload)
+
+    assert coverage[1] == "Basic information: entered age, height."
+    assert coverage[3] == "Daily habits: entered breakfast, sleep."
+    assert coverage[4] == "Measurements: entered measurements."
