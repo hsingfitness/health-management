@@ -34,9 +34,10 @@
       if (response.status === 403) { locked("Your Education membership is not currently active."); return; }
       if (!response.ok) throw new Error("Course content could not be loaded.");
       const content = await response.json();
-      const lang = window.HMLang && window.HMLang.get ? window.HMLang.get() : "en";
-      if (window.I18N && window.I18N[lang] && content.translations && content.translations[lang]) {
-        Object.assign(window.I18N[lang], content.translations[lang]);
+      if (window.I18N && content.translations) {
+        Object.keys(content.translations).forEach(function (lang) {
+          if (window.I18N[lang]) Object.assign(window.I18N[lang], content.translations[lang]);
+        });
       }
       mount.innerHTML = content.html;
     } catch (error) {
