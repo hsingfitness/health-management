@@ -178,8 +178,8 @@
         save.textContent = "Download encrypted file to this computer";
         save.addEventListener("click", async () => {
             const passphrase = document.getElementById("local-health-passphrase").value;
-            if (passphrase.length < 12) {
-                alert("Enter a passphrase of at least 12 characters before saving.");
+            if (passphrase.length < 16) {
+                alert("Enter a unique passphrase of at least 16 characters before saving.");
                 return;
             }
             if (!window.crypto || !window.crypto.subtle) {
@@ -242,7 +242,7 @@
                 socket.send(JSON.stringify({ type: "ack", submission_id: message.submission_id }));
                 message.data = null;
                 document.getElementById("local-health-passphrase").value = "";
-                save.textContent = "Download requested — acknowledgement sent; verify saved file";
+                save.textContent = "Download initiated and receipt acknowledged — verify that the encrypted file was saved";
             } catch (err) {
                 alert("The encrypted download or server acknowledgement could not be completed. The submission was not confirmed. " + (err.message || ""));
                 save.disabled = false;
