@@ -315,16 +315,6 @@ def email_encrypted_submission(
     _rate_limit: None = Depends(rate_limit_dependency("health-email", 10, 3600)),
 ):
     """Email only a browser-encrypted attachment; plaintext health data is never accepted here."""
-    if not (
-        settings.GMAIL_ADDRESS
-        and settings.GMAIL_APP_PASSWORD
-        and settings.CUSTOMER_SUBMISSIONS_EMAIL
-    ):
-        raise HTTPException(
-            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail="Encrypted email forwarding is not configured. The local encrypted download remains available.",
-        )
-
     encrypted = payload.encrypted_file
     expected_fields = {"format", "version", "cipher", "kdf", "iterations", "salt", "iv", "ciphertext"}
     if (
@@ -345,6 +335,16 @@ def email_encrypted_submission(
         raise HTTPException(status_code=422, detail="The encrypted attachment is malformed.")
     if len(salt) != 16 or len(iv) != 12 or len(ciphertext) < 16:
         raise HTTPException(status_code=422, detail="The encrypted attachment is malformed.")
+
+    if not (
+        settings.GMAIL_ADDRESS
+        and settings.GMAIL_APP_PASSWORD
+        and settings.CUSTOMER_SUBMISSIONS_EMAIL
+    ):
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Encrypted email forwarding is not configured. The local encrypted download remains available.",
+        )
 
     attachment = json.dumps(encrypted, separators=(",", ":")).encode("utf-8")
     if len(attachment) > 3_000_000:
