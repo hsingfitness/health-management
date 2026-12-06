@@ -135,7 +135,7 @@ test("education and fitness pathway pages expose click-driven menu levels and th
  const fitness=fs.readFileSync(path.join(ROOT,"fitness/index.html"),"utf8");
  assert.match(education,/href="fitness\/index\.html"/);
  for(const target of ["strength.html","control.html","power.html"]) assert.match(fitness,new RegExp('href="'+target+'"'));
- for(const page of ["index.html","marketplace.html","contact.html","fitness/strength.html","fitness/control.html","fitness/power.html"]){
+ for(const page of ["index.html","marketplace.html","contact.html","signup.html","fitness/strength.html","fitness/control.html","fitness/power.html"]){
   const html=fs.readFileSync(path.join(ROOT,page),"utf8");
   assert.match(html,/data-i18n="nav\.education"/,page);
   assert.match(html,/class="education-fitness-disclosure"/,page);
