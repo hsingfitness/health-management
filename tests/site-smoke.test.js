@@ -216,3 +216,13 @@ test("mobile navigation toggle identifies its controlled navigation and supports
  assert.match(main, /event\.key !== "Escape" \|\| !mainNav\.classList\.contains\("nav-open"\)/);
  assert.match(main, /navToggle\.focus\(\)/);
 });
+
+
+test("homepage declares a canonical URL and complete social preview metadata", () => {
+ const html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
+ const canonical = "https://hsingfitness.github.io/health-management/";
+ assert.ok(html.includes('<link rel="canonical" href="' + canonical + '">'));
+ assert.ok(html.includes('<meta property="og:url" content="' + canonical + '">'));
+ assert.ok(html.includes('<meta name="twitter:title" content="Health Management | Everyday Health, Explained">'));
+ assert.ok(html.includes('<meta name="twitter:description" content="Practical health education across nutrition, sleep, movement and everyday environments.">'));
+});
