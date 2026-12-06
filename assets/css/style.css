@@ -4734,3 +4734,11 @@ footer a:hover { color: #BDE5DC; }
   nav .education-menu-category>.education-submenu { display:none; }
   nav .education-menu-category.is-open>.education-submenu { display:block; }
 }
+
+/* Keep submenu panels hidden until their parent is explicitly selected. */
+.education-menu-category:not(.is-open)>.education-submenu { display:none !important; }
+.education-menu-category.is-open>.education-submenu { display:block !important; }
+@media(max-width:1000px) {
+  nav .education-menu-category:not(.is-open)>.education-submenu { display:none !important; }
+  nav .education-menu-category.is-open>.education-submenu { display:block !important; }
+}
