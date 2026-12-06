@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 600" role="img" aria-labelledby="title desc">
+<title id="title">Human health as an interconnected system</title>
+<desc id="desc">A refined human silhouette surrounded by four connected health domains: nutrition, sleep, movement and environment.</desc>
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f8fcfb"/><stop offset="1" stop-color="#e7f3ef"/></linearGradient>
+  <linearGradient id="body" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e4f4ee"/><stop offset=".55" stop-color="#a9d7c9"/><stop offset="1" stop-color="#76b8a7"/></linearGradient>
+  <linearGradient id="bodyEdge" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#5a9f91" stop-opacity=".7"/></linearGradient>
+  <linearGradient id="teal" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#19a58b"/><stop offset="1" stop-color="#087568"/></linearGradient>
+  <radialGradient id="halo"><stop stop-color="#c8ebe0" stop-opacity=".9"/><stop offset="1" stop-color="#c8ebe0" stop-opacity="0"/></radialGradient>
+  <filter id="shadow" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="12" stdDeviation="14" flood-color="#1b4a50" flood-opacity=".12"/></filter>
+  <filter id="glow" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="7"/></filter>
+</defs>
+<rect x="1" y="1" width="758" height="598" rx="34" fill="url(#bg)" stroke="#d6e9e2"/>
+<circle cx="380" cy="292" r="235" fill="url(#halo)"/>
+<circle cx="380" cy="292" r="222" fill="none" stroke="#b5d9cf" stroke-width="1.5" stroke-dasharray="2 10"/>
+<circle cx="380" cy="292" r="178" fill="none" stroke="#c7e3da" stroke-width="1.5" stroke-dasharray="6 9"/>
+<circle cx="380" cy="292" r="132" fill="none" stroke="#d5e9e2" stroke-width="1.5"/>
+<g fill="none" stroke="#8dbfb2" stroke-width="2" stroke-linecap="round" opacity=".85">
+ <path d="M185 142 C245 154 254 191 294 218"/><path d="M575 142 C515 154 506 191 466 218"/>
+ <path d="M185 458 C245 442 257 402 294 370"/><path d="M575 458 C515 442 503 402 466 370"/>
+</g>
+<g fill="#fff" stroke="#8fc6b7" stroke-width="2">
+ <circle cx="294" cy="218" r="5"/><circle cx="466" cy="218" r="5"/><circle cx="294" cy="370" r="5"/><circle cx="466" cy="370" r="5"/>
+</g>
+<!-- central human figure -->
+<g filter="url(#shadow)">
+ <circle cx="380" cy="130" r="39" fill="#f0c9aa" stroke="#fff" stroke-width="7"/>
+ <path d="M343 130 Q338 88 378 87 Q416 88 417 130 Q400 110 382 108 Q365 125 343 130Z" fill="#25475a"/>
+ <path d="M365 168 L365 190 L395 190 L395 168" fill="#e9bd9f"/>
+ <path d="M315 205 Q343 181 380 181 Q417 181 445 205 L466 326 Q471 353 449 372 L433 409 Q380 430 327 409 L311 372 Q289 353 294 326Z" fill="url(#body)" stroke="url(#bodyEdge)" stroke-width="3"/>
+ <path d="M316 213 Q286 225 270 269 L245 355 Q239 376 256 383 Q273 389 281 369 L321 275" fill="none" stroke="#8cc5b5" stroke-width="27" stroke-linecap="round"/>
+ <path d="M444 213 Q474 225 490 269 L515 355 Q521 376 504 383 Q487 389 479 369 L439 275" fill="none" stroke="#8cc5b5" stroke-width="27" stroke-linecap="round"/>
+ <path d="M343 408 L333 514 Q331 535 351 536 L374 536 L380 422" fill="none" stroke="#79b6a6" stroke-width="29" stroke-linecap="round"/>
+ <path d="M417 408 L427 514 Q429 535 409 536 L386 536 L380 422" fill="none" stroke="#79b6a6" stroke-width="29" stroke-linecap="round"/>
+</g>
+<!-- internal network -->
+<g fill="none" stroke="#087f70" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity=".9">
+ <path d="M380 202 L348 239 L408 260 L355 294 L399 326 L380 369"/>
+ <path d="M380 202 L420 235 L408 260 L438 294 L399 326"/>
+ <path d="M348 239 L324 278 L355 294 M420 235 L445 270 L438 294 M355 294 L380 312 L399 326"/>
+ <path d="M380 202 C350 220 344 254 355 294 C360 320 370 344 380 369" stroke="#fff" stroke-width="1.2" opacity=".8"/>
+</g>
+<g filter="url(#glow)" fill="#22b89b" opacity=".45"><circle cx="408" cy="260" r="22"/><circle cx="355" cy="294" r="18"/><circle cx="399" cy="326" r="17"/></g>
+<g fill="#fff" stroke="#168f79" stroke-width="2.5">
+ <circle cx="380" cy="202" r="8"/><circle cx="348" cy="239" r="7"/><circle cx="420" cy="235" r="7"/>
+ <circle cx="408" cy="260" r="11"/><circle cx="324" cy="278" r="6"/><circle cx="445" cy="270" r="6"/>
+ <circle cx="355" cy="294" r="9"/><circle cx="438" cy="294" r="6"/><circle cx="380" cy="312" r="6"/>
+ <circle cx="399" cy="326" r="9"/><circle cx="380" cy="369" r="7"/>
+</g>
+<g fill="#0b927b"><circle cx="380" cy="202" r="3"/><circle cx="408" cy="260" r="4"/><circle cx="355" cy="294" r="3.5"/><circle cx="399" cy="326" r="3.5"/></g>
+<!-- domain cards -->
+<g filter="url(#shadow)">
+ <g transform="translate(28 90)">
+  <rect width="190" height="112" rx="19" fill="#fff" stroke="#d5e8e1"/>
+  <circle cx="39" cy="39" r="23" fill="#e7f5ef"/>
+  <path d="M30 44 Q27 25 43 26 Q50 42 35 50Z" fill="#188d70"/><path d="M34 46 Q39 36 45 31" fill="none" stroke="#fff" stroke-width="2"/>
+  <text x="75" y="34" fill="#17394d" font-size="15" font-weight="800" font-family="Arial,sans-serif">NUTRITION</text>
+  <text x="75" y="53" fill="#71858d" font-size="9" font-weight="700" letter-spacing="1.1" font-family="Arial,sans-serif">INPUTS</text>
+  <path d="M22 76 H168" stroke="#e7efec"/><text x="22" y="96" fill="#68808a" font-size="10" font-family="Arial,sans-serif">Food · nutrients · hydration</text>
+ </g>
+ <g transform="translate(542 90)">
+  <rect width="190" height="112" rx="19" fill="#fff" stroke="#d5e8e1"/>
+  <circle cx="39" cy="39" r="23" fill="#edf1f8"/>
+  <path d="M43 23 A17 17 0 1 0 51 49 A14 14 0 0 1 43 23Z" fill="#54789a"/>
+  <text x="75" y="34" fill="#17394d" font-size="15" font-weight="800" font-family="Arial,sans-serif">SLEEP</text>
+  <text x="75" y="53" fill="#71858d" font-size="9" font-weight="700" letter-spacing="1.1" font-family="Arial,sans-serif">RECOVERY</text>
+  <path d="M22 76 H168" stroke="#e7efec"/><text x="22" y="96" fill="#68808a" font-size="10" font-family="Arial,sans-serif">Rest · rhythm · repair</text>
+ </g>
+ <g transform="translate(28 398)">
+  <rect width="190" height="112" rx="19" fill="#fff" stroke="#e8e1d8"/>
+  <circle cx="39" cy="39" r="23" fill="#fff1e5"/>
+  <path d="M26 47 L35 30 L43 41 L53 25" fill="none" stroke="#c77b42" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="75" y="34" fill="#17394d" font-size="15" font-weight="800" font-family="Arial,sans-serif">MOVEMENT</text>
+  <text x="75" y="53" fill="#71858d" font-size="9" font-weight="700" letter-spacing="1.1" font-family="Arial,sans-serif">ACTIVITY</text>
+  <path d="M22 76 H168" stroke="#eee8e2"/><text x="22" y="96" fill="#68808a" font-size="10" font-family="Arial,sans-serif">Strength · mobility · balance</text>
+ </g>
+ <g transform="translate(542 398)">
+  <rect width="190" height="112" rx="19" fill="#fff" stroke="#dfe3ef"/>
+  <circle cx="39" cy="39" r="23" fill="#edf0f8"/>
+  <circle cx="39" cy="39" r="13" fill="none" stroke="#657da5" stroke-width="2"/><path d="M39 30 V39 L47 44" fill="none" stroke="#657da5" stroke-width="2.5" stroke-linecap="round"/>
+  <text x="75" y="34" fill="#17394d" font-size="13" font-weight="800" font-family="Arial,sans-serif">ENVIRONMENT</text>
+  <text x="75" y="53" fill="#71858d" font-size="9" font-weight="700" letter-spacing="1.1" font-family="Arial,sans-serif">CONTEXT</text>
+  <path d="M22 76 H168" stroke="#e7efec"/><text x="22" y="96" fill="#68808a" font-size="10" font-family="Arial,sans-serif">Air · temperature · routines</text>
+ </g>
+</g>
+<g transform="translate(283 555)"><rect width="194" height="27" rx="13.5" fill="#dff2eb" stroke="#c6e5d9"/><circle cx="15" cy="13.5" r="4" fill="#0b927b"/><text x="29" y="17.5" fill="#087568" font-size="9" font-weight="800" letter-spacing="1.15" font-family="Arial,sans-serif">INTEGRATED HUMAN SYSTEM</text></g>
+</svg>
