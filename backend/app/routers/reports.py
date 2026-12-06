@@ -291,7 +291,7 @@ def save_intake_capacity_settings(
 
 
 class EncryptedSubmissionEmail(BaseModel):
-    submission_id: str = Field(min_length=36, max_length=36)
+    submission_id: uuid.UUID
     encrypted_file: dict[str, Any]
 
 
@@ -351,7 +351,8 @@ def email_encrypted_submission(
         raise HTTPException(status_code=413, detail="The encrypted attachment is too large to email.")
 
     message = EmailMessage()
-    message["Subject"] = "[Health Management] Encrypted submission " + payload.submission_id
+    submission_id = str(payload.submission_id)
+    message["Subject"] = "[Health Management] Encrypted submission " + submission_id
     message["From"] = settings.GMAIL_ADDRESS
     message["To"] = settings.CUSTOMER_SUBMISSIONS_EMAIL
     message.set_content(
@@ -364,7 +365,7 @@ def email_encrypted_submission(
         attachment,
         maintype="application",
         subtype="json",
-        filename="health-submission-" + payload.submission_id + ".encrypted.json",
+        filename="health-submission-" + submission_id + ".encrypted.json",
     )
 
     try:
