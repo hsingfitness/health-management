@@ -184,4 +184,35 @@ function initAssessmentForm() {
     });
 }
 
-document.addEventListener("DOMContentLoaded", initAssessmentForm);
+async function initAssessmentCapacityNotice() {
+    const notice = document.getElementById("intake-capacity-notice");
+    const button = document.getElementById("analysis-submit-btn");
+    if (!notice || !button || typeof API_BASE === "undefined") return;
+
+    try {
+        const response = await fetch(API_BASE + "/reports/capacity", { cache: "no-store" });
+        if (!response.ok) throw new Error("Capacity status unavailable");
+        const capacity = await response.json();
+        if (!capacity.available) {
+            notice.textContent = capacity.accepting
+                ? "Today's customer capacity has been reached. Please return tomorrow."
+                : "New submissions are temporarily paused. Please check again later.";
+            notice.hidden = false;
+            notice.setAttribute("data-capacity-closed", "true");
+            button.disabled = true;
+            button.setAttribute("aria-disabled", "true");
+        } else {
+            notice.textContent = capacity.remaining + " customer place(s) currently available today. Availability is confirmed again when you submit.";
+            notice.hidden = false;
+            notice.setAttribute("data-capacity-closed", "false");
+        }
+    } catch (_) {
+        notice.textContent = "Today's availability will be confirmed securely when you submit.";
+        notice.hidden = false;
+    }
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+    initAssessmentCapacityNotice();
+    initAssessmentForm();
+});

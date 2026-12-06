@@ -7,11 +7,18 @@ from starlette.concurrency import run_in_threadpool
 
 from ..config import settings
 from ..database import SessionLocal
-from ..deps import get_current_user_optional
+from ..deps import get_current_user_optional, require_role
 from ..models import User
 from ..schemas import ReportOut, ReportRequest
 from ..security import decode_access_token
 from ..rate_limit import enforce_rate_limit, rate_limit_dependency
+from ..intake_capacity import (
+    CapacitySettingsUpdate,
+    get_capacity_snapshot,
+    release_daily_capacity,
+    reserve_daily_capacity,
+    update_capacity_settings,
+)
 
 router = APIRouter(prefix="/reports", tags=["reports"])
 
@@ -259,6 +266,23 @@ async def local_receiver(websocket: WebSocket):
 def intake_version():
     return {"version": 2, "delivery": "ephemeral-local-relay"}
 
+ 
+@router.get("/capacity")
+def intake_capacity_status():
+    """Public availability summary; contains aggregate counts only, never customer data."""
+    with SessionLocal() as db:
+        return get_capacity_snapshot(db)
+
+
+@router.put("/capacity/settings")
+def save_intake_capacity_settings(
+    payload: CapacitySettingsUpdate,
+    _admin: User = Depends(require_role("super_admin")),
+):
+    """Only the super admin can change daily intake capacity."""
+    with SessionLocal() as db:
+        return update_capacity_settings(db, payload.daily_limit, payload.accepting)
+
 
 @router.post("/generate", response_model=ReportOut, status_code=status.HTTP_200_OK)
 async def generate_report(
@@ -273,8 +297,18 @@ async def generate_report(
             detail="Please review the current privacy notice and provide explicit consent before submitting.",
         )
     tier = "customized" if (current_user and current_user.plan in ("member", "vip")) else "free"
+    # Reserve a place atomically before handing off the submission. The
+    # aggregate counter stores no customer or health information.
+    with SessionLocal() as capacity_db:
+        capacity_day = reserve_daily_capacity(capacity_db)
+
     submission_id = str(uuid.uuid4())
-    await _deliver_to_local_receiver(submission_id, payload, tier)
+    try:
+        await _deliver_to_local_receiver(submission_id, payload, tier)
+    except BaseException:
+        # Receiver offline, timeout, or cancellation: return the reserved place.
+        release_daily_capacity(capacity_day)
+        raise
 
     risk_level = _risk_level(payload.symptom_details)
     output = {
