@@ -225,3 +225,19 @@ class SupplierPurchaseOrder(Base):
     notes = Column(String(2000), nullable=True)
     created_at = Column(DateTime, nullable=False, default=datetime.utcnow)
     updated_at = Column(DateTime, nullable=False, default=datetime.utcnow, onupdate=datetime.utcnow)
+
+
+class EducationMembership(Base):
+    """Recurring Education subscription; separate from one-off assessment plans."""
+    __tablename__ = "education_memberships"
+
+    id = uuid_column()
+    user_id = Column(UUID(as_uuid=False), ForeignKey("users.id"), unique=True, nullable=False) if engine.dialect.name == "postgresql" else Column(String(36), ForeignKey("users.id"), unique=True, nullable=False)
+    stripe_customer_id = Column(String(255), unique=True, nullable=True)
+    stripe_subscription_id = Column(String(255), unique=True, nullable=True)
+    status = Column(String(40), nullable=False, default="inactive")
+    current_period_end = Column(DateTime(timezone=True), nullable=True)
+    cancel_at_period_end = Column(Boolean, nullable=False, default=False)
+    risk_flag = Column(Boolean, nullable=False, default=False)
+    created_at = Column(DateTime(timezone=True), nullable=False, default=datetime.utcnow)
+    updated_at = Column(DateTime(timezone=True), nullable=False, default=datetime.utcnow, onupdate=datetime.utcnow)
