@@ -4659,3 +4659,14 @@ footer a:hover { color: #BDE5DC; }
 .learning-card .course-access { margin-top:14px; }
 @media(max-width:900px){.learning-path.education-path{grid-template-columns:repeat(2,minmax(0,1fr));}}
 @media(max-width:600px){.learning-path.education-path{grid-template-columns:1fr;}}
+
+/* Admin and operator usability */
+.admin-operator-tools { display:grid; grid-template-columns:minmax(180px,240px) minmax(220px,1fr); align-items:center; gap:8px 14px; margin:18px 0 14px; padding:16px; border:1px solid var(--line,#dce9e4); border-radius:14px; background:#f8fbfa; }
+.admin-operator-search-label { color:var(--navy); font-weight:700; }
+.admin-operator-search { width:100%; min-height:44px; padding:10px 12px; border:1px solid #cbd9d4; border-radius:9px; background:#fff; font:inherit; }
+.admin-operator-status { grid-column:1/-1; min-height:1.2em; margin:0; color:#176e5c; font-size:.88rem; }
+.admin-operator-search:focus-visible,.admin-tab:focus-visible { outline:3px solid #247fbd; outline-offset:3px; }
+.admin-perm-toggle input:disabled { cursor:wait; }
+.admin-tab[aria-selected="true"] { font-weight:800; }
+.admin-table tr[hidden] { display:none; }
+@media(max-width:640px){.admin-operator-tools{grid-template-columns:1fr}.admin-operator-status{grid-column:auto}}
