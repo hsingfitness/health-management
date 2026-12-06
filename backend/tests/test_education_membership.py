@@ -32,4 +32,5 @@ def test_payment_risk_flag_overrides_active_status():
 
 def test_missing_membership_or_period_end_fails_closed():
     assert not membership_is_active(None)
-    missing_period = SimpleNamespace(status="active", current_period_end=None, risk_flag=False)\n    assert not membership_is_active(missing_period)
+    missing_period = SimpleNamespace(status="active", current_period_end=None, risk_flag=False)
+    assert not membership_is_active(missing_period)
