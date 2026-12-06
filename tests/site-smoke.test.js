@@ -146,6 +146,7 @@ test("education and fitness pathway pages expose click-driven menu levels and th
  assert.match(main,/education-menu-category > a/);
  assert.match(main,/event\.preventDefault\(\)/);
  assert.match(main,/category\.classList\.add\("is-open"\)/);
+ assert.match(main,/Keep the mobile navigation open while the user moves through menu levels/);
 });
 
 test("Education and Fitness pathway copy is translated in every supported language", () => {
