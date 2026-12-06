@@ -185,7 +185,7 @@ async def _deliver_to_local_receiver(submission_id: str, payload: ReportRequest,
     except asyncio.TimeoutError:
         raise HTTPException(
             status_code=status.HTTP_504_GATEWAY_TIMEOUT,
-            detail="The local receiver did not confirm saving the submission. No health-history record was created.",
+            detail="The local receiver did not acknowledge receipt within the time limit. No health-history record was created.",
         )
     except HTTPException:
         raise
