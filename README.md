@@ -94,7 +94,8 @@ Production configuration is supplied through the Render service environment. Do 
 | `RATE_LIMIT_REDIS_URL` | Internal Render Key Value URL for shared rate limiting |
 | `STRIPE_SECRET_KEY` | Server-side Stripe secret |
 | `STRIPE_WEBHOOK_SECRET` | Stripe webhook signature secret |
-| `GMAIL_ADDRESS`, `GMAIL_APP_PASSWORD` | Optional contact-form email integration |
+| `GMAIL_ADDRESS`, `GMAIL_APP_PASSWORD` | Server-side Gmail SMTP sender credentials for contact enquiries and encrypted submission attachments |
+| `CUSTOMER_SUBMISSIONS_EMAIL` | Destination inbox for contact enquiries and browser-encrypted health-submission attachments |
 
 Never print or expose the values of secrets when diagnosing configuration. Report only whether a setting is present and valid.
 
