@@ -221,20 +221,8 @@ test("mobile navigation toggle identifies its controlled navigation and supports
 test("homepage declares a canonical URL and complete social preview metadata", () => {
  const html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
  const canonical = "https://hsingfitness.github.io/health-management/";
- assert.match(html, new RegExp('<link rel="canonical" href="' + canonical.replace(/[.*+?^${}()|[\]\\]/g, "\\test("mobile navigation toggle identifies its controlled navigation and supports Escape", () => {
- const main = fs.readFileSync(path.join(ROOT, "js/main.js"), "utf8");
- assert.match(main, /mainNav\.id = mainNav\.id \|\| "primary-navigation"/);
- assert.match(main, /navToggle\.setAttribute\("aria-controls", mainNav\.id\)/);
- assert.match(main, /event\.key !== "Escape" \|\| !mainNav\.classList\.contains\("nav-open"\)/);
- assert.match(main, /navToggle\.focus\(\)/);
-});") + '">'));
- assert.match(html, new RegExp('<meta property="og:url" content="' + canonical.replace(/[.*+?^${}()|[\]\\]/g, "\\test("mobile navigation toggle identifies its controlled navigation and supports Escape", () => {
- const main = fs.readFileSync(path.join(ROOT, "js/main.js"), "utf8");
- assert.match(main, /mainNav\.id = mainNav\.id \|\| "primary-navigation"/);
- assert.match(main, /navToggle\.setAttribute\("aria-controls", mainNav\.id\)/);
- assert.match(main, /event\.key !== "Escape" \|\| !mainNav\.classList\.contains\("nav-open"\)/);
- assert.match(main, /navToggle\.focus\(\)/);
-});") + '">'));
- assert.match(html, /<meta name="twitter:title" content="Health Management \\| Everyday Health, Explained">/);
- assert.match(html, /<meta name="twitter:description" content="Practical health education across nutrition, sleep, movement and everyday environments\\.">/);
+ assert.ok(html.includes('<link rel="canonical" href="' + canonical + '">'));
+ assert.ok(html.includes('<meta property="og:url" content="' + canonical + '">'));
+ assert.ok(html.includes('<meta name="twitter:title" content="Health Management | Everyday Health, Explained">'));
+ assert.ok(html.includes('<meta name="twitter:description" content="Practical health education across nutrition, sleep, movement and everyday environments.">'));
 });
