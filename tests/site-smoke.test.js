@@ -125,7 +125,7 @@ test("every SVG illustration translation key exists in all supported languages",
 
     assert.ok(keys.length > 0, "Expected SVG illustration translation keys");
     for (const key of keys) {
-        const occurrences = [...translations.matchAll(new RegExp('"' + key.replace(/[.*+?^${}()|[\\]\\\\]/g, "\\\\$&") + '"\\s*:', "g"))];
-        assert.equal(occurrences.length, 3, key + " must have Chinese, Japanese and Korean translations");
+        const occurrences = translations.split('"' + key + '":').length - 1;
+        assert.equal(occurrences, 3, key + " must have Chinese, Japanese and Korean translations");
     }
 });
