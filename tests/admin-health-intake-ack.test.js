@@ -21,7 +21,7 @@ test("health intake checks the receiver before download and acknowledgement", ()
 });
 
 test("health intake never claims that the encrypted file was safely saved", () => {
-    assert.match(intakeHandler, /Download requested — acknowledgement sent; verify saved file/);
+    assert.match(intakeHandler, /Download initiated and receipt acknowledged — verify that the encrypted file was saved/);
     assert.match(intakeHandler, /submission was not confirmed/i);
     assert.doesNotMatch(intakeHandler, /receipt confirmed|file saved successfully/i);
 });
