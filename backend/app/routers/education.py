@@ -16,7 +16,7 @@ from ..rate_limit import rate_limit_dependency
 
 router = APIRouter(prefix="/education", tags=["education"])
 CONTENT_SLUGS = {"education", "fitness-index", "fitness-strength", "fitness-control", "fitness-power"}
-ACTIVE_SUBSCRIPTION_STATUSES = {"active", "trialing"}
+ACTIVE_SUBSCRIPTION_STATUSES = {"active"}
 
 
 def _value(obj, key, default=None):
@@ -242,7 +242,7 @@ def handle_education_event(event, db):
         membership = _find_membership(db, customer_id, subscription_id)
         if not membership or (subscription_id and membership.stripe_subscription_id != subscription_id):
             return
-        if not membership.risk_flag:
+        if not membership.risk_flag and membership.status not in {"canceled", "incomplete_expired"}:
             membership.status = "active" if event_type == "invoice.paid" else "past_due"
             db.commit()
         return
