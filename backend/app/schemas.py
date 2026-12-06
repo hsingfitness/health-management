@@ -121,6 +121,7 @@ class ReportOut(BaseModel):
     summary: str
     risk_level: str
     recommendations: list[str]
+    information_coverage: list[str] = Field(default_factory=list)
     disclaimer: str
     tier: str = "free"
     created_at: datetime
