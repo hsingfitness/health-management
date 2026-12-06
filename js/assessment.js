@@ -154,7 +154,8 @@ function initAssessmentForm() {
                     stress: form.stress.value.trim(),
                     measurements: form.measurements.value.trim(),
                     health_goals: form.health_goals.value.trim(),
-                    consent: !!form.consent.checked
+                    consent: !!form.consent.checked,
+                    consent_version: "health-review-2026-12-06-v1"
                 })
             });
 
