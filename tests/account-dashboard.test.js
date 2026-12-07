@@ -49,6 +49,11 @@ test("account menu links to the dashboard and orders section", () => {
   assert.match(i18n, /links\[2\].*nav\.myOrders/s);
 });
 
+test("dashboard re-renders dynamic labels when the selected language changes", () => {
+  assert.match(dashboard, /document\.addEventListener\("hm:languagechange", renderCurrentLanguage\)/);
+  assert.match(dashboard, /function renderCurrentLanguage\(\)/);
+});
+
 test("dashboard interface labels are translated for all supported non-English languages", () => {
   for (const key of [
     "nav.myAccount",
