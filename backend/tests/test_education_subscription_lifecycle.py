@@ -114,7 +114,9 @@ def test_subscription_created_records_stripe_ids_period_and_active_status():
     membership = make_membership(
         status="incomplete",
         current_period_end=None,
-        stripe_customer_id=None,
+        # Checkout has already persisted the customer ID; the subscription ID
+        # must be copied from the first subscription webhook.
+        stripe_customer_id="cus_test_123",
         stripe_subscription_id=None,
     )
     db = SQLiteDB(membership)
