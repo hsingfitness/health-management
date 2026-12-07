@@ -82,7 +82,7 @@
         // accessible, click-driven markup regardless of what (if
         // anything) was hand-written in that page's HTML.
         wrapper.innerHTML =
-            '<button type="button" class="btn-language" id="lang-toggle" aria-haspopup="true" aria-expanded="false" aria-label="Change language">' +
+            '<button type="button" class="btn-language" id="lang-toggle" aria-controls="lang-menu" aria-expanded="false" aria-label="Change language">' +
                 '<span id="lang-current-flag">🌐</span> <span id="lang-current-label">EN</span>' +
             '</button>' +
             '<div class="language-menu" id="lang-menu" role="menu"></div>';
@@ -92,7 +92,6 @@
         LANGUAGES.forEach(function (lang) {
             var item = document.createElement("a");
             item.href = "#";
-            item.setAttribute("role", "menuitem");
             item.setAttribute("data-lang", lang.code);
             item.innerHTML =
                 '<span>' + lang.flag + ' ' + lang.label + '</span>' +
@@ -122,7 +121,10 @@
         });
 
         document.addEventListener("keydown", function (e) {
-            if (e.key === "Escape") closeMenu();
+            if (e.key === "Escape" && menuEl && menuEl.classList.contains("is-open")) {
+                closeMenu();
+                toggleBtn.focus();
+            }
         });
     }
 
