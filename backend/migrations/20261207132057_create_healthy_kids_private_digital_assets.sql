@@ -35,3 +35,9 @@ SET public = false,
 
 -- Deliberately no anon/authenticated storage.objects policies for this bucket.
 -- The backend signs short-lived URLs only after verifying paid-order ownership.
+
+
+-- Add the dedicated catalogue category used by Healthy Kids World products.
+INSERT INTO public.categories (id, name, icon, sort_order)
+VALUES ('healthy-kids-world', 'Healthy Kids World', '🧒', 10)
+ON CONFLICT (id) DO NOTHING;
