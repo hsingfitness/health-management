@@ -48,3 +48,12 @@ test("Marketplace synchronizes saved products across browser tabs", () => {
   assert.ok(script.includes("parseSavedProductIds(event.key === null ? \"[]\" : event.newValue)"));
   assert.ok(script.includes("updateSavedProductButtons()"));
 });
+test("Marketplace supports product search combined with category and saved filters", () => {
+  assert.ok(html.includes('data-product-search'));
+  assert.ok(script.includes('searchInput.addEventListener("input", applyCategoryFilter)'));
+  assert.ok(script.includes("matchesSearch"));
+  assert.ok(script.includes("SEARCH_TEXT.noMatches"));
+  assert.ok(script.includes("const match = matchesCategory && matchesSaved && matchesSearch"));
+  for (const value of ["搜索商品", "商品を検索", "상품 검색"]) assert.ok(translations.includes(value));
+  assert.match(styles, /\.marketplace-search/);
+});
