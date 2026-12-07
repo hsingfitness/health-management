@@ -208,7 +208,8 @@ class ProductUpdate(BaseModel):
     content_type: str | None = Field(default=None, pattern=r"^(physical|digital_text|digital_video|digital_pdf|digital_bundle)$")
     digital_content: str | None = Field(default=None, max_length=20000)
     internal_notes: str | None = Field(default=None, max_length=2000)
-\n
+
+
 
 class DigitalAssetCreate(BaseModel):
     product_id: str = Field(min_length=1, max_length=80)
