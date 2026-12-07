@@ -86,6 +86,7 @@
         rateLimit: null
     };
     let operationsEnvironment = null;
+    let operationsRefreshInProgress = false;
 
     function renderOperationsStatusLabels() {
         const labels = {
@@ -124,7 +125,15 @@
     }
 
     async function initOperationsOverview() {
+        if (operationsRefreshInProgress) return;
+        operationsRefreshInProgress = true;
         const updated = document.getElementById("ops-services-updated");
+        const refreshButton = document.getElementById("ops-services-refresh-btn");
+        if (refreshButton) {
+            refreshButton.disabled = true;
+            refreshButton.setAttribute("aria-busy", "true");
+        }
+        if (updated) updated.textContent = adminText("admin.operations.servicesLoading", "Checking service configuration…");
         try {
             const results = await Promise.allSettled([
                 authedRequest("/health"),
@@ -145,17 +154,30 @@
 
             if (updated) {
                 const complete = results.every((result) => result.status === "fulfilled");
-                updated.textContent = complete
+                const resultMessage = complete
                     ? adminText("admin.operations.servicesUpdated", "Configuration status checked.")
                     : adminText("admin.operations.servicesPartial", "Some service checks could not be completed.");
+                const checkedAt = new Date().toLocaleTimeString();
+                updated.textContent = resultMessage + " " +
+                    adminText("admin.operations.lastChecked", "Last checked:") + " " + checkedAt;
             }
         } catch (_) {
             Object.keys(operationsStatus).forEach((key) => { operationsStatus[key] = null; });
             renderOperationsStatusLabels();
-            if (updated) updated.textContent = adminText("admin.operations.servicesError", "Service configuration could not be checked.");
+            if (updated) {
+                updated.textContent = adminText("admin.operations.servicesError", "Service configuration could not be checked.") +
+                    " " + adminText("admin.operations.lastChecked", "Last checked:") + " " + new Date().toLocaleTimeString();
+            }
+        } finally {
+            operationsRefreshInProgress = false;
+            if (refreshButton) {
+                refreshButton.disabled = false;
+                refreshButton.removeAttribute("aria-busy");
+            }
         }
-        document.addEventListener("hm:languagechange", renderOperationsStatusLabels);
     }
+
+    document.addEventListener("hm:languagechange", renderOperationsStatusLabels);
 
     function renderOperationsOrderSummary(orders) {
         const counts = {
@@ -215,6 +237,8 @@
         initTabs();
 
         if (isSuperAdmin) {
+            const operationsRefreshButton = document.getElementById("ops-services-refresh-btn");
+            if (operationsRefreshButton) operationsRefreshButton.addEventListener("click", initOperationsOverview);
             await Promise.all([initSecurityStatus(), initOperationsOverview()]);
             document.getElementById("operators-tab-btn").hidden = false;
             document.getElementById("local-health-intake").hidden = false;
