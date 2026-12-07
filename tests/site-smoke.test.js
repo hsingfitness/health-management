@@ -412,3 +412,29 @@ test("customer forms provide accessible labels for every user-entered field", ()
   }
  }
 });
+
+test("HTML pages have unique IDs and valid static accessibility references", () => {
+ const htmlFiles = walk(ROOT).filter((file) => file.endsWith(".html"));
+ const failures = [];
+ for (const file of htmlFiles) {
+  const html = fs.readFileSync(file, "utf8");
+  const ids = [...html.matchAll(/\bid=["']([^"']+)["']/gi)].map((match) => match[1]);
+  const idSet = new Set(ids);
+  const duplicates = [...new Set(ids.filter((id, index) => ids.indexOf(id) !== index))];
+  for (const id of duplicates) failures.push(path.relative(ROOT, file) + " has duplicate id: " + id);
+
+  for (const match of html.matchAll(/\b(?:aria-labelledby|aria-describedby|aria-owns|for)=["']([^"']+)["']/gi)) {
+   for (const id of match[1].trim().split(/\s+/)) {
+    if (id && !idSet.has(id)) failures.push(path.relative(ROOT, file) + " references missing element id: " + id);
+   }
+  }
+
+  for (const match of html.matchAll(/\bhref=["']#([^"']+)["']/gi)) {
+   const fragment = decodeURIComponent(match[1]);
+   if (fragment && fragment !== "!" && !idSet.has(fragment)) {
+    failures.push(path.relative(ROOT, file) + " links to missing fragment: #" + fragment);
+   }
+  }
+ }
+ assert.deepEqual(failures, []);
+});
