@@ -381,3 +381,34 @@ test("links opened in a new tab use noopener protection", () => {
   }
  }
 });
+
+test("customer forms provide accessible labels for every user-entered field", () => {
+ const pages = [
+  "assessment.html",
+  "assessment_free.html",
+  "assessment_member.html",
+  "assessment_vip.html",
+  "contact.html",
+  "login.html",
+  "signup.html"
+ ];
+ for (const page of pages) {
+  const html = fs.readFileSync(path.join(ROOT, page), "utf8");
+  const labelledIds = new Set();
+  for (const label of html.matchAll(/<label\b([^>]*)>([\s\S]*?)<\/label>/gi)) {
+   const forId = (label[1].match(/\bfor=["']([^"']+)["']/i) || [])[1];
+   const nested = label[2].match(/<(?:input|select|textarea)\b([^>]*)>/i);
+   const nestedId = nested ? (nested[1].match(/\bid=["']([^"']+)["']/i) || [])[1] : null;
+   if (forId) labelledIds.add(forId);
+   if (nestedId) labelledIds.add(nestedId);
+  }
+  for (const control of html.matchAll(/<(input|select|textarea)\b([^>]*)>/gi)) {
+   const attrs = control[2];
+   const type = (attrs.match(/\btype=["']([^"']+)["']/i) || [])[1] || "";
+   if (/^(?:hidden|submit|button|reset)$/i.test(type)) continue;
+   const id = (attrs.match(/\bid=["']([^"']+)["']/i) || [])[1];
+   const hasAriaName = /\baria-label\s*=|\baria-labelledby\s*=/.test(attrs);
+   assert.ok(hasAriaName || (id && labelledIds.has(id)), page + " has an input without an associated label");
+  }
+ }
+});
