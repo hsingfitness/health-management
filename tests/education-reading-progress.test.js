@@ -12,6 +12,10 @@ test("Education reading progress is stored locally by course slug only", () => {
   assert.ok(script.includes('hm_education_progress_v1_" + slug'));
   assert.ok(script.includes("JSON.stringify(Array.from(completed))"));
   assert.ok(script.includes("JSON.parse(localStorage.getItem"));
+  assert.ok(script.includes("heading.dataset.educationProgressKey"));
+  assert.ok(script.includes("normalizedTitle"));
+  assert.ok(script.includes("completedSections.has(progressKey)"));
+  assert.ok(script.includes("completedSections.add(progressKey)"));
   assert.ok(script.includes("catch (error)"));
   assert.doesNotMatch(script, /fetch\([^)]*progress|\/education\/progress/);
 });
