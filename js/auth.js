@@ -300,6 +300,7 @@ function renderNavAuth() {
     addMenuLink("My Account", "account.html");
     addMenuLink("Health Assessment", "assessment.html");
     addMenuLink("My Orders", "account.html#orders");
+    addMenuLink("My Learning", "my-learning.html");
     if (isAdmin) addMenuLink("Admin Dashboard", "admin.html");
 
     const logoutButton = document.createElement("button");
