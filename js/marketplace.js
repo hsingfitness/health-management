@@ -530,8 +530,11 @@
             const response = await fetch(API_BASE + "/categories");
             if (!response.ok) return;
             const categories = await response.json();
-            if (Array.isArray(categories) && categories.length) {
-                renderCategoryPills(categories);
+            const marketplaceCategories = Array.isArray(categories)
+                ? categories.filter((category) => category.id !== "healthy-kids-world")
+                : [];
+            if (marketplaceCategories.length) {
+                renderCategoryPills(marketplaceCategories);
             }
         } catch (err) {
             // backend unreachable — keep the static fallback pills already in the HTML
