@@ -71,6 +71,14 @@ window.I18N = {
         "account.dashboard.tracking": "追踪配送",
         "account.dashboard.itemFallback": "商品",
         "account.dashboard.orderDate": "下单日期",
+        "account.dashboard.statusPaid": "已付款",
+        "account.dashboard.statusPending": "处理中",
+        "account.dashboard.statusCanceled": "已取消",
+        "account.dashboard.statusFailed": "付款失败",
+        "account.dashboard.statusRefunded": "已退款",
+        "account.dashboard.statusPreparing": "准备中",
+        "account.dashboard.statusShipped": "已发货",
+        "account.dashboard.statusDelivered": "已送达",
 
 
 
@@ -551,6 +559,14 @@ window.I18N = {
         "account.dashboard.tracking": "配送を追跡",
         "account.dashboard.itemFallback": "商品",
         "account.dashboard.orderDate": "注文日",
+        "account.dashboard.statusPaid": "支払い済み",
+        "account.dashboard.statusPending": "処理中",
+        "account.dashboard.statusCanceled": "キャンセル",
+        "account.dashboard.statusFailed": "支払い失敗",
+        "account.dashboard.statusRefunded": "返金済み",
+        "account.dashboard.statusPreparing": "準備中",
+        "account.dashboard.statusShipped": "発送済み",
+        "account.dashboard.statusDelivered": "配達済み",
 
 
 
@@ -1031,6 +1047,14 @@ window.I18N = {
         "account.dashboard.tracking": "배송 추적",
         "account.dashboard.itemFallback": "상품",
         "account.dashboard.orderDate": "주문일",
+        "account.dashboard.statusPaid": "결제 완료",
+        "account.dashboard.statusPending": "처리 중",
+        "account.dashboard.statusCanceled": "취소됨",
+        "account.dashboard.statusFailed": "결제 실패",
+        "account.dashboard.statusRefunded": "환불됨",
+        "account.dashboard.statusPreparing": "준비 중",
+        "account.dashboard.statusShipped": "배송됨",
+        "account.dashboard.statusDelivered": "배달 완료",
 
 
 
