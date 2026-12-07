@@ -99,3 +99,26 @@ test("Healthy Kids World catalogue exposes video and PDF learning formats withou
   assert.match(store, /account-authorised downloads/i);
   assert.ok(sitemap.includes("healthy-kids-world-store.html"));
 });
+
+
+test("Healthy Kids World provides purchase, private asset upload and customer library entry points", () => {
+  const root = path.join(__dirname, "..");
+  const store = fs.readFileSync(path.join(root, "healthy-kids-world-store.html"), "utf8");
+  const storeScript = fs.readFileSync(path.join(root, "js/healthy-kids-store.js"), "utf8");
+  const library = fs.readFileSync(path.join(root, "my-learning.html"), "utf8");
+  const libraryScript = fs.readFileSync(path.join(root, "js/my-learning.js"), "utf8");
+  const admin = fs.readFileSync(path.join(root, "healthy-kids-admin.html"), "utf8");
+  const adminScript = fs.readFileSync(path.join(root, "js/healthy-kids-admin.js"), "utf8");
+  const auth = fs.readFileSync(path.join(root, "js/auth.js"), "utf8");
+  assert.match(store, /hkw-store-products/);
+  assert.match(storeScript, /create-checkout-session/);
+  assert.match(storeScript, /healthy-kids-world/);
+  assert.match(library, /My Learning Library/);
+  assert.match(libraryScript, /\/digital\/library/);
+  assert.match(libraryScript, /\/payments\/orders/);
+  assert.match(admin, /Learning Asset Manager/);
+  assert.match(adminScript, /\/digital\/admin\/upload-url/);
+  assert.match(adminScript, /\/digital\/admin\/assets/);
+  assert.match(auth, /My Learning/);
+  assert.match(auth, /Learning Asset Manager/);
+});
