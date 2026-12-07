@@ -44,10 +44,10 @@
             ko: "아직 저장한 상품이 없습니다."
         },
         noMatches: {
-            en: "No saved products match the current category.",
-            zh: "当前分类中没有符合条件的收藏商品。",
-            ja: "現在のカテゴリに一致する保存済み商品はありません。",
-            ko: "현재 카테고리와 일치하는 저장된 상품이 없습니다."
+            en: "No saved products match the current filters.",
+            zh: "当前筛选条件下没有符合条件的收藏商品。",
+            ja: "現在の検索・絞り込み条件に一致する保存済み商品はありません。",
+            ko: "현재 검색 및 필터 조건과 일치하는 저장된 상품이 없습니다."
         },
         storageUnavailable: {
             en: "Browser storage is unavailable. This change will not remain after you leave or refresh this page.",
