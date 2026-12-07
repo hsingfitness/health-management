@@ -575,6 +575,12 @@
             return;
         }
 
+        // Healthy Kids World video/PDF products have their own storefront and
+        // account library; keep them out of the general health marketplace.
+        products = Array.isArray(products)
+            ? products.filter((product) => !["digital_video", "digital_pdf", "digital_bundle"].includes(product.content_type))
+            : [];
+
         if (!Array.isArray(products) || products.length === 0) {
             showCatalogueMessage(grid, "empty");
             return;
