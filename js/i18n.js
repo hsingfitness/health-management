@@ -90,17 +90,18 @@
         menuEl = wrapper.querySelector("#lang-menu");
 
         LANGUAGES.forEach(function (lang) {
-            var item = document.createElement("a");
-            item.href = "#";
+            var item = document.createElement("button");
+            item.type = "button";
             item.setAttribute("data-lang", lang.code);
+            item.setAttribute("aria-pressed", "false");
             item.innerHTML =
                 '<span>' + lang.flag + ' ' + lang.label + '</span>' +
                 '<span class="lang-check" aria-hidden="true">✓</span>';
 
-            item.addEventListener("click", function (e) {
-                e.preventDefault();
+            item.addEventListener("click", function () {
                 setLanguage(lang.code);
                 closeMenu();
+                toggleBtn.focus();
             });
 
             menuEl.appendChild(item);
@@ -154,10 +155,10 @@
         if (currentLabelEl) currentLabelEl.textContent = lang.short;
 
         if (menuEl) {
-            menuEl.querySelectorAll("a[data-lang]").forEach(function (a) {
+            menuEl.querySelectorAll("button[data-lang]").forEach(function (a) {
                 var active = a.getAttribute("data-lang") === code;
                 a.classList.toggle("is-active", active);
-                a.setAttribute("aria-current", active ? "true" : "false");
+                a.setAttribute("aria-pressed", active ? "true" : "false");
             });
         }
 
