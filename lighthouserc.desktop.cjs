@@ -5,7 +5,7 @@ module.exports = {
         "http://127.0.0.1:4173/",
         "http://127.0.0.1:4173/marketplace.html",
         "http://127.0.0.1:4173/health-services.html",
-        "http://127.0.0.1:4173/education.html",
+        "http://127.0.0.1:4173/education-membership.html",
         "http://127.0.0.1:4173/contact.html"
       ],
       numberOfRuns: 3,
