@@ -487,6 +487,7 @@
         grid.innerHTML = "";
         updateItemCount(0);
         wireCategoryFilters();
+        wireSavedProductControls();
         await loadCategories();
         wireCategoryFilters();
 
