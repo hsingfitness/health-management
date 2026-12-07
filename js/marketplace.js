@@ -557,6 +557,8 @@
         // Clear any previous render immediately; never leave stale sample cards visible.
         grid.innerHTML = "";
         updateItemCount(0);
+        const savedCount = document.querySelector("[data-saved-count]");
+        if (savedCount) savedCount.textContent = "";
         wireCategoryFilters();
         wireSavedProductControls();
         await loadCategories();
