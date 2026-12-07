@@ -201,6 +201,7 @@
         const isDigital = p.content_type === "digital_text";
         const productId = String(p.id);
         const isSaved = savedProductIds.has(productId);
+        const searchableText = [p.name, p.description].filter(Boolean).join(" ");
         const savedLabel = savedProductLabel(isSaved);
         const lockedRow = isDigital
             ? `<div class="product-card__locked">
@@ -212,7 +213,7 @@
             : "";
 
         return `
-            <article class="product-card" data-category="${escapeHtml(p.category)}" data-product-id="${escapeHtml(productId)}">
+            <article class="product-card" data-category="${escapeHtml(p.category)}" data-product-id="${escapeHtml(productId)}" data-search-text="${escapeHtml(searchableText)}">
                 <div class="product-card__top">
                     <div class="product-icon" aria-hidden="true">${escapeHtml(p.icon)}</div>
                     <div class="product-badges">${badges}</div>
@@ -389,7 +390,7 @@
         cards.forEach((card) => {
             const matchesCategory = category === "all" || card.dataset.category === category;
             const matchesSaved = !savedOnly || savedProductIds.has(card.dataset.productId);
-            const matchesSearch = !searchTerm || card.textContent.toLocaleLowerCase().includes(searchTerm);
+            const matchesSearch = !searchTerm || (card.dataset.searchText || "").toLocaleLowerCase().includes(searchTerm);
             const match = matchesCategory && matchesSaved && matchesSearch;
             card.style.display = match ? "" : "none";
             if (match) visible++;
