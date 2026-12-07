@@ -19,6 +19,116 @@
     const messageElement = mount.querySelector("#education-lock-message");
     if (messageElement) messageElement.textContent = message;
   }
+
+  function buildEducationIndex() {
+    const existingIndex = mount.querySelector(".education-index");
+    if (existingIndex) existingIndex.remove();
+    const headings = Array.from(mount.querySelectorAll("h2, h3")).filter(function (heading) {
+      return heading.textContent.trim();
+    });
+    if (!headings.length) return;
+    const usedIds = new Set(Array.from(document.querySelectorAll("[id]")).map(function (element) {
+      return element.id;
+    }));
+    function uniqueId(base) {
+      let candidate = base;
+      let suffix = 2;
+      while (usedIds.has(candidate)) {
+        candidate = base + "-" + suffix;
+        suffix += 1;
+      }
+      usedIds.add(candidate);
+      return candidate;
+    }
+
+    const index = document.createElement("section");
+    index.className = "education-index";
+    index.setAttribute("aria-labelledby", uniqueId("education-index-title"));
+
+    const container = document.createElement("div");
+    container.className = "container";
+
+    const title = document.createElement("h2");
+    title.id = index.getAttribute("aria-labelledby");
+    title.dataset.i18n = "education.index.title";
+    title.textContent = "Explore the Education library";
+
+    const label = document.createElement("label");
+    label.htmlFor = uniqueId("education-index-search");
+    label.dataset.i18n = "education.index.searchLabel";
+    label.textContent = "Search section titles";
+
+    const search = document.createElement("input");
+    search.type = "search";
+    search.id = label.htmlFor;
+    search.placeholder = "Enter a topic";
+    search.dataset.i18nPlaceholder = "education.index.searchPlaceholder";
+    search.setAttribute("aria-controls", uniqueId("education-index-links"));
+
+    const nav = document.createElement("nav");
+    nav.id = search.getAttribute("aria-controls");
+    nav.setAttribute("aria-label", "Education section index");
+    nav.dataset.i18nAriaLabel = "education.index.navLabel";
+
+    const list = document.createElement("ul");
+    const entries = [];
+
+    headings.forEach(function (heading, position) {
+      const labelText = heading.textContent.replace(/\s+/g, " ").trim();
+      if (!labelText) return;
+      if (!heading.id) {
+        let candidate = "education-section-" + (position + 1);
+        let suffix = 1;
+        while (usedIds.has(candidate)) {
+          suffix += 1;
+          candidate = "education-section-" + (position + 1) + "-" + suffix;
+        }
+        heading.id = candidate;
+        usedIds.add(candidate);
+      }
+      const item = document.createElement("li");
+      const link = document.createElement("a");
+      link.href = "#" + heading.id;
+      link.textContent = labelText;
+      item.appendChild(link);
+      list.appendChild(item);
+      entries.push({ item: item, searchText: labelText.toLocaleLowerCase() });
+    });
+
+    if (!entries.length) return;
+    nav.appendChild(list);
+
+    const empty = document.createElement("p");
+    empty.hidden = true;
+    empty.setAttribute("role", "status");
+    empty.dataset.i18n = "education.index.noResults";
+    empty.textContent = "No sections match your search.";
+
+    container.appendChild(title);
+    container.appendChild(label);
+    container.appendChild(search);
+    container.appendChild(nav);
+    container.appendChild(empty);
+    index.appendChild(container);
+
+    const pageTitle = mount.querySelector("h1");
+    const hero = pageTitle && pageTitle.closest("section");
+    if (hero) hero.insertAdjacentElement("afterend", index);
+    else if (pageTitle) pageTitle.insertAdjacentElement("afterend", index);
+    else mount.insertBefore(index, mount.firstChild);
+
+    search.addEventListener("input", function () {
+      const query = search.value.trim().toLocaleLowerCase();
+      let visible = 0;
+      entries.forEach(function (entry) {
+        const matches = !query || entry.searchText.includes(query);
+        entry.item.hidden = !matches;
+        if (matches) visible += 1;
+      });
+      empty.hidden = visible > 0;
+    });
+  }
+
   async function load() {
     const token = localStorage.getItem("hm_token");
     if (!token) { goLogin(); return; }
@@ -40,10 +150,15 @@
         });
       }
       mount.innerHTML = content.html;
+      // Let the language engine translate the newly inserted headings before indexing them.
+      window.setTimeout(buildEducationIndex, 0);
     } catch (error) {
       locked(error.message || "Education is temporarily unavailable. Please try again.");
     }
   }
+  document.addEventListener("hm:languagechange", function () {
+    if (mount.querySelector(".education-index")) window.setTimeout(buildEducationIndex, 0);
+  });
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", load);
   else load();
 })();

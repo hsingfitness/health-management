@@ -210,3 +210,70 @@
     transition: none !important;
   }
 }
+
+/* Searchable index generated only after protected Education content is authorized. */
+#education-content .education-index {
+  padding: clamp(28px,5vw,52px) 0;
+  border-bottom: 1px solid var(--edu-line);
+  background: #f7fbf9;
+}
+#education-content .education-index h2 {
+  margin-bottom: 18px;
+}
+#education-content .education-index label {
+  display: block;
+  margin: 0 0 8px;
+  color: var(--edu-ink);
+  font-weight: 750;
+}
+#education-content .education-index input[type="search"] {
+  display: block;
+  width: min(100%, 520px);
+  min-height: 48px;
+  padding: 11px 15px;
+  border: 1px solid #bfd4ce;
+  border-radius: 12px;
+  background: #fff;
+  color: var(--edu-ink);
+  font: inherit;
+}
+#education-content .education-index nav {
+  margin-top: 20px;
+}
+#education-content .education-index ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+#education-content .education-index li {
+  margin: 0;
+}
+#education-content .education-index li[hidden] {
+  display: none;
+}
+#education-content .education-index a {
+  display: block;
+  height: 100%;
+  padding: 12px 15px;
+  border: 1px solid var(--edu-line);
+  border-radius: 12px;
+  background: #fff;
+  color: var(--edu-ink);
+  font-weight: 650;
+  text-decoration: none;
+}
+#education-content .education-index a:hover {
+  border-color: #9fc9bd;
+  background: #f0f8f5;
+}
+#education-content .education-index p[hidden] {
+  display: none;
+}
+@media (max-width: 700px) {
+  #education-content .education-index input[type="search"] {
+    width: 100%;
+  }
+}
