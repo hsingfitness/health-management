@@ -470,7 +470,7 @@ test("sitemap pages provide consistent Open Graph and Twitter sharing metadata",
  const sitemap = fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8");
  const urls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
  const readMeta = (html, attribute, key) => {
-  const pattern = new RegExp('<meta\\s+' + attribute + '="' + key + '"\\s+content="([^"]*)"', "i");
+  const pattern = new RegExp('<meta\s+' + attribute + '="' + key + '"\s+content="([^"]*)"', "i");
   const match = html.match(pattern);
   return match ? match[1] : null;
  };
@@ -524,7 +524,7 @@ test("shared navigation script leaves form validation to dedicated form handlers
  assert.ok(!main.includes('document.querySelector("form")'));
  assert.ok(!main.includes('alert("Please enter a valid email address.'));
  assert.ok(contact.includes('contactForm.addEventListener("submit"'));
- assert.ok(contact.includes("const emailPattern = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/;"));
+ assert.ok(contact.includes("const emailPattern = /^[^\s@]+@[^\s@]+\\.[^\s@]+$/;"));
  assert.ok(auth.includes('getElementById("login-form")'));
  assert.ok(auth.includes('getElementById("signup-form")'));
 });
@@ -580,9 +580,9 @@ test("public pages expose valid, page-specific Schema.org structured data", () =
 test("marketplace primary navigation matches the homepage navigation order and destinations", () => {
  const readTopLevelLinks = (file) => {
   const html = fs.readFileSync(path.join(ROOT, file), "utf8");
-  const nav = html.match(/<nav\\b[^>]*>([\\s\\S]*?)<\\/nav>/i);
+  const nav = html.match(/<nav\b[^>]*>([\s\\S]*?)<\/nav>/i);
   assert.ok(nav, file + " must include primary navigation");
-  return [...nav[1].matchAll(/<li\\b[^>]*>\\s*<a\\b[^>]*href=["']([^"']+)["']/gi)].map((match) => match[1]);
+  return [...nav[1].matchAll(/<li\b[^>]*>\s*<a\b[^>]*href=["']([^"']+)["']/gi)].map((match) => match[1]);
  };
  assert.deepEqual(readTopLevelLinks("marketplace.html"), readTopLevelLinks("index.html"));
 });
