@@ -84,7 +84,7 @@ jobs:
           chrome-version: stable
       - name: Start local website
         run: |
-          python3 -m http.server 4173 --bind 127.0.0.1 > /tmp/health-management-http.log 2>&1 &
+          node tests/performance/static-server.cjs > /tmp/health-management-http.log 2>&1 &
           echo $! > /tmp/health-management-http.pid
           for attempt in {1..30}; do
             if curl --fail --silent http://127.0.0.1:4173/ > /dev/null; then
@@ -94,6 +94,8 @@ jobs:
           done
           cat /tmp/health-management-http.log
           exit 1
+      - name: Verify compressed static assets
+        run: curl --fail --silent --head -H "Accept-Encoding: gzip" http://127.0.0.1:4173/assets/css/style.css | grep -i "Content-Encoding: gzip"
       - name: Start synthetic Marketplace API
         run: |
           node tests/performance/mock-api-server.cjs > /tmp/health-management-mock-api.log 2>&1 &
