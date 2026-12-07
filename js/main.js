@@ -11,20 +11,37 @@ document.addEventListener("DOMContentLoaded", function () {
     const currentPath = window.location.pathname;
     const currentPage = currentPath.split("/").pop() || "index.html";
 
-    // Keep the children's learning brand available from every Education dropdown.
+    // Give the Education dropdown one clearly named destination for the members' learning area.
     const educationMegaMenu = document.querySelector("nav .education-mega-menu");
-    if (educationMegaMenu && !educationMegaMenu.querySelector(".education-kids-world-link")) {
-        const kidsWorldLink = document.createElement("a");
-        kidsWorldLink.className = "education-kids-world-link";
-        kidsWorldLink.href = currentPath.includes("/fitness/")
-            ? "../healthy-kids-world.html"
-            : "healthy-kids-world.html";
-        kidsWorldLink.textContent = "Healthy Kids World";
-        if (currentPage === "healthy-kids-world.html") {
-            kidsWorldLink.classList.add("active");
-            kidsWorldLink.setAttribute("aria-current", "page");
+    if (educationMegaMenu) {
+        if (!educationMegaMenu.querySelector(".education-learning-resources-link")) {
+            const learningResourcesLink = document.createElement("a");
+            learningResourcesLink.className = "education-learning-resources-link";
+            learningResourcesLink.href = currentPath.includes("/fitness/")
+                ? "../education.html"
+                : "education.html";
+            learningResourcesLink.textContent = "Learning Resources";
+            if (currentPage === "education.html") {
+                learningResourcesLink.classList.add("active");
+                learningResourcesLink.setAttribute("aria-current", "page");
+            }
+            educationMegaMenu.insertBefore(learningResourcesLink, educationMegaMenu.firstChild);
         }
-        educationMegaMenu.appendChild(kidsWorldLink);
+
+        // Keep the children's learning brand available from every Education dropdown.
+        if (!educationMegaMenu.querySelector(".education-kids-world-link")) {
+            const kidsWorldLink = document.createElement("a");
+            kidsWorldLink.className = "education-kids-world-link";
+            kidsWorldLink.href = currentPath.includes("/fitness/")
+                ? "../healthy-kids-world.html"
+                : "healthy-kids-world.html";
+            kidsWorldLink.textContent = "Healthy Kids World";
+            if (currentPage === "healthy-kids-world.html") {
+                kidsWorldLink.classList.add("active");
+                kidsWorldLink.setAttribute("aria-current", "page");
+            }
+            educationMegaMenu.appendChild(kidsWorldLink);
+        }
     }
 
     const navLinks = document.querySelectorAll("nav a");
