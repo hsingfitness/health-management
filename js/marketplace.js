@@ -42,6 +42,12 @@
             zh: "你还没有收藏任何商品。",
             ja: "まだ商品を保存していません。",
             ko: "아직 저장한 상품이 없습니다."
+        },
+        noMatches: {
+            en: "No saved products match the current category.",
+            zh: "当前分类中没有符合条件的收藏商品。",
+            ja: "現在のカテゴリに一致する保存済み商品はありません。",
+            ko: "현재 카테고리와 일치하는 저장된 상품이 없습니다."
         }
     };
 
@@ -363,7 +369,8 @@
                 grid.appendChild(emptyState);
             }
             const lang = currentLang();
-            emptyState.textContent = SAVED_PRODUCT_TEXT.empty[lang] || SAVED_PRODUCT_TEXT.empty.en;
+            const message = savedProductIds.size > 0 ? SAVED_PRODUCT_TEXT.noMatches : SAVED_PRODUCT_TEXT.empty;
+            emptyState.textContent = message[lang] || message.en;
         } else if (emptyState) {
             emptyState.remove();
         }
