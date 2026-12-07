@@ -53,7 +53,7 @@ test("Marketplace supports product search combined with category and saved filte
   assert.ok(script.includes('searchInput.addEventListener("input", applyCategoryFilter)'));
   assert.ok(script.includes("matchesSearch"));
   assert.ok(script.includes('data-search-text="${escapeAttribute(searchableText)}"'));
-  assert.ok(script.includes('(card.dataset.searchText || "").toLocaleLowerCase().includes(searchTerm)'));
+  assert.ok(script.includes('(card.dataset.searchText || "").toLowerCase().includes(searchTerm)'));
   assert.ok(script.includes("SEARCH_TEXT.noMatches"));
   assert.ok(script.includes("const match = matchesCategory && matchesSaved && matchesSearch"));
   for (const value of ["搜索商品", "商品を検索", "상품 검색"]) assert.ok(translations.includes(value));
