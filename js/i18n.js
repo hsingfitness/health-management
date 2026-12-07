@@ -82,7 +82,7 @@
         // accessible, click-driven markup regardless of what (if
         // anything) was hand-written in that page's HTML.
         wrapper.innerHTML =
-            '<button type="button" class="btn-language" id="lang-toggle" aria-controls="lang-menu" aria-expanded="false" aria-label="Change language">' +
+            '<button type="button" class="btn-language" id="lang-toggle" aria-controls="lang-menu" aria-expanded="false" data-i18n-aria-label="a11y.changeLanguage" aria-label="Change language">' +
                 '<span id="lang-current-flag">🌐</span> <span id="lang-current-label">EN</span>' +
             '</button>' +
             '<div class="language-menu" id="lang-menu"></div>';
