@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#087F70">
+  <meta name="robots" content="noindex, nofollow">
+  <title>My Account | Health Management</title>
+  <link rel="icon" href="favicon.svg">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/site-visual-layer.css">
+  <link rel="stylesheet" href="assets/css/site-wide-refresh.css">
+  <link rel="stylesheet" href="assets/css/accessibility-navigation.css">
+  <link rel="stylesheet" href="assets/css/account-dashboard.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content" data-i18n="a11y.skipToMain">Skip to main content</a>
+  <header>
+    <div class="container nav-container">
+      <a href="index.html" class="brand">
+        <span class="brand-logo"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3.5V8M12 16V20.5M3.5 12H8M16 12H20.5" stroke="#10A386" stroke-width="2.1" stroke-linecap="round"/><circle cx="12" cy="12" r="3.1" fill="#10A386"/><circle cx="12" cy="3.5" r="1.6" fill="#0B8D73"/><circle cx="20.5" cy="12" r="1.6" fill="#0B8D73"/><circle cx="12" cy="20.5" r="1.6" fill="#0B8D73"/><circle cx="3.5" cy="12" r="1.6" fill="#0B8D73"/></svg></span>
+        <span class="brand-name" data-i18n="brand.name">Health Management</span>
+      </a>
+      <button type="button" class="nav-toggle" aria-label="Toggle navigation menu" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+      <div class="nav-right">
+        <nav><ul>
+          <li><a href="index.html" data-i18n="nav.home">Home</a></li>
+          <li><a href="marketplace.html" data-i18n="nav.marketplace">Marketplace</a></li>
+          <li><a href="health-services.html">Health Services</a></li>
+          <li class="dropdown">
+            <a href="education.html" data-i18n="nav.education" aria-haspopup="true">Education</a>
+            <div class="dropdown-menu education-mega-menu" aria-label="Education subjects">
+              <a href="education.html#food-preservation" data-i18n="education.foodSafety.title">Food Preservation &amp; Safety Control</a>
+              <a href="education.html#oral-healthcare" data-i18n="education.oral.title">Oral Healthcare</a>
+              <a href="education.html#internal-detoxification" data-i18n="education.detox.title">Internal Detoxification</a>
+              <div class="education-submenu-category"><a href="#" data-i18n="education.fitness.title" aria-haspopup="true">Fitness</a><div class="education-submenu-flyout"><a href="fitness/strength.html" data-i18n="nav.strength">Strength</a><a href="fitness/control.html" data-i18n="nav.control">Control</a><a href="fitness/power.html" data-i18n="nav.power">Power</a></div></div>
+              <a href="education.html#nutrition" data-i18n="education.nutrition.title">Nutrition</a>
+            </div>
+          </li>
+          <li><a href="contact.html" data-i18n="nav.contact">Contact</a></li>
+        </ul></nav>
+        <div class="nav-actions">
+          <a href="marketplace.html" class="btn-cart" aria-label="Shopping cart"><span aria-hidden="true">🛒</span></a>
+          <span id="nav-auth-slot"><a href="login.html" class="btn-login">Log In</a></span>
+          <div class="language-dropdown">
+            <button class="btn-language" type="button">🌐 EN</button>
+            <div class="language-menu"><a href="#">🇺🇸 English</a><a href="#">🇨🇳 中文</a><a href="#">🇯🇵 日本語</a><a href="#">🇰🇷 한국어</a></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="account-dashboard" tabindex="-1">
+    <section class="account-dashboard__hero">
+      <div class="container">
+        <p class="account-dashboard__eyebrow" data-i18n="account.dashboard.eyebrow">YOUR ACCOUNT</p>
+        <div class="account-dashboard__heading">
+          <div>
+            <h1 data-i18n="account.dashboard.title">My Account</h1>
+            <p data-i18n="account.dashboard.intro">View your membership, Education access and recent orders in one place.</p>
+          </div>
+          <button type="button" class="account-dashboard__refresh" id="account-refresh" data-i18n="account.dashboard.refresh">Refresh</button>
+        </div>
+        <p class="account-dashboard__status" id="account-load-status" role="status" aria-live="polite" data-i18n="account.dashboard.loading">Loading your account…</p>
+      </div>
+    </section>
+
+    <section class="container account-dashboard__content" aria-label="Account information">
+      <div class="account-dashboard__grid">
+        <section class="account-dashboard__card" aria-labelledby="account-profile-title">
+          <div class="account-dashboard__card-heading">
+            <span class="account-dashboard__icon" aria-hidden="true">◎</span>
+            <div><p class="account-dashboard__card-kicker" data-i18n="account.dashboard.profileKicker">PERSONAL DETAILS</p><h2 id="account-profile-title" data-i18n="account.dashboard.profile">Profile</h2></div>
+          </div>
+          <dl class="account-dashboard__details">
+            <div><dt data-i18n="account.dashboard.name">Name</dt><dd id="account-name">—</dd></div>
+            <div><dt data-i18n="account.dashboard.email">Email</dt><dd id="account-email">—</dd></div>
+            <div><dt data-i18n="account.dashboard.plan">Account plan</dt><dd><span class="account-dashboard__plan" id="account-plan">—</span></dd></div>
+          </dl>
+        </section>
+
+        <section class="account-dashboard__card" aria-labelledby="account-education-title">
+          <div class="account-dashboard__card-heading">
+            <span class="account-dashboard__icon" aria-hidden="true">▤</span>
+            <div><p class="account-dashboard__card-kicker" data-i18n="account.dashboard.learningKicker">LEARNING ACCESS</p><h2 id="account-education-title" data-i18n="account.dashboard.education">Education membership</h2></div>
+          </div>
+          <p class="account-dashboard__membership-status" id="account-education-status" aria-live="polite">—</p>
+          <p class="account-dashboard__period" id="account-education-period" hidden></p>
+          <p class="account-dashboard__review-note" id="account-education-review" hidden></p>
+          <a class="account-dashboard__link" href="education-membership.html" data-i18n="account.dashboard.manageEducation">Manage Education membership</a>
+        </section>
+      </div>
+
+      <section class="account-dashboard__card account-dashboard__orders" id="orders" aria-labelledby="account-orders-title">
+        <div class="account-dashboard__orders-heading">
+          <div class="account-dashboard__card-heading">
+            <span class="account-dashboard__icon" aria-hidden="true">▣</span>
+            <div><p class="account-dashboard__card-kicker" data-i18n="account.dashboard.ordersKicker">PURCHASE HISTORY</p><h2 id="account-orders-title" data-i18n="account.dashboard.orders">My Orders</h2></div>
+          </div>
+          <a class="account-dashboard__link account-dashboard__shop-link" href="marketplace.html" data-i18n="account.dashboard.shop">Visit Marketplace</a>
+        </div>
+        <p class="account-dashboard__orders-intro" data-i18n="account.dashboard.ordersIntro">Check payment and delivery progress for your purchases.</p>
+        <div class="account-dashboard__order-list" id="account-order-list" aria-live="polite" aria-busy="true">
+          <p class="account-dashboard__muted" data-i18n="account.dashboard.loadingOrders">Loading orders…</p>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p data-i18n="footer.copyright">&copy; 2026 Health Management. All rights reserved.</p>
+      <p><a href="legal/privacy-policy.html" data-i18n="footer.privacy">Privacy Policy</a> | <a href="legal/terms-of-service.html" data-i18n="footer.terms">Terms of Service</a> | <a href="legal/disclaimer.html" data-i18n="footer.disclaimer">Disclaimer</a></p>
+    </div>
+  </footer>
+
+  <script src="js/cart.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/i18n/translations.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/account-dashboard.js"></script>
+</body>
+</html>
