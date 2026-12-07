@@ -265,3 +265,45 @@ def test_stripe_price_sync_skips_unreviewed_physical_products(monkeypatch):
         assert product.stripe_price_id is None
         assert product.is_active is False
     assert client.get("/api/products").json() == []
+
+
+
+def test_digital_video_and_pdf_products_can_be_published_without_supplier_records(monkeypatch):
+    Base.metadata.drop_all(bind=engine)
+    Base.metadata.create_all(bind=engine)
+    headers = create_admin_headers()
+    monkeypatch.setattr(settings, "STRIPE_SECRET_KEY", "sk_test_placeholder")
+    monkeypatch.setattr(settings, "STRIPE_WEBHOOK_SECRET", "whsec_test_placeholder")
+
+    for product_id, content_type in [
+        ("hkw-handwashing-video", "digital_video"),
+        ("hkw-handwashing-workbook", "digital_pdf"),
+        ("hkw-complete-pack", "digital_bundle"),
+    ]:
+        created = client.post(
+            "/api/admin/products",
+            headers=headers,
+            json={
+                "id": product_id,
+                "name_i18n": {"en": product_id.replace("-", " ").title()},
+                "description_i18n": {"en": "Healthy Kids World digital learning resource."},
+                "price": 12.00,
+                "category": "healthy-kids-world",
+                "content_type": content_type,
+            },
+        )
+        assert created.status_code == 201
+        activated = client.put(
+            f"/api/admin/products/{product_id}",
+            headers=headers,
+            json={"is_active": True, "stripe_price_id": f"price_test_{product_id}"},
+        )
+        assert activated.status_code == 200
+        assert activated.json()["content_type"] == content_type
+
+    public_products = client.get("/api/products").json()
+    assert {product["id"] for product in public_products} == {
+        "hkw-handwashing-video",
+        "hkw-handwashing-workbook",
+        "hkw-complete-pack",
+    }
