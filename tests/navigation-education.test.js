@@ -70,3 +70,16 @@ test("language toggle accessible name is translated in all supported languages",
     assert.ok(dictionaries.includes(phrase), "missing translated language-toggle label: " + phrase);
   }
 });
+
+
+test("Healthy Kids World is added to the Education dropdown and has a public landing page", () => {
+  const root = path.join(__dirname, "..");
+  const script = fs.readFileSync(path.join(root, "js/main.js"), "utf8");
+  const page = fs.readFileSync(path.join(root, "healthy-kids-world.html"), "utf8");
+  assert.match(script, /education-kids-world-link/);
+  assert.match(script, /Healthy Kids World/);
+  assert.match(script, /\.\.\/healthy-kids-world\.html/);
+  assert.match(page, /<title>Healthy Kids World \| Health Management<\/title>/);
+  assert.match(page, /Programme in development/);
+  assert.match(page, /5 original animations/);
+});
