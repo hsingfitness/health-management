@@ -12,8 +12,8 @@ document.addEventListener("DOMContentLoaded", function () {
     const currentPage = currentPath.split("/").pop() || "index.html";
 
     // Keep the children's learning brand available from every Education dropdown.
-    const educationMenu = document.querySelector("nav .education-mega-menu");
-    if (educationMenu && !educationMenu.querySelector(".education-kids-world-link")) {
+    const educationMegaMenu = document.querySelector("nav .education-mega-menu");
+    if (educationMegaMenu && !educationMegaMenu.querySelector(".education-kids-world-link")) {
         const kidsWorldLink = document.createElement("a");
         kidsWorldLink.className = "education-kids-world-link";
         kidsWorldLink.href = currentPath.includes("/fitness/")
@@ -24,7 +24,7 @@ document.addEventListener("DOMContentLoaded", function () {
             kidsWorldLink.classList.add("active");
             kidsWorldLink.setAttribute("aria-current", "page");
         }
-        educationMenu.appendChild(kidsWorldLink);
+        educationMegaMenu.appendChild(kidsWorldLink);
     }
 
     const navLinks = document.querySelectorAll("nav a");
