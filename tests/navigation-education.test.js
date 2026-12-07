@@ -27,11 +27,22 @@ test("all site navigation uses one Education dropdown instead of a separate Fitn
   }
 });
 
-test("Education dropdown section links have matching anchor targets", () => {
-  const html = fs.readFileSync(path.join(__dirname, "..", "education.html"), "utf8");
-  for (const id of ["food-preservation", "oral-healthcare", "internal-detoxification", "fitness", "nutrition"]) {
-    assert.ok(html.includes('id="' + id + '"'), "missing Education section anchor: " + id);
+test("Healthy Kids World exposes five dedicated topic learning pages", () => {
+  const root = path.join(__dirname, "..");
+  const script = fs.readFileSync(path.join(root, "js/main.js"), "utf8");
+  const pages = [
+    "healthy-kids-world-food-safety.html",
+    "healthy-kids-world-oral-healthcare.html",
+    "healthy-kids-world-internal-detoxification.html",
+    "healthy-kids-world-fitness.html",
+    "healthy-kids-world-nutrition.html"
+  ];
+  for (const page of pages) {
+    assert.ok(fs.existsSync(path.join(root, page)), "missing learning page: " + page);
+    assert.ok(script.includes(page), "Education submenu must link to " + page);
   }
+  assert.match(script, /education-kids-world-category/);
+  assert.match(script, /Overview/);
 });
 
 
