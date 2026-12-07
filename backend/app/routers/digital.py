@@ -168,7 +168,7 @@ def get_learning_asset_access(
     }
 
 
-def _create_signed_upload_url(storage_path: str) -> str:
+def _create_signed_upload_token(storage_path: str) -> str:
     base_url, secret = _storage_credentials()
     encoded_path = "/".join(quote(part, safe="") for part in storage_path.split("/"))
     endpoint = f"{base_url}/storage/v1/object/upload/sign/{STORAGE_BUCKET}/{encoded_path}"
@@ -189,16 +189,10 @@ def _create_signed_upload_url(storage_path: str) -> str:
             detail="A secure upload link could not be prepared. Please try again later.",
         )
 
-    signed_path = payload.get("signedURL") or payload.get("signedUrl") or payload.get("url")
-    if not isinstance(signed_path, str) or not signed_path:
-        raise HTTPException(status_code=503, detail="The private storage service returned an invalid upload link.")
-    if signed_path.startswith("https://"):
-        return signed_path
-    if signed_path.startswith("/storage/v1/"):
-        return base_url + signed_path
-    if signed_path.startswith("/"):
-        return base_url + "/storage/v1" + signed_path
-    return base_url + "/storage/v1/" + signed_path.lstrip("/")
+    token = payload.get("token")
+    if not isinstance(token, str) or not token:
+        raise HTTPException(status_code=503, detail="The private storage service returned an invalid upload token.")
+    return token
 
 
 @router.post("/admin/upload-url")
@@ -225,11 +219,14 @@ def create_learning_upload_url(
         raise HTTPException(status_code=400, detail="This product accepts video resources only.")
 
     storage_path = f"{product.id}/{uuid.uuid4().hex}-{payload.file_name}"
+    upload_token = _create_signed_upload_token(storage_path)
+    project_ref = settings.SUPABASE_URL.split("://", 1)[-1].split(".", 1)[0]
     return {
-        "upload_url": _create_signed_upload_url(storage_path),
+        "upload_token": upload_token,
+        "tus_endpoint": f"https://{project_ref}.storage.supabase.co/storage/v1/upload/resumable",
         "storage_path": storage_path,
         "expires_in": 7200,
-        "method": "PUT",
+        "method": "TUS",
     }
 
 
