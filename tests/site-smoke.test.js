@@ -597,3 +597,12 @@ test("marketplace primary navigation matches the homepage navigation order and d
  };
  assert.deepEqual(readTopLevelLinks("marketplace.html"), readTopLevelLinks("index.html"));
 });
+
+
+test("admin integration panel reports private learning storage readiness", () => {
+ const html = fs.readFileSync(path.join(ROOT, "admin.html"), "utf8");
+ const script = fs.readFileSync(path.join(ROOT, "js/admin.js"), "utf8");
+ assert.match(html, /ops-digital-storage-status/);
+ assert.match(html, /Private learning storage/);
+ assert.match(script, /private_digital_storage_configured/);
+});
