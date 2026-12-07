@@ -359,3 +359,14 @@ test("free, member and VIP assessment pages provide skip links to focusable main
   assert.ok(html.includes('<main id="main-content" tabindex="-1"'), page + " focusable main target");
  }
 });
+
+test("login and signup pages use semantic H1 headings without changing auth controls", () => {
+ const login = fs.readFileSync(path.join(ROOT, "login.html"), "utf8");
+ const signup = fs.readFileSync(path.join(ROOT, "signup.html"), "utf8");
+ const css = fs.readFileSync(path.join(ROOT, "assets/css/account-access-visual.css"), "utf8");
+ assert.match(login, /<h1 data-i18n="auth.loginTitle">Account Sign In<\/h1>/);
+ assert.match(signup, /<h1 data-i18n="auth.signupTitle">Create Account<\/h1>/);
+ assert.equal((login.match(/<h1\b/gi) || []).length, 1);
+ assert.equal((signup.match(/<h1\b/gi) || []).length, 1);
+ assert.match(css, /\.login-form h1\s*\{/);
+});

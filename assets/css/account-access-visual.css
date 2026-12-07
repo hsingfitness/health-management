@@ -48,7 +48,7 @@
   padding-top: 8px;
   border-top: 0;
 }
-.login-form h2 {
+.login-form h1 {
   margin: 0 40px 12px 0;
   color: #17324d;
   font-size: clamp(1.55rem, 4vw, 1.9rem);
