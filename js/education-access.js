@@ -154,7 +154,7 @@
         usedIds.add(candidate);
       }
 
-      const generatedAnchor = /^education-section-\\d+(?:-\\d+)?$/.test(heading.id);
+      const generatedAnchor = /^education-section-\d+(?:-\d+)?$/.test(heading.id);
       const headingLevel = Number(heading.tagName.slice(1));
       while (headingStack.length && headingStack[headingStack.length - 1].level >= headingLevel) {
         headingStack.pop();
