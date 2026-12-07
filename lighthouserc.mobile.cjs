@@ -9,7 +9,7 @@ module.exports = {
         "http://127.0.0.1:4173/contact.html"
       ],
       numberOfRuns: 3,
-      settings: { formFactor: "mobile", throttlingMethod: "simulate" }
+      settings: { formFactor: "mobile", throttlingMethod: "simulate", chromeFlags: "--no-sandbox --disable-dev-shm-usage" }
     },
     assert: {
       assertions: {
