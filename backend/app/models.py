@@ -107,7 +107,8 @@ class Order(Base):
     delivered_at = Column(DateTime, nullable=True)
     shipping_details = Column(JSON, nullable=True)
     created_at = Column(DateTime, default=datetime.utcnow)
-\n
+
+
 
 class DigitalAsset(Base):
     """A private PDF or video attached to a one-time digital product."""
