@@ -57,6 +57,11 @@
     var container = document.getElementById("hkw-overview-progress");
     if (!container) return;
     var progress = readProgress();
+    var parent = container.parentNode;
+    var previousActions = parent.querySelector(".hkw-progress-actions");
+    var previousStatus = parent.querySelector("[data-hkw-reset-status]");
+    if (previousActions) previousActions.remove();
+    if (previousStatus) previousStatus.remove();
     container.textContent = "";
     topics.forEach(function (topic) {
       var count = completedCount(progress, topic.id, 4);
