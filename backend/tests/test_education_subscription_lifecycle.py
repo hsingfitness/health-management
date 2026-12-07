@@ -38,20 +38,24 @@ class FakeQuery:
         return self
 
     def _matches(self, condition):
-        from sqlalchemy.sql.elements import BinaryExpression, BooleanClauseList
+        from sqlalchemy.sql import operators
+        from sqlalchemy.sql.elements import BinaryExpression, BooleanClauseList, Grouping
 
+        if isinstance(condition, Grouping):
+            return self._matches(condition.element)
         if isinstance(condition, BooleanClauseList):
             checks = [self._matches(item) for item in condition.clauses]
-            return all(checks) if condition.operator.__name__ == "and_" else any(checks)
+            if condition.operator is operators.and_:
+                return all(checks)
+            if condition.operator is operators.or_:
+                return any(checks)
         if isinstance(condition, BinaryExpression):
             field = getattr(condition.left, "key", None)
-            value = getattr(condition.right, "value", None)
             actual = getattr(self.membership, field, None)
-            operation = condition.operator.__name__
-            if operation == "eq":
-                return actual == value
-            if operation == "is_":
-                return actual is value
+            if condition.operator is operators.eq:
+                return actual == condition.right.value
+            if condition.operator is operators.is_:
+                return actual is None
         raise AssertionError(f"Unsupported SQLAlchemy filter expression: {condition!r}")
 
     def first(self):
