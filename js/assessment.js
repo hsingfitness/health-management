@@ -65,7 +65,12 @@ function renderAssessmentResult(report) {
     });
 
     panel.hidden = false;
-    panel.scrollIntoView({ behavior: "smooth", block: "start" });
+    const reduceMotion = window.matchMedia &&
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    panel.scrollIntoView({
+        behavior: reduceMotion ? "auto" : "smooth",
+        block: "start"
+    });
 }
 
 function initAssessmentForm() {
