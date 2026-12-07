@@ -20,6 +20,16 @@ test("operations overview is available only to super admins", () => {
     assert.match(adminJs, /new Date\(\)\.toLocaleTimeString\(\)/);
 });
 
+test("operations freshness message survives language changes and re-renders translated status", () => {
+    assert.match(adminJs, /let operationsLastCheck = null;/);
+    assert.match(adminJs, /function renderOperationsFreshness\(\)/);
+    assert.match(adminJs, /operationsLastCheck\.messageKey/);
+    assert.match(adminJs, /operationsLastCheck\.checkedAt/);
+    assert.match(adminJs, /renderOperationsStatusLabels\(\);\s*renderOperationsFreshness\(\);/);
+    assert.match(adminJs, /messageKey: complete \? "admin\.operations\.servicesUpdated" : "admin\.operations\.servicesPartial"/);
+    assert.match(adminJs, /messageKey: "admin\.operations\.servicesError"/);
+});
+
 test("operations overview uses existing read-only health and order endpoints", () => {
     assert.match(adminJs, /authedRequest\("\/health"\)/);
     assert.match(adminJs, /authedRequest\("\/status"\)/);
