@@ -353,7 +353,8 @@
 
         const grid = document.querySelector(".product-grid");
         let emptyState = grid && grid.querySelector(".marketplace-saved-empty");
-        if (savedOnly && visible === 0 && grid) {
+        const catalogueMessage = grid && grid.querySelector(".marketplace-empty-state");
+        if (savedOnly && visible === 0 && grid && !catalogueMessage) {
             if (!emptyState) {
                 emptyState = document.createElement("p");
                 emptyState.className = "marketplace-saved-empty";
