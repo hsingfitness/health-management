@@ -45,3 +45,26 @@ test("language switcher uses disclosure semantics and keeps hidden links out of 
   assert.match(css, /\.language-menu\s*\{[\s\S]*?visibility:\s*hidden;/);
   assert.match(css, /\.language-menu\.is-open\s*\{[\s\S]*?visibility:\s*visible;/);
 });
+
+
+test("language options are action buttons and return focus to the disclosure toggle", () => {
+  const root = path.join(__dirname, "..");
+  const script = fs.readFileSync(path.join(root, "js/i18n.js"), "utf8");
+  const css = fs.readFileSync(path.join(root, "assets/css/style.css"), "utf8");
+  assert.match(script, /document\.createElement\("button"\)[\s\S]*?item\.type = "button"/);
+  assert.match(script, /querySelectorAll\("button\[data-lang\]"\)/);
+  assert.match(script, /setAttribute\("aria-pressed", active \? "true" : "false"\)/);
+  assert.match(script, /setLanguage\(lang\.code\);\s*closeMenu\(\);\s*toggleBtn\.focus\(\);/);
+  assert.match(css, /\.language-menu button\s*\{[\s\S]*?width:\s*100%;[\s\S]*?cursor:\s*pointer;/);
+});
+
+
+test("language toggle accessible name is translated in all supported languages", () => {
+  const root = path.join(__dirname, "..");
+  const script = fs.readFileSync(path.join(root, "js/i18n.js"), "utf8");
+  const dictionaries = fs.readFileSync(path.join(root, "js/i18n/translations.js"), "utf8");
+  assert.match(script, /data-i18n-aria-label="a11y\.changeLanguage"/);
+  for (const phrase of ["切换语言", "言語を変更", "언어 변경"]) {
+    assert.ok(dictionaries.includes(phrase), "missing translated language-toggle label: " + phrase);
+  }
+});

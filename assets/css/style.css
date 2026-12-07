@@ -468,8 +468,13 @@ nav a.active{
 
 
 
-.language-menu a{
+.language-menu button{
 
+    width:100%;
+    border:0;
+    background:transparent;
+    text-align:left;
+    cursor:pointer;
     display:flex;
 
     align-items:center;
@@ -488,7 +493,7 @@ nav a.active{
 
 
 
-.language-menu a:hover{
+.language-menu button:hover{
 
     background:#F5FAF8;
 
@@ -496,7 +501,7 @@ nav a.active{
 
 
 
-.language-menu a .lang-check{
+.language-menu button .lang-check{
 
     opacity:0;
 
@@ -508,7 +513,7 @@ nav a.active{
 
 
 
-.language-menu a.is-active{
+.language-menu button.is-active{
 
     background:#EAF8F4;
 
@@ -520,7 +525,7 @@ nav a.active{
 
 
 
-.language-menu a.is-active .lang-check{
+.language-menu button.is-active .lang-check{
 
     opacity:1;
 
