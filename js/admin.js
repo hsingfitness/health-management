@@ -87,6 +87,19 @@
     };
     let operationsEnvironment = null;
     let operationsRefreshInProgress = false;
+    let operationsLastCheck = null;
+
+    function renderOperationsFreshness() {
+        const updated = document.getElementById("ops-services-updated");
+        if (!updated) return;
+        if (operationsRefreshInProgress) {
+            updated.textContent = adminText("admin.operations.servicesLoading", "Checking service configuration…");
+            return;
+        }
+        if (!operationsLastCheck) return;
+        updated.textContent = adminText(operationsLastCheck.messageKey, operationsLastCheck.fallback) + " " +
+            adminText("admin.operations.lastChecked", "Last checked:") + " " + operationsLastCheck.checkedAt;
+    }
 
     function renderOperationsStatusLabels() {
         const labels = {
@@ -152,22 +165,22 @@
             operationsStatus.rateLimit = config ? config.rate_limit_configured === true : null;
             renderOperationsStatusLabels();
 
-            if (updated) {
-                const complete = results.every((result) => result.status === "fulfilled");
-                const resultMessage = complete
-                    ? adminText("admin.operations.servicesUpdated", "Configuration status checked.")
-                    : adminText("admin.operations.servicesPartial", "Some service checks could not be completed.");
-                const checkedAt = new Date().toLocaleTimeString();
-                updated.textContent = resultMessage + " " +
-                    adminText("admin.operations.lastChecked", "Last checked:") + " " + checkedAt;
-            }
+            const complete = results.every((result) => result.status === "fulfilled");
+            operationsLastCheck = {
+                messageKey: complete ? "admin.operations.servicesUpdated" : "admin.operations.servicesPartial",
+                fallback: complete ? "Configuration status checked." : "Some service checks could not be completed.",
+                checkedAt: new Date().toLocaleTimeString()
+            };
+            renderOperationsFreshness();
         } catch (_) {
             Object.keys(operationsStatus).forEach((key) => { operationsStatus[key] = null; });
             renderOperationsStatusLabels();
-            if (updated) {
-                updated.textContent = adminText("admin.operations.servicesError", "Service configuration could not be checked.") +
-                    " " + adminText("admin.operations.lastChecked", "Last checked:") + " " + new Date().toLocaleTimeString();
-            }
+            operationsLastCheck = {
+                messageKey: "admin.operations.servicesError",
+                fallback: "Service configuration could not be checked.",
+                checkedAt: new Date().toLocaleTimeString()
+            };
+            renderOperationsFreshness();
         } finally {
             operationsRefreshInProgress = false;
             if (refreshButton) {
@@ -177,7 +190,10 @@
         }
     }
 
-    document.addEventListener("hm:languagechange", renderOperationsStatusLabels);
+    document.addEventListener("hm:languagechange", () => {
+        renderOperationsStatusLabels();
+        renderOperationsFreshness();
+    });
 
     function renderOperationsOrderSummary(orders) {
         const counts = {
