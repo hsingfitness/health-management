@@ -36,3 +36,15 @@ test("Marketplace saved filter has Chinese, Japanese and Korean labels", () => {
     assert.ok(translations.includes(value));
   }
 });
+test("Marketplace reports when browser storage cannot persist saved products", () => {
+  assert.ok(script.includes("SAVED_PRODUCT_TEXT.storageUnavailable"));
+  assert.ok(script.includes('status.hidden = persisted'));
+  assert.ok(html.includes('data-saved-status role="status" aria-live="polite" hidden'));
+});
+
+test("Marketplace synchronizes saved products across browser tabs", () => {
+  assert.ok(script.includes('window.addEventListener("storage", handleSavedProductsStorage)'));
+  assert.ok(script.includes("function handleSavedProductsStorage(event)"));
+  assert.ok(script.includes("parseSavedProductIds(event.key === null ? \"[]\" : event.newValue)"));
+  assert.ok(script.includes("updateSavedProductButtons()"));
+});
