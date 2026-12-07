@@ -23,3 +23,9 @@ test("Education progress identifiers are independent of translated heading text"
   assert.ok(script.includes("completedSections.add(progressKey)"));
   assert.ok(script.includes("if (migratedLegacyProgress) saveCompletedSections(completedSections)"));
 });
+test("Education reading progress migrates legacy hashes from every supported language", () => {
+  assert.ok(script.includes('["en", "zh", "ja", "ko"]'));
+  assert.ok(script.includes("const translationKey = heading.dataset.i18n"));
+  assert.ok(script.includes("dictionary[translationKey]"));
+  assert.ok(script.includes("legacyKeys.forEach"));
+});
