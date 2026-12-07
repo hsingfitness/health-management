@@ -21,8 +21,10 @@
   }
 
   function buildEducationIndex() {
+    const existingIndex = mount.querySelector(".education-index");
+    if (existingIndex) existingIndex.remove();
     const headings = Array.from(mount.querySelectorAll("h2, h3")).filter(function (heading) {
-      return !heading.closest(".education-index") && heading.textContent.trim();
+      return heading.textContent.trim();
     });
     if (!headings.length) return;
 
@@ -136,11 +138,15 @@
         });
       }
       mount.innerHTML = content.html;
-      buildEducationIndex();
+      // Let the language engine translate the newly inserted headings before indexing them.
+      window.setTimeout(buildEducationIndex, 0);
     } catch (error) {
       locked(error.message || "Education is temporarily unavailable. Please try again.");
     }
   }
+  document.addEventListener("hm:languagechange", function () {
+    if (mount.querySelector(".education-index")) window.setTimeout(buildEducationIndex, 0);
+  });
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", load);
   else load();
 })();
