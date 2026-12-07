@@ -86,6 +86,20 @@
         rateLimit: null
     };
     let operationsEnvironment = null;
+    let operationsRefreshInProgress = false;
+    let operationsLastCheck = null;
+
+    function renderOperationsFreshness() {
+        const updated = document.getElementById("ops-services-updated");
+        if (!updated) return;
+        if (operationsRefreshInProgress) {
+            updated.textContent = adminText("admin.operations.servicesLoading", "Checking service configuration…");
+            return;
+        }
+        if (!operationsLastCheck) return;
+        updated.textContent = adminText(operationsLastCheck.messageKey, operationsLastCheck.fallback) + " " +
+            adminText("admin.operations.lastChecked", "Last checked:") + " " + operationsLastCheck.checkedAt;
+    }
 
     function renderOperationsStatusLabels() {
         const labels = {
@@ -124,7 +138,15 @@
     }
 
     async function initOperationsOverview() {
+        if (operationsRefreshInProgress) return;
+        operationsRefreshInProgress = true;
         const updated = document.getElementById("ops-services-updated");
+        const refreshButton = document.getElementById("ops-services-refresh-btn");
+        if (refreshButton) {
+            refreshButton.disabled = true;
+            refreshButton.setAttribute("aria-busy", "true");
+        }
+        if (updated) updated.textContent = adminText("admin.operations.servicesLoading", "Checking service configuration…");
         try {
             const results = await Promise.allSettled([
                 authedRequest("/health"),
@@ -143,19 +165,36 @@
             operationsStatus.rateLimit = config ? config.rate_limit_configured === true : null;
             renderOperationsStatusLabels();
 
-            if (updated) {
-                const complete = results.every((result) => result.status === "fulfilled");
-                updated.textContent = complete
-                    ? adminText("admin.operations.servicesUpdated", "Configuration status checked.")
-                    : adminText("admin.operations.servicesPartial", "Some service checks could not be completed.");
-            }
+            const complete = results.every((result) => result.status === "fulfilled");
+            operationsLastCheck = {
+                messageKey: complete ? "admin.operations.servicesUpdated" : "admin.operations.servicesPartial",
+                fallback: complete ? "Configuration status checked." : "Some service checks could not be completed.",
+                checkedAt: new Date().toLocaleTimeString()
+            };
+            renderOperationsFreshness();
         } catch (_) {
             Object.keys(operationsStatus).forEach((key) => { operationsStatus[key] = null; });
             renderOperationsStatusLabels();
-            if (updated) updated.textContent = adminText("admin.operations.servicesError", "Service configuration could not be checked.");
+            operationsLastCheck = {
+                messageKey: "admin.operations.servicesError",
+                fallback: "Service configuration could not be checked.",
+                checkedAt: new Date().toLocaleTimeString()
+            };
+            renderOperationsFreshness();
+        } finally {
+            operationsRefreshInProgress = false;
+            if (refreshButton) {
+                refreshButton.disabled = false;
+                refreshButton.removeAttribute("aria-busy");
+            }
+            renderOperationsFreshness();
         }
-        document.addEventListener("hm:languagechange", renderOperationsStatusLabels);
     }
+
+    document.addEventListener("hm:languagechange", () => {
+        renderOperationsStatusLabels();
+        renderOperationsFreshness();
+    });
 
     function renderOperationsOrderSummary(orders) {
         const counts = {
@@ -215,6 +254,8 @@
         initTabs();
 
         if (isSuperAdmin) {
+            const operationsRefreshButton = document.getElementById("ops-services-refresh-btn");
+            if (operationsRefreshButton) operationsRefreshButton.addEventListener("click", initOperationsOverview);
             await Promise.all([initSecurityStatus(), initOperationsOverview()]);
             document.getElementById("operators-tab-btn").hidden = false;
             document.getElementById("local-health-intake").hidden = false;
