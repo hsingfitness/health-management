@@ -29,7 +29,7 @@
   const LANGUAGE_LOCALES = { en: "en-AU", zh: "zh-CN", ja: "ja-JP", ko: "ko-KR" };
 
   function t(key) {
-    const language = window.HMLang && typeof window.HMLang.getLanguage === "function"
+    const language = window.HMLang && typeof window.HMLang.get === "function"
       ? window.HMLang.get()
       : "en";
     const dictionary = window.I18N && window.I18N[language] ? window.I18N[language] : {};
@@ -89,7 +89,7 @@
     if (!value) return "";
     const date = new Date(value);
     if (Number.isNaN(date.getTime())) return "";
-    const language = window.HMLang && typeof window.HMLang.getLanguage === "function"
+    const language = window.HMLang && typeof window.HMLang.get === "function"
       ? window.HMLang.get()
       : "en";
     return new Intl.DateTimeFormat(LANGUAGE_LOCALES[language] || "en-AU", {
