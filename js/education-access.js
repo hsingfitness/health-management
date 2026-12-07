@@ -20,12 +20,20 @@
     if (messageElement) messageElement.textContent = message;
   }
 
+  function parseCompletedSections(rawValue) {
+    try {
+      const stored = JSON.parse(rawValue || "[]");
+      return new Set(Array.isArray(stored) ? stored.filter(function (id) {
+        return typeof id === "string" && id.length > 0 && id.length <= 120;
+      }) : []);
+    } catch (error) {
+      return new Set();
+    }
+  }
+
   function readCompletedSections() {
     try {
-      const stored = JSON.parse(localStorage.getItem("hm_education_progress_v1_" + slug) || "[]");
-      return new Set(Array.isArray(stored) ? stored.filter(function (id) {
-        return typeof id === "string" && id.length <= 120;
-      }) : []);
+      return parseCompletedSections(localStorage.getItem("hm_education_progress_v1_" + slug));
     } catch (error) {
       return new Set();
     }
@@ -171,7 +179,9 @@
       readCheckbox.addEventListener("change", function () {
         if (readCheckbox.checked) completedSections.add(progressKey);
         else completedSections.delete(progressKey);
-        saveCompletedSections(completedSections);
+        const persisted = saveCompletedSections(completedSections);
+        storageNotice.hidden = persisted;
+        storageNotice.textContent = persisted ? "" : storageUnavailableText();
         updateProgress();
       });
       const readLabelText = document.createElement("span");
@@ -181,7 +191,7 @@
       readLabel.appendChild(readLabelText);
       item.appendChild(readLabel);
       list.appendChild(item);
-      entries.push({ item: item, searchText: labelText.toLocaleLowerCase(), checkbox: readCheckbox });
+      entries.push({ item: item, searchText: labelText.toLocaleLowerCase(), checkbox: readCheckbox, progressKey: progressKey });
     });
 
     if (!entries.length) return;
@@ -192,6 +202,26 @@
     progressSummary.className = "education-progress-summary";
     progressSummary.setAttribute("role", "status");
     progressSummary.setAttribute("aria-live", "polite");
+
+    const storageNotice = document.createElement("span");
+    storageNotice.className = "education-progress-storage-notice";
+    storageNotice.hidden = true;
+
+    function storageUnavailableText() {
+      let language = "en";
+      try {
+        language = localStorage.getItem("hm_lang") || "en";
+      } catch (error) {
+        language = "en";
+      }
+      const messages = {
+        en: "Browser storage is unavailable. Reading progress may not remain after you leave or refresh this page.",
+        zh: "浏览器存储不可用。离开或刷新页面后，阅读进度可能无法保留。",
+        ja: "ブラウザーのストレージを利用できません。ページを離れるか再読み込みすると、読書の進捗が保持されない場合があります。",
+        ko: "브라우저 저장소를 사용할 수 없습니다. 페이지를 떠나거나 새로고침하면 읽기 진행 상황이 유지되지 않을 수 있습니다."
+      };
+      return messages[language] || messages.en;
+    }
 
     const progressLabel = document.createElement("span");
     progressLabel.dataset.i18n = "education.progress.summary";
@@ -213,6 +243,20 @@
     updateProgress();
     progressSummary.appendChild(progressLabel);
     progressSummary.appendChild(progressCount);
+    progressSummary.appendChild(storageNotice);
+
+    window.addEventListener("storage", function (event) {
+      const storageKey = "hm_education_progress_v1_" + slug;
+      if (event.key !== storageKey && event.key !== null) return;
+      completedSections.clear();
+      parseCompletedSections(event.key === null ? "[]" : event.newValue).forEach(function (id) {
+        completedSections.add(id);
+      });
+      entries.forEach(function (entry) {
+        entry.checkbox.checked = completedSections.has(entry.progressKey);
+      });
+      updateProgress();
+    });
 
     const empty = document.createElement("p");
     empty.hidden = true;
