@@ -425,6 +425,7 @@ DEFAULT_CATEGORIES = [
     dict(id="bone-joint", name="Bone & Joint", icon="🦴", sort_order=7),
     dict(id="weight-management", name="Weight Management", icon="⚖", sort_order=8),
     dict(id="healthy-foods", name="Healthy foods", icon="🥗", sort_order=9),
+    dict(id="healthy-kids-world", name="Healthy Kids World", icon="🧒", sort_order=10),
 ]
 
 # One-time re-categorization: the marketplace used to be organized by
