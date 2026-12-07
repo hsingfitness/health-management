@@ -199,7 +199,7 @@ def _plan_checkout(payload: CheckoutRequest, current_user: User | None):
 def _require_account_for_digital_checkout(checkout: dict, current_user: User | None) -> None:
     """Digital content must be attached to an account so the buyer can unlock it later."""
     has_digital_content = any(
-        (item or {}).get("content_type") == "digital_text"
+        str((item or {}).get("content_type") or "").startswith("digital_")
         for item in checkout.get("order_items", [])
     )
     if has_digital_content and current_user is None:
@@ -243,7 +243,7 @@ def _marketplace_checkout(payload: CheckoutRequest, db: Session):
             raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail=f"Stripe Price ID is not configured for product: {product_id}")
         _verify_marketplace_price(product)
         unit_price = float(product.price)
-        if product.content_type != "digital_text":
+        if not str(product.content_type or "").startswith("digital_"):
             requires_shipping = True
         order_items.append({
             "id": product.id,
@@ -377,7 +377,9 @@ def _session_matches_order(order: Order, session: dict) -> bool:
 
 
 def _finalize_order(order: Order, db: Session, session: dict | None = None) -> None:
-    if order.status == "paid":
+    # Refund/dispute states are terminal for entitlement purposes. A replayed
+    # Checkout completion event must never restore access after a refund.
+    if order.status in {"paid", "refunded", "disputed"}:
         return
     order.status = "paid"
     if session:
@@ -412,7 +414,7 @@ def verify_order(order_id: str, request: Request, db: Session = Depends(get_db),
     if not order or not (owns_order or has_token):
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Order not found.")
 
-    if order.status != "paid" and order.stripe_session_id and settings.STRIPE_SECRET_KEY:
+    if order.status not in {"paid", "refunded", "disputed"} and order.stripe_session_id and settings.STRIPE_SECRET_KEY:
         stripe.api_key = settings.STRIPE_SECRET_KEY
         try:
             session = stripe.checkout.Session.retrieve(order.stripe_session_id)
@@ -454,6 +456,24 @@ def _handle_checkout_session_event(event: dict, db: Session) -> None:
         db.commit()
 
 
+def _handle_charge_refunded_event(event: dict, db: Session) -> None:
+    """Revoke digital access after Stripe confirms a full charge refund."""
+    if event.get("type") != "charge.refunded":
+        return
+    charge = event.get("data", {}).get("object", {})
+    if not charge.get("refunded"):
+        return
+    payment_intent = charge.get("payment_intent")
+    if isinstance(payment_intent, dict):
+        payment_intent = payment_intent.get("id")
+    if not isinstance(payment_intent, str) or not payment_intent:
+        return
+    order = db.query(Order).filter(Order.stripe_payment_intent_id == payment_intent).first()
+    if order and order.status != "refunded":
+        order.status = "refunded"
+        db.commit()
+
+
 @router.post("/webhook")
 async def stripe_webhook(request: Request, db: Session = Depends(get_db)):
     if not settings.STRIPE_WEBHOOK_SECRET:
@@ -465,6 +485,7 @@ async def stripe_webhook(request: Request, db: Session = Depends(get_db)):
     except (ValueError, stripe.error.SignatureVerificationError):
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid webhook signature.")
     _handle_checkout_session_event(event, db)
+    _handle_charge_refunded_event(event, db)
     handle_education_event(event, db)
     return {"received": True}
 
