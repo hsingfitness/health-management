@@ -125,6 +125,7 @@
     const entries = [];
     const completedSections = readCompletedSections();
     const titleOccurrences = new Map();
+    let migratedLegacyProgress = false;
 
     headings.forEach(function (heading, position) {
       const labelText = heading.textContent.replace(/\s+/g, " ").trim();
@@ -139,17 +140,16 @@
         heading.id = candidate;
         usedIds.add(candidate);
       }
-      // Prefer authored IDs. For legacy headings with generated positional anchors,
-      // use a stable title fingerprint so unrelated insertions/reordering do not shift progress.
+      // Authored IDs are preferred. Generated anchors are position-based and therefore
+      // remain identical when the same course is opened in different interface languages.
       const generatedAnchor = /^education-section-\d+(?:-\d+)?$/.test(heading.id);
       const normalizedTitle = labelText.normalize("NFKC").trim().toLocaleLowerCase();
       const occurrence = (titleOccurrences.get(normalizedTitle) || 0) + 1;
       titleOccurrences.set(normalizedTitle, occurrence);
       let progressKey = heading.dataset.educationProgressKey;
       if (!progressKey) {
-        if (!generatedAnchor && heading.id) {
-          progressKey = "id:" + heading.id;
-        } else {
+        progressKey = "id:" + heading.id;
+        if (generatedAnchor) {
           let firstHash = 2166136261;
           let secondHash = 2246822519;
           for (let i = 0; i < normalizedTitle.length; i += 1) {
@@ -157,8 +157,13 @@
             firstHash = Math.imul(firstHash ^ code, 16777619);
             secondHash = Math.imul(secondHash ^ code, 3266489917);
           }
-          progressKey = "title:" + (firstHash >>> 0).toString(36) + "-" + (secondHash >>> 0).toString(36);
-          if (occurrence > 1) progressKey += ":" + occurrence;
+          let legacyKey = "title:" + (firstHash >>> 0).toString(36) + "-" + (secondHash >>> 0).toString(36);
+          if (occurrence > 1) legacyKey += ":" + occurrence;
+          if (completedSections.has(legacyKey)) {
+            completedSections.delete(legacyKey);
+            completedSections.add(progressKey);
+            migratedLegacyProgress = true;
+          }
         }
         heading.dataset.educationProgressKey = progressKey;
       }
@@ -195,6 +200,7 @@
     });
 
     if (!entries.length) return;
+    if (migratedLegacyProgress) saveCompletedSections(completedSections);
     nav.appendChild(list);
 
     // Persist only section IDs in this browser; no account, health, or server data is involved.
