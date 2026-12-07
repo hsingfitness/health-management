@@ -33,3 +33,15 @@ test("Education dropdown section links have matching anchor targets", () => {
     assert.ok(html.includes('id="' + id + '"'), "missing Education section anchor: " + id);
   }
 });
+
+
+test("language switcher uses disclosure semantics and keeps hidden links out of keyboard navigation", () => {
+  const root = path.join(__dirname, "..");
+  const script = fs.readFileSync(path.join(root, "js/i18n.js"), "utf8");
+  const css = fs.readFileSync(path.join(root, "assets/css/style.css"), "utf8");
+  assert.match(script, /id="lang-toggle" aria-controls="lang-menu" aria-expanded="false"/);
+  assert.doesNotMatch(script, /role="menu"|setAttribute\("role", "menuitem"\)/);
+  assert.match(script, /e\.key === "Escape" && menuEl && menuEl\.classList\.contains\("is-open"\)[\s\S]*?closeMenu\(\);\s*toggleBtn\.focus\(\);/);
+  assert.match(css, /\.language-menu\s*\{[\s\S]*?visibility:\s*hidden;/);
+  assert.match(css, /\.language-menu\.is-open\s*\{[\s\S]*?visibility:\s*visible;/);
+});
