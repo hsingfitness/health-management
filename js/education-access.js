@@ -124,7 +124,7 @@
     const list = document.createElement("ul");
     const entries = [];
     const completedSections = readCompletedSections();
-    const titleOccurrences = new Map();
+    const legacyTitleOccurrences = new Map();
     let migratedLegacyProgress = false;
 
     headings.forEach(function (heading, position) {
@@ -143,27 +143,39 @@
       // Authored IDs are preferred. Generated anchors are position-based and therefore
       // remain identical when the same course is opened in different interface languages.
       const generatedAnchor = /^education-section-\d+(?:-\d+)?$/.test(heading.id);
-      const normalizedTitle = labelText.normalize("NFKC").trim().toLocaleLowerCase();
-      const occurrence = (titleOccurrences.get(normalizedTitle) || 0) + 1;
-      titleOccurrences.set(normalizedTitle, occurrence);
       let progressKey = heading.dataset.educationProgressKey;
       if (!progressKey) {
         progressKey = "id:" + heading.id;
         if (generatedAnchor) {
-          let firstHash = 2166136261;
-          let secondHash = 2246822519;
-          for (let i = 0; i < normalizedTitle.length; i += 1) {
-            const code = normalizedTitle.charCodeAt(i);
-            firstHash = Math.imul(firstHash ^ code, 16777619);
-            secondHash = Math.imul(secondHash ^ code, 3266489917);
-          }
-          let legacyKey = "title:" + (firstHash >>> 0).toString(36) + "-" + (secondHash >>> 0).toString(36);
-          if (occurrence > 1) legacyKey += ":" + occurrence;
-          if (completedSections.has(legacyKey)) {
-            completedSections.delete(legacyKey);
-            completedSections.add(progressKey);
-            migratedLegacyProgress = true;
-          }
+          const legacyKeys = [];
+          ["en", "zh", "ja", "ko"].forEach(function (language) {
+            const translationKey = heading.dataset.i18n;
+            const dictionary = window.I18N && window.I18N[language];
+            const translatedTitle = translationKey && dictionary && typeof dictionary[translationKey] === "string"
+              ? dictionary[translationKey]
+              : (heading.dataset.i18nOriginal || labelText);
+            const normalizedTitle = translatedTitle.normalize("NFKC").trim().toLocaleLowerCase();
+            const occurrenceKey = language + ":" + normalizedTitle;
+            const occurrence = (legacyTitleOccurrences.get(occurrenceKey) || 0) + 1;
+            legacyTitleOccurrences.set(occurrenceKey, occurrence);
+            let firstHash = 2166136261;
+            let secondHash = 2246822519;
+            for (let i = 0; i < normalizedTitle.length; i += 1) {
+              const code = normalizedTitle.charCodeAt(i);
+              firstHash = Math.imul(firstHash ^ code, 16777619);
+              secondHash = Math.imul(secondHash ^ code, 3266489917);
+            }
+            let legacyKey = "title:" + (firstHash >>> 0).toString(36) + "-" + (secondHash >>> 0).toString(36);
+            if (occurrence > 1) legacyKey += ":" + occurrence;
+            legacyKeys.push(legacyKey);
+          });
+          legacyKeys.forEach(function (legacyKey) {
+            if (completedSections.has(legacyKey)) {
+              completedSections.delete(legacyKey);
+              completedSections.add(progressKey);
+              migratedLegacyProgress = true;
+            }
+          });
         }
         heading.dataset.educationProgressKey = progressKey;
       }
