@@ -279,6 +279,7 @@ test("contact page uses a single semantic level-one page heading", () => {
 
 
 
+
 test("public pages have one main heading, descriptive image alternatives and working local links", () => {
  const pages = [
   "404.html",
@@ -293,11 +294,11 @@ test("public pages have one main heading, descriptive image alternatives and wor
  ];
  for (const page of pages) {
   const html = fs.readFileSync(path.join(ROOT, page), "utf8");
-  assert.equal((html.match(/<h1\\b/gi) || []).length, 1, page + " must have exactly one H1");
-  for (const image of html.matchAll(/<img\\b([^>]*)>/gi)) {
-   assert.match(image[1], /\\balt\\s*=\\s*["'][^"']*["']/, page + " images must declare alternative text");
+  assert.equal((html.match(/<h1\b/gi) || []).length, 1, page + " must have exactly one H1");
+  for (const image of html.matchAll(/<img\b([^>]*)>/gi)) {
+   assert.match(image[1], /\balt\s*=\s*["'][^"']*["']/, page + " images must declare alternative text");
   }
-  for (const link of html.matchAll(/\\bhref\\s*=\\s*["']([^"']+)["']/gi)) {
+  for (const link of html.matchAll(/\bhref\s*=\s*["']([^"']+)["']/gi)) {
    const href = link[1].trim();
    if (!href || href.startsWith("#") || /^(?:https?:|mailto:|tel:|javascript:|data:)/i.test(href)) continue;
    const local = href.split("#")[0].split("?")[0];
