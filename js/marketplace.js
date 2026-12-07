@@ -384,10 +384,13 @@
         const savedFilter = document.querySelector("[data-saved-filter]");
         const savedOnly = !!savedFilter && savedFilter.getAttribute("aria-pressed") === "true";
 
+        const searchInput = document.querySelector("[data-product-search]");
+        const searchTerm = searchInput ? searchInput.value.trim().toLocaleLowerCase() : "";
         cards.forEach((card) => {
             const matchesCategory = category === "all" || card.dataset.category === category;
             const matchesSaved = !savedOnly || savedProductIds.has(card.dataset.productId);
-            const match = matchesCategory && matchesSaved;
+            const matchesSearch = !searchTerm || card.textContent.toLocaleLowerCase().includes(searchTerm);
+            const match = matchesCategory && matchesSaved && matchesSearch;
             card.style.display = match ? "" : "none";
             if (match) visible++;
         });
@@ -395,7 +398,7 @@
         const grid = document.querySelector(".product-grid");
         let emptyState = grid && grid.querySelector(".marketplace-saved-empty");
         const catalogueMessage = grid && grid.querySelector(".marketplace-empty-state");
-        if (savedOnly && visible === 0 && grid && !catalogueMessage) {
+        if (visible === 0 && grid && !catalogueMessage && (savedOnly || searchTerm)) {
             if (!emptyState) {
                 emptyState = document.createElement("p");
                 emptyState.className = "marketplace-saved-empty";
@@ -404,7 +407,9 @@
                 grid.appendChild(emptyState);
             }
             const lang = currentLang();
-            const message = savedProductIds.size > 0 ? SAVED_PRODUCT_TEXT.noMatches : SAVED_PRODUCT_TEXT.empty;
+            const message = savedOnly
+                ? (savedProductIds.size > 0 ? SAVED_PRODUCT_TEXT.noMatches : SAVED_PRODUCT_TEXT.empty)
+                : SEARCH_TEXT.noMatches;
             emptyState.textContent = message[lang] || message.en;
         } else if (emptyState) {
             emptyState.remove();
@@ -412,6 +417,15 @@
 
         updateItemCount(visible);
     }
+
+    const SEARCH_TEXT = {
+        noMatches: {
+            en: "No products match your search. Try another keyword.",
+            zh: "没有符合搜索条件的商品，请尝试其他关键词。",
+            ja: "検索に一致する商品はありません。別のキーワードをお試しください。",
+            ko: "검색어와 일치하는 상품이 없습니다. 다른 키워드를 입력해 보세요."
+        }
+    };
 
     const CATEGORY_NAME_TEXT = {
         all: { zh: "全部商品", ja: "すべての商品", ko: "전체 상품" },
@@ -486,6 +500,12 @@
     function wireCategoryFilters() {
         const pills = document.querySelectorAll(".category-pill");
         if (!pills.length) return;
+
+        const searchInput = document.querySelector("[data-product-search]");
+        if (searchInput && !searchInput._filterBound) {
+            searchInput._filterBound = true;
+            searchInput.addEventListener("input", applyCategoryFilter);
+        }
 
         pills.forEach((pill) => {
             if (pill._filterBound) return;
