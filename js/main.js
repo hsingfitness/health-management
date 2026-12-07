@@ -197,7 +197,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
         mainNav.querySelectorAll("a").forEach(function (link) {
             link.addEventListener("click", function () {
-                // Keep the menu open while users move through menu levels.
+                // Keep the mobile navigation open while the user moves through menu levels.
                 if (link.matches("nav .dropdown > a") ||
                     (link.parentElement && (link.parentElement.classList.contains("education-menu-category") || link.parentElement.classList.contains("education-submenu-category")))) {
                     return;
