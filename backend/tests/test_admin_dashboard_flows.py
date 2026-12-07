@@ -14,6 +14,7 @@ from fastapi.testclient import TestClient
 
 from app.database import Base, SessionLocal, engine
 from app.main import app
+from app.config import settings
 from app.routers import reports as reports_router
 from sqlalchemy import inspect
 
@@ -1678,3 +1679,32 @@ def test_delivery_tracking_url_requires_absolute_https_without_credentials():
         except ValueError:
             continue
         raise AssertionError(f"Invalid tracking URL was accepted: {invalid_url}")
+
+
+def test_integration_status_reports_effective_environment_only_to_super_admin(monkeypatch):
+    reset_db()
+    monkeypatch.setattr(settings, "APP_ENV", "development")
+    with SessionLocal() as db:
+        admin = create_admin(db, email="environment-admin@example.com")
+        operator = create_admin(
+            db,
+            name="Environment Operator",
+            email="environment-operator@example.com",
+            role="operator",
+            permissions={"manage_orders": True},
+        )
+        admin_headers = auth_headers(admin.id)
+        operator_headers = auth_headers(operator.id)
+
+    response = client.get("/api/status", headers=admin_headers)
+    assert response.status_code == 200
+    assert response.json()["app_environment"] == "development"
+    assert set(response.json()) == {
+        "app_environment",
+        "database",
+        "stripe_configured",
+        "stripe_webhook_configured",
+        "gmail_configured",
+        "rate_limit_configured",
+    }
+    assert client.get("/api/status", headers=operator_headers).status_code == 403
