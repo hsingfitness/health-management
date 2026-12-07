@@ -28,19 +28,21 @@ document.addEventListener("DOMContentLoaded", function () {
             educationMegaMenu.insertBefore(learningResourcesLink, educationMegaMenu.firstChild);
         }
 
-        // Keep the children's learning brand available from every Education dropdown.
-        if (!educationMegaMenu.querySelector(".education-kids-world-link")) {
-            const kidsWorldLink = document.createElement("a");
-            kidsWorldLink.className = "education-kids-world-link";
+        // Reuse an existing Healthy Kids World link or create it once.
+        let kidsWorldLink = educationMegaMenu.querySelector(".education-kids-world-link") ||
+            educationMegaMenu.querySelector('a[href$="healthy-kids-world.html"]');
+        if (!kidsWorldLink) {
+            kidsWorldLink = document.createElement("a");
             kidsWorldLink.href = currentPath.includes("/fitness/")
                 ? "../healthy-kids-world.html"
                 : "healthy-kids-world.html";
             kidsWorldLink.textContent = "Healthy Kids World";
-            if (currentPage === "healthy-kids-world.html") {
-                kidsWorldLink.classList.add("active");
-                kidsWorldLink.setAttribute("aria-current", "page");
-            }
             educationMegaMenu.appendChild(kidsWorldLink);
+        }
+        kidsWorldLink.classList.add("education-kids-world-link");
+        if (currentPage === "healthy-kids-world.html") {
+            kidsWorldLink.classList.add("active");
+            kidsWorldLink.setAttribute("aria-current", "page");
         }
 
         // Nest the five health-learning subjects under Healthy Kids World.
