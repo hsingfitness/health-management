@@ -63,7 +63,8 @@ async def add_security_headers(request, call_next):
 
 app.include_router(auth.router, prefix="/api")
 app.include_router(payments.router, prefix="/api")
-app.include_router(education.router, prefix="/api")\napp.include_router(digital.router, prefix="/api")
+app.include_router(education.router, prefix="/api")
+app.include_router(digital.router, prefix="/api")
 app.include_router(reports.router, prefix="/api")
 app.include_router(products.router, prefix="/api")
 app.include_router(categories.router, prefix="/api")
