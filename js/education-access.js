@@ -116,6 +116,7 @@
     const list = document.createElement("ul");
     const entries = [];
     const completedSections = readCompletedSections();
+    const titleOccurrences = new Map();
 
     headings.forEach(function (heading, position) {
       const labelText = heading.textContent.replace(/\s+/g, " ").trim();
@@ -130,6 +131,30 @@
         heading.id = candidate;
         usedIds.add(candidate);
       }
+      // Prefer authored IDs. For legacy headings with generated positional anchors,
+      // use a stable title fingerprint so unrelated insertions/reordering do not shift progress.
+      const generatedAnchor = /^education-section-\d+(?:-\d+)?$/.test(heading.id);
+      const normalizedTitle = labelText.normalize("NFKC").trim().toLocaleLowerCase();
+      const occurrence = (titleOccurrences.get(normalizedTitle) || 0) + 1;
+      titleOccurrences.set(normalizedTitle, occurrence);
+      let progressKey = heading.dataset.educationProgressKey;
+      if (!progressKey) {
+        if (!generatedAnchor && heading.id) {
+          progressKey = "id:" + heading.id;
+        } else {
+          let firstHash = 2166136261;
+          let secondHash = 2246822519;
+          for (let i = 0; i < normalizedTitle.length; i += 1) {
+            const code = normalizedTitle.charCodeAt(i);
+            firstHash = Math.imul(firstHash ^ code, 16777619);
+            secondHash = Math.imul(secondHash ^ code, 3266489917);
+          }
+          progressKey = "title:" + (firstHash >>> 0).toString(36) + "-" + (secondHash >>> 0).toString(36);
+          if (occurrence > 1) progressKey += ":" + occurrence;
+        }
+        heading.dataset.educationProgressKey = progressKey;
+      }
+
       const item = document.createElement("li");
       const link = document.createElement("a");
       link.href = "#" + heading.id;
@@ -142,10 +167,10 @@
       const readCheckbox = document.createElement("input");
       readCheckbox.type = "checkbox";
       readCheckbox.id = readLabel.htmlFor;
-      readCheckbox.checked = completedSections.has(heading.id);
+      readCheckbox.checked = completedSections.has(progressKey);
       readCheckbox.addEventListener("change", function () {
-        if (readCheckbox.checked) completedSections.add(heading.id);
-        else completedSections.delete(heading.id);
+        if (readCheckbox.checked) completedSections.add(progressKey);
+        else completedSections.delete(progressKey);
         saveCompletedSections(completedSections);
         updateProgress();
       });
