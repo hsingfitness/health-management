@@ -11,6 +11,8 @@ def make_membership(status="active", end=None, risk_flag=False):
         status=status,
         current_period_end=end if end is not None else datetime.now(timezone.utc) + timedelta(days=1),
         risk_flag=risk_flag,
+        cancel_at_period_end=False,
+        stripe_customer_id=None,
     )
 
 
