@@ -308,3 +308,13 @@
 @media (max-width: 760px) {
   .marketplace-search { width: 100%; margin-bottom: 10px; }
 }
+.saved-products-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.35em;
+  margin-left: 3px;
+  color: inherit;
+  font-size: .82em;
+  font-variant-numeric: tabular-nums;
+}
