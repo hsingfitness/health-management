@@ -178,7 +178,7 @@
       const occurrenceKey = parentSignature + ">" + titleIdentity;
       const identityOccurrence = (stableIdentityOccurrences.get(occurrenceKey) || 0) + 1;
       stableIdentityOccurrences.set(occurrenceKey, identityOccurrence);
-      const stableSignature = occurrenceKey + "#" + identityOccurrence;
+      const stableSignature = generatedAnchor ? occurrenceKey + "#" + identityOccurrence : "id:" + heading.id;
       const legacyKeys = [];
       ["en", "zh", "ja", "ko"].forEach(function (language) {
         const dictionary = window.I18N && window.I18N[language];
