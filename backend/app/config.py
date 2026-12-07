@@ -27,7 +27,11 @@ class Settings:
         self.FRONTEND_ORIGINS = os.getenv("FRONTEND_ORIGINS", "*")
         # Full public site URL, including a GitHub Pages repository subpath.
         # Keep this separate from FRONTEND_ORIGINS, which must contain origins only.
-        self.FRONTEND_BASE_URL = os.getenv("FRONTEND_BASE_URL", "").strip()\n\n        # Server-only credentials for signing short-lived URLs to private learning files.\n        self.SUPABASE_URL = os.getenv("SUPABASE_URL", "https://fcmjcwiqsgffkuuobamd.supabase.co").strip()\n        self.SUPABASE_SECRET_KEY = (os.getenv("SUPABASE_SECRET_KEY") or os.getenv("SUPABASE_SERVICE_ROLE_KEY") or "").strip()
+        self.FRONTEND_BASE_URL = os.getenv("FRONTEND_BASE_URL", "").strip()
+
+        # Server-only credentials for signing short-lived URLs to private learning files.
+        self.SUPABASE_URL = os.getenv("SUPABASE_URL", "https://fcmjcwiqsgffkuuobamd.supabase.co").strip()
+        self.SUPABASE_SECRET_KEY = (os.getenv("SUPABASE_SECRET_KEY") or os.getenv("SUPABASE_SERVICE_ROLE_KEY") or "").strip()
 
         # Shared Redis/Valkey store for distributed public-endpoint rate limits.
         self.RATE_LIMIT_REDIS_URL = os.getenv("RATE_LIMIT_REDIS_URL", "").strip()
