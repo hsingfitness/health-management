@@ -62,7 +62,7 @@
     }));
 
     headings.forEach(function (heading, position) {
-      const labelText = heading.textContent.replace(/\\s+/g, " ").trim();
+      const labelText = heading.textContent.replace(/\s+/g, " ").trim();
       if (!labelText) return;
       if (!heading.id) {
         let candidate = "education-section-" + (position + 1);
