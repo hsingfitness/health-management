@@ -17,7 +17,7 @@ from types import SimpleNamespace
 from app.config import settings
 from app.database import Base, SessionLocal, engine
 from app.main import app
-from app.models import Product, Supplier, SupplierOffer, SupplierProduct, User
+from app.models import DigitalAsset, Product, Supplier, SupplierOffer, SupplierProduct, User
 from app.security import create_access_token, hash_password
 
 client = TestClient(app)
@@ -265,3 +265,70 @@ def test_stripe_price_sync_skips_unreviewed_physical_products(monkeypatch):
         assert product.stripe_price_id is None
         assert product.is_active is False
     assert client.get("/api/products").json() == []
+
+
+
+def test_digital_video_and_pdf_products_can_be_published_without_supplier_records(monkeypatch):
+    Base.metadata.drop_all(bind=engine)
+    Base.metadata.create_all(bind=engine)
+    headers = create_admin_headers()
+    monkeypatch.setattr(settings, "STRIPE_SECRET_KEY", "sk_test_placeholder")
+    monkeypatch.setattr(settings, "STRIPE_WEBHOOK_SECRET", "whsec_test_placeholder")
+
+    for product_id, content_type in [
+        ("hkw-handwashing-video", "digital_video"),
+        ("hkw-handwashing-workbook", "digital_pdf"),
+        ("hkw-complete-pack", "digital_bundle"),
+    ]:
+        created = client.post(
+            "/api/admin/products",
+            headers=headers,
+            json={
+                "id": product_id,
+                "name_i18n": {"en": product_id.replace("-", " ").title()},
+                "description_i18n": {"en": "Healthy Kids World digital learning resource."},
+                "price": 12.00,
+                "category": "healthy-kids-world",
+                "content_type": content_type,
+            },
+        )
+        assert created.status_code == 201
+        blocked = client.put(
+            f"/api/admin/products/{product_id}",
+            headers=headers,
+            json={"is_active": True, "stripe_price_id": f"price_test_{product_id}"},
+        )
+        assert blocked.status_code == 400
+        assert "Upload at least one active" in blocked.json()["detail"]
+
+        asset_types = {
+            "digital_video": ["video"],
+            "digital_pdf": ["pdf"],
+            "digital_bundle": ["video", "pdf"],
+        }[content_type]
+        with SessionLocal() as db:
+            for asset_type in asset_types:
+                extension = "mp4" if asset_type == "video" else "pdf"
+                db.add(DigitalAsset(
+                    product_id=product_id,
+                    asset_type=asset_type,
+                    title=f"{product_id} {asset_type}",
+                    storage_path=f"{product_id}/{asset_type}.{extension}",
+                    file_name=f"{asset_type}.{extension}",
+                ))
+            db.commit()
+
+        activated = client.put(
+            f"/api/admin/products/{product_id}",
+            headers=headers,
+            json={"is_active": True, "stripe_price_id": f"price_test_{product_id}"},
+        )
+        assert activated.status_code == 200
+        assert activated.json()["content_type"] == content_type
+
+    public_products = client.get("/api/products").json()
+    assert {product["id"] for product in public_products} == {
+        "hkw-handwashing-video",
+        "hkw-handwashing-workbook",
+        "hkw-complete-pack",
+    }

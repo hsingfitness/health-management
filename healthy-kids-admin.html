@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Learning Asset Manager | Health Management</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/site-visual-layer.css">
+  <link rel="stylesheet" href="assets/css/site-wide-refresh.css">
+  <link rel="stylesheet" href="assets/css/accessibility-navigation.css">
+  <style>
+    .hkw-admin-hero{padding:2.8rem 0;background:linear-gradient(135deg,#e8f7f2,#f2f7ff)}
+    .hkw-admin-wrap{max-width:850px;padding:2rem 0 4rem}
+    .hkw-admin-panel{background:#fff;border:1px solid #dce9e5;border-radius:18px;padding:clamp(1.2rem,4vw,2rem);box-shadow:0 8px 24px rgba(18,55,48,.05)}
+    .hkw-admin-form{display:grid;gap:1rem}
+    .hkw-admin-form label{display:grid;gap:.4rem;font-weight:700}
+    .hkw-admin-form input,.hkw-admin-form select,.hkw-admin-form textarea{width:100%;border:1px solid #cbded8;border-radius:9px;padding:.75rem;font:inherit}
+    .hkw-admin-form textarea{min-height:90px}
+    .hkw-admin-form button{border:0;border-radius:999px;background:#087f70;color:white;padding:.8rem 1.2rem;font-weight:800;cursor:pointer}
+    .hkw-admin-form button:disabled{opacity:.6;cursor:wait}
+    .hkw-admin-message{padding:.9rem 1rem;background:#f1f6f4;border-radius:10px;line-height:1.6;margin:1rem 0}
+    .hkw-admin-help{font-size:.9rem;line-height:1.65;color:#52615d}
+  </style>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<header>
+  <div class="container nav-container">
+    <a href="index.html" class="brand"><span class="brand-logo">✚</span><span class="brand-name">Health Management</span></a>
+    <button type="button" class="nav-toggle" aria-label="Toggle navigation menu" aria-expanded="false"><span></span><span></span><span></span></button>
+    <div class="nav-right">
+      <nav><ul><li><a href="index.html">Home</a></li><li><a href="marketplace.html">Marketplace</a></li><li><a href="education.html">Education</a></li><li><a href="healthy-kids-world.html">Healthy Kids World</a></li></ul></nav>
+      <div class="nav-actions"><span id="nav-auth-slot"><a href="login.html" class="btn-login">Log In</a></span></div>
+    </div>
+  </div>
+</header>
+<main id="main-content" tabindex="-1">
+  <section class="hkw-admin-hero"><div class="container"><p>Healthy Kids World</p><h1>Learning Asset Manager</h1><p>Upload a PDF or video to private storage and attach it to a digital product.</p></div></section>
+  <section class="container hkw-admin-wrap">
+    <div class="hkw-admin-panel">
+      <p id="hkw-admin-status" class="hkw-admin-message" role="status" aria-live="polite">Checking administrator access…</p>
+      <form id="hkw-upload-form" class="hkw-admin-form" hidden>
+        <label>Digital product
+          <select id="hkw-product" required><option value="">Loading products…</option></select>
+        </label>
+        <label>Resource type
+          <select id="hkw-type" required><option value="video">Animation video</option><option value="pdf">PDF resource</option></select>
+        </label>
+        <label>Resource title
+          <input id="hkw-title" type="text" maxlength="200" required placeholder="e.g. Handwashing Adventure">
+        </label>
+        <label>Description
+          <textarea id="hkw-description" maxlength="1000" placeholder="Optional description"></textarea>
+        </label>
+        <label>Choose file
+          <input id="hkw-file" type="file" accept=".pdf,.mp4,.webm,.mov" required>
+        </label>
+        <p class="hkw-admin-help">Private bucket limit: 500 MB per file. Large videos use resumable uploads. Accepted formats: PDF, MP4, WebM and MOV. The temporary upload token does not make the file public.</p>
+        <button id="hkw-submit" type="submit">Upload and register resource</button>
+      </form>
+    </div>
+  </section>
+</main>
+<footer><div class="container"><p>© 2026 Health Management. All Rights Reserved.</p></div></footer>
+<script src="https://cdn.jsdelivr.net/npm/tus-js-client@4.3.1/dist/tus.min.js"></script>
+<script src="js/auth.js"></script><script src="js/main.js"></script><script src="js/healthy-kids-admin.js"></script>
+</body>
+</html>

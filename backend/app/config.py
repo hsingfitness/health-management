@@ -29,6 +29,10 @@ class Settings:
         # Keep this separate from FRONTEND_ORIGINS, which must contain origins only.
         self.FRONTEND_BASE_URL = os.getenv("FRONTEND_BASE_URL", "").strip()
 
+        # Server-only credentials for signing short-lived URLs to private learning files.
+        self.SUPABASE_URL = os.getenv("SUPABASE_URL", "https://fcmjcwiqsgffkuuobamd.supabase.co").strip()
+        self.SUPABASE_SECRET_KEY = (os.getenv("SUPABASE_SECRET_KEY") or os.getenv("SUPABASE_SERVICE_ROLE_KEY") or "").strip()
+
         # Shared Redis/Valkey store for distributed public-endpoint rate limits.
         self.RATE_LIMIT_REDIS_URL = os.getenv("RATE_LIMIT_REDIS_URL", "").strip()
 

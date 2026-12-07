@@ -152,25 +152,24 @@ test("every SVG illustration translation key exists in all supported languages",
     }
 });
 
-test("Education dropdown shows five direct subjects and Fitness opens three right-side choices", () => {
- const pages = ["education.html","index.html","marketplace.html","contact.html","signup.html","login.html","assessment.html","assessment_member.html","assessment_vip.html","admin.html","fitness/index.html","fitness/strength.html","fitness/control.html","fitness/power.html"];
- const labels = ["education.foodSafety.title","education.oral.title","education.detox.title","education.fitness.title","education.nutrition.title"];
- for (const page of pages) {
-  const html = fs.readFileSync(path.join(ROOT,page),"utf8");
-  const start = html.indexOf('<div class="dropdown-menu education-mega-menu"');
-  const end = html.indexOf("</div></li>", start);
-  assert.ok(start >= 0 && end > start, page + " must have an Education dropdown");
-  const menu = html.slice(start,end);
-  for (const key of labels) assert.match(menu,new RegExp('data-i18n="'+key+'"'),page+" must show "+key);
-  assert.doesNotMatch(menu,/education-menu-category|Public Health &amp; Prevention|Human Biology &amp; Physiology|Diseases &amp; Pathophysiology|Diagnostics &amp; Biomarkers|Human Performance &amp; Lifestyle|Health Technology &amp; Systems|Scientific Research &amp; Evidence/);
-  assert.match(menu,/class="education-submenu-flyout"/);
-  for (const key of ["nav.strength","nav.control","nav.power"]) assert.match(menu,new RegExp('data-i18n="'+key+'"'),page);
- }
+test("Education nests Healthy Kids World with exactly five dedicated topic links", () => {
  const main = fs.readFileSync(path.join(ROOT,"js/main.js"),"utf8");
- assert.match(main,/education-submenu-category > a/);
+ const expectedPages = [
+  "healthy-kids-world-food-safety.html",
+  "healthy-kids-world-oral-healthcare.html",
+  "healthy-kids-world-internal-detoxification.html",
+  "healthy-kids-world-fitness.html",
+  "healthy-kids-world-nutrition.html"
+ ];
+ assert.match(main,/education-kids-world-category/);
+ assert.match(main,/Healthy Kids World/);
+ for (const page of expectedPages) {
+  assert.ok(fs.existsSync(path.join(ROOT,page)), "missing topic page " + page);
+  assert.ok(main.includes(page), "submenu must link to " + page);
+ }
+ assert.match(main,/education-submenu-options-/);
  assert.match(main,/item\.classList\.add\("is-open"\)/);
  assert.match(main,/closeFitnessFlyout/);
- assert.doesNotMatch(main,/education-menu-category > a/);
  assert.match(main,/Keep the mobile navigation open while the user moves through menu levels/);
  assert.match(main,/activateOnSpace = function/);
  assert.match(main,/event\.key === " "/);
@@ -596,4 +595,41 @@ test("marketplace primary navigation matches the homepage navigation order and d
   return [...nav[1].matchAll(/<li\b[^>]*>\s*<a\b[^>]*href=["']([^"']+)["']/gi)].map((match) => match[1]);
  };
  assert.deepEqual(readTopLevelLinks("marketplace.html"), readTopLevelLinks("index.html"));
+});
+
+
+test("admin integration panel reports private learning storage readiness", () => {
+ const html = fs.readFileSync(path.join(ROOT, "admin.html"), "utf8");
+ const script = fs.readFileSync(path.join(ROOT, "js/admin.js"), "utf8");
+ assert.match(html, /ops-digital-storage-status/);
+ assert.match(html, /Private learning storage/);
+ assert.match(script, /private_digital_storage_configured/);
+});
+
+test("Healthy Kids World lesson progress is browser-local and available on all five topics", () => {
+    const progressScript = fs.readFileSync(path.join(ROOT, "js/hkw-progress.js"), "utf8");
+    const pages = [
+        "healthy-kids-world.html",
+        "healthy-kids-world-food-safety.html",
+        "healthy-kids-world-oral-healthcare.html",
+        "healthy-kids-world-internal-detoxification.html",
+        "healthy-kids-world-fitness.html",
+        "healthy-kids-world-nutrition.html"
+    ];
+
+    assert.match(progressScript, /hkw\.learning-progress\.v1/);
+    assert.match(progressScript, /window\.localStorage/);
+    assert.match(progressScript, /catch \(error\)/);
+    assert.match(progressScript, /Mark this lesson complete/);
+    assert.match(progressScript, /Continue learning/);
+    assert.doesNotMatch(progressScript, /fetch\s*\(|XMLHttpRequest|sendBeacon|document\.cookie/);
+
+    for (const page of pages) {
+        const html = fs.readFileSync(path.join(ROOT, page), "utf8");
+        assert.match(html, /<script src="js\/hkw-progress\.js"><\/script>/, page);
+    }
+
+    const overview = fs.readFileSync(path.join(ROOT, "healthy-kids-world.html"), "utf8");
+    assert.match(overview, /id="hkw-overview-progress"/);
+    assert.match(overview, /not sent to an account or shared with the website/i);
 });

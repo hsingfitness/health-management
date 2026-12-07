@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session
 from ..config import settings
 from ..database import get_db
 from ..deps import get_current_user, require_permission, require_role
-from ..models import Order, Product, Supplier, SupplierOffer, SupplierProduct, User
+from ..models import DigitalAsset, Order, Product, Supplier, SupplierOffer, SupplierProduct, User
 from ..schemas import StripePriceSyncRequest, AdminProductOut, ProductCreate, ProductOut, ProductUpdate
 
 router = APIRouter(tags=["products"])
@@ -31,9 +31,34 @@ def _validate_product_activation(is_active: bool, stripe_price_id: str | None) -
         )
 
 
+def _validate_digital_asset_readiness(db: Session, product_id: str, content_type: str, is_active: bool) -> None:
+    """Do not publish a paid digital product until its required private files exist."""
+    required_types = {
+        "digital_video": {"video"},
+        "digital_pdf": {"pdf"},
+        "digital_bundle": {"video", "pdf"},
+    }.get(content_type)
+    if not is_active or not required_types:
+        return
+    available_types = {
+        row[0]
+        for row in db.query(DigitalAsset.asset_type)
+        .filter(DigitalAsset.product_id == product_id, DigitalAsset.is_active.is_(True))
+        .distinct()
+        .all()
+    }
+    missing = required_types - available_types
+    if missing:
+        missing_labels = " and ".join(sorted("video" if item == "video" else "PDF" for item in missing))
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Upload at least one active {missing_labels} resource before publishing this digital product.",
+        )
+
+
 def _validate_supplier_readiness(db: Session, product_id: str, content_type: str, is_active: bool) -> None:
     """Physical listings require a verified supplier and type-appropriate regulatory evidence."""
-    if not is_active or content_type == "digital_text":
+    if not is_active or content_type.startswith("digital_"):
         return
     missing_artg_identifier = (
         db.query(SupplierProduct)
@@ -192,6 +217,7 @@ def create_product(
 
     _validate_product_activation(payload.is_active, payload.stripe_price_id)
     _validate_supplier_readiness(db, payload.id, payload.content_type, payload.is_active)
+    _validate_digital_asset_readiness(db, payload.id, payload.content_type, payload.is_active)
 
     data = payload.model_dump()
     # Keep the legacy plain-text columns populated too (English, for
@@ -223,6 +249,7 @@ def update_product(
     next_content_type = updates.get("content_type", product.content_type)
     _validate_product_activation(next_is_active, next_stripe_price_id)
     _validate_supplier_readiness(db, product.id, next_content_type, next_is_active)
+    _validate_digital_asset_readiness(db, product.id, next_content_type, next_is_active)
 
     if "name_i18n" in updates:
         product.name = updates["name_i18n"].get("en") or product.name

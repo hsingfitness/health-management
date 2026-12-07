@@ -530,8 +530,11 @@
             const response = await fetch(API_BASE + "/categories");
             if (!response.ok) return;
             const categories = await response.json();
-            if (Array.isArray(categories) && categories.length) {
-                renderCategoryPills(categories);
+            const marketplaceCategories = Array.isArray(categories)
+                ? categories.filter((category) => category.id !== "healthy-kids-world")
+                : [];
+            if (marketplaceCategories.length) {
+                renderCategoryPills(marketplaceCategories);
             }
         } catch (err) {
             // backend unreachable — keep the static fallback pills already in the HTML
@@ -574,6 +577,12 @@
             showCatalogueMessage(grid, "unavailable");
             return;
         }
+
+        // Healthy Kids World video/PDF products have their own storefront and
+        // account library; keep them out of the general health marketplace.
+        products = Array.isArray(products)
+            ? products.filter((product) => !["digital_video", "digital_pdf", "digital_bundle"].includes(product.content_type))
+            : [];
 
         if (!Array.isArray(products) || products.length === 0) {
             showCatalogueMessage(grid, "empty");

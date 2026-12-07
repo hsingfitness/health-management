@@ -189,7 +189,7 @@ class ProductCreate(BaseModel):
     stripe_price_id: str | None = None
     is_active: bool = False
     sort_order: int = 0
-    content_type: str = Field(default="physical", pattern=r"^(physical|digital_text)$")
+    content_type: str = Field(default="physical", pattern=r"^(physical|digital_text|digital_video|digital_pdf|digital_bundle)$")
     digital_content: str | None = Field(default=None, max_length=20000)
     internal_notes: str | None = Field(default=None, max_length=2000)
 
@@ -205,9 +205,26 @@ class ProductUpdate(BaseModel):
     stripe_price_id: str | None = None
     is_active: bool | None = None
     sort_order: int | None = None
-    content_type: str | None = Field(default=None, pattern=r"^(physical|digital_text)$")
+    content_type: str | None = Field(default=None, pattern=r"^(physical|digital_text|digital_video|digital_pdf|digital_bundle)$")
     digital_content: str | None = Field(default=None, max_length=20000)
     internal_notes: str | None = Field(default=None, max_length=2000)
+
+
+
+class DigitalAssetCreate(BaseModel):
+    product_id: str = Field(min_length=1, max_length=80)
+    asset_type: str = Field(pattern=r"^(pdf|video)$")
+    title: str = Field(min_length=1, max_length=200)
+    description: str = Field(default="", max_length=1000)
+    storage_path: str = Field(min_length=3, max_length=700)
+    file_name: str = Field(min_length=1, max_length=255)
+    sort_order: int = 0
+
+
+class DigitalAssetUploadUrlRequest(BaseModel):
+    product_id: str = Field(min_length=1, max_length=80)
+    asset_type: str = Field(pattern=r"^(pdf|video)$")
+    file_name: str = Field(min_length=1, max_length=255)
 
 
 # ---------- Categories ----------

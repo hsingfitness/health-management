@@ -22,6 +22,8 @@ from app.routers.payments import (
     _frontend_base_url,
     _handle_checkout_session_event,
     _require_account_for_digital_checkout,
+    _handle_charge_refunded_event,
+    _finalize_order,
     _session_matches_order,
     _with_order_params,
 )
@@ -391,3 +393,51 @@ def test_expired_existing_checkout_is_marked_canceled(monkeypatch):
     assert getattr(exc.value, "status_code", None) == 410
     assert order.status == "canceled"
     assert db.commits == 1
+
+
+
+@pytest.mark.parametrize("content_type", ["digital_video", "digital_pdf", "digital_bundle"])
+def test_video_and_pdf_checkout_requires_a_customer_account(content_type):
+    checkout = {"purchase_type": "marketplace", "order_items": [{"id": "hkw-resource", "content_type": content_type}]}
+    with pytest.raises(Exception) as exc:
+        _require_account_for_digital_checkout(checkout, None)
+    assert getattr(exc.value, "status_code", None) == 401
+
+
+def test_full_charge_refund_revokes_order_entitlement():
+    order = make_order()
+    order.stripe_payment_intent_id = "pi_refunded_123"
+    db = FakeDB(order)
+    event = {
+        "type": "charge.refunded",
+        "data": {"object": {"refunded": True, "payment_intent": "pi_refunded_123"}},
+    }
+
+    _handle_charge_refunded_event(event, db)
+
+    assert order.status == "refunded"
+    assert db.commits == 1
+
+
+def test_refunded_order_cannot_be_reactivated_by_checkout_event_replay():
+    order = make_order()
+    order.status = "refunded"
+    db = FakeDB(order)
+
+    _handle_checkout_session_event(
+        make_event("checkout.session.completed", make_session()), db
+    )
+
+    assert order.status == "refunded"
+    assert db.commits == 0
+
+
+def test_finalization_does_not_restore_refunded_order():
+    order = make_order()
+    order.status = "refunded"
+    db = FakeDB(order)
+
+    _finalize_order(order, db, make_session())
+
+    assert order.status == "refunded"
+    assert db.commits == 0

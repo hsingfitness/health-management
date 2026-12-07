@@ -1,7 +1,7 @@
 import uuid
 from datetime import datetime
 
-from sqlalchemy import Column, String, DateTime, Numeric, JSON, ForeignKey, Boolean, Integer, UniqueConstraint, Index
+from sqlalchemy import Column, String, DateTime, Numeric, JSON, ForeignKey, Boolean, Integer, UniqueConstraint, Index, CheckConstraint
 from sqlalchemy.dialects.postgresql import UUID
 
 from .database import Base, engine
@@ -107,6 +107,29 @@ class Order(Base):
     delivered_at = Column(DateTime, nullable=True)
     shipping_details = Column(JSON, nullable=True)
     created_at = Column(DateTime, default=datetime.utcnow)
+
+
+
+class DigitalAsset(Base):
+    """A private PDF or video attached to a one-time digital product."""
+    __tablename__ = "digital_assets"
+    __table_args__ = (
+        CheckConstraint("asset_type IN ('pdf', 'video')", name="ck_digital_assets_asset_type"),
+        UniqueConstraint("storage_path", name="uq_digital_assets_storage_path"),
+        Index("ix_digital_assets_product_active", "product_id", "is_active", "sort_order"),
+    )
+
+    id = uuid_column()
+    product_id = Column(String(80), ForeignKey("products.id", ondelete="CASCADE"), nullable=False)
+    asset_type = Column(String(10), nullable=False)
+    title = Column(String(200), nullable=False)
+    description = Column(String(1000), nullable=False, default="")
+    storage_path = Column(String(700), nullable=False)
+    file_name = Column(String(255), nullable=False)
+    sort_order = Column(Integer, nullable=False, default=0)
+    is_active = Column(Boolean, nullable=False, default=True)
+    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)
 
 
 

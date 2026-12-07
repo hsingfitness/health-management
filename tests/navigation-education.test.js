@@ -27,11 +27,22 @@ test("all site navigation uses one Education dropdown instead of a separate Fitn
   }
 });
 
-test("Education dropdown section links have matching anchor targets", () => {
-  const html = fs.readFileSync(path.join(__dirname, "..", "education.html"), "utf8");
-  for (const id of ["food-preservation", "oral-healthcare", "internal-detoxification", "fitness", "nutrition"]) {
-    assert.ok(html.includes('id="' + id + '"'), "missing Education section anchor: " + id);
+test("Healthy Kids World exposes five dedicated topic learning pages", () => {
+  const root = path.join(__dirname, "..");
+  const script = fs.readFileSync(path.join(root, "js/main.js"), "utf8");
+  const pages = [
+    "healthy-kids-world-food-safety.html",
+    "healthy-kids-world-oral-healthcare.html",
+    "healthy-kids-world-internal-detoxification.html",
+    "healthy-kids-world-fitness.html",
+    "healthy-kids-world-nutrition.html"
+  ];
+  for (const page of pages) {
+    assert.ok(fs.existsSync(path.join(root, page)), "missing learning page: " + page);
+    assert.ok(script.includes(page), "Education submenu must link to " + page);
   }
+  assert.match(script, /education-kids-world-category/);
+  assert.match(script, /Overview/);
 });
 
 
@@ -69,4 +80,56 @@ test("language toggle accessible name is translated in all supported languages",
   for (const phrase of ["切换语言", "言語を変更", "언어 변경"]) {
     assert.ok(dictionaries.includes(phrase), "missing translated language-toggle label: " + phrase);
   }
+});
+
+
+test("Healthy Kids World is added to the Education dropdown and has a public landing page", () => {
+  const root = path.join(__dirname, "..");
+  const script = fs.readFileSync(path.join(root, "js/main.js"), "utf8");
+  const page = fs.readFileSync(path.join(root, "healthy-kids-world.html"), "utf8");
+  assert.match(script, /education-kids-world-link/);
+  assert.match(script, /Healthy Kids World/);
+  assert.match(script, /\.\.\/healthy-kids-world\.html/);
+  assert.match(page, /<title>Healthy Kids World \| Health Management<\/title>/);
+  assert.match(page, /Programme in development/);
+  assert.match(page, /5 original animations/);
+});
+
+
+test("Healthy Kids World catalogue exposes video and PDF learning formats without pretending checkout is live", () => {
+  const root = path.join(__dirname, "..");
+  const landing = fs.readFileSync(path.join(root, "healthy-kids-world.html"), "utf8");
+  const store = fs.readFileSync(path.join(root, "healthy-kids-world-store.html"), "utf8");
+  const sitemap = fs.readFileSync(path.join(root, "sitemap.xml"), "utf8");
+  assert.ok(landing.includes('href="healthy-kids-world-store.html"'));
+  assert.match(store, /data-filter="video"/);
+  assert.match(store, /data-filter="pdf"/);
+  assert.match(store, /Animation video/);
+  assert.match(store, /Illustrated PDF/);
+  assert.match(store, /sales are not open yet/i);
+  assert.match(store, /account-authorised downloads/i);
+  assert.ok(sitemap.includes("healthy-kids-world-store.html"));
+});
+
+
+test("Healthy Kids World provides purchase, private asset upload and customer library entry points", () => {
+  const root = path.join(__dirname, "..");
+  const store = fs.readFileSync(path.join(root, "healthy-kids-world-store.html"), "utf8");
+  const storeScript = fs.readFileSync(path.join(root, "js/healthy-kids-store.js"), "utf8");
+  const library = fs.readFileSync(path.join(root, "my-learning.html"), "utf8");
+  const libraryScript = fs.readFileSync(path.join(root, "js/my-learning.js"), "utf8");
+  const admin = fs.readFileSync(path.join(root, "healthy-kids-admin.html"), "utf8");
+  const adminScript = fs.readFileSync(path.join(root, "js/healthy-kids-admin.js"), "utf8");
+  const auth = fs.readFileSync(path.join(root, "js/auth.js"), "utf8");
+  assert.match(store, /hkw-store-products/);
+  assert.match(storeScript, /create-checkout-session/);
+  assert.match(storeScript, /healthy-kids-world/);
+  assert.match(library, /My Learning Library/);
+  assert.match(libraryScript, /\/digital\/library/);
+  assert.match(libraryScript, /\/payments\/orders/);
+  assert.match(admin, /Learning Asset Manager/);
+  assert.match(adminScript, /\/digital\/admin\/upload-url/);
+  assert.match(adminScript, /\/digital\/admin\/assets/);
+  assert.match(auth, /My Learning/);
+  assert.match(auth, /Learning Asset Manager/);
 });
