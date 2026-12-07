@@ -4840,3 +4840,12 @@ footer a:hover { color: #BDE5DC; }
   nav .education-mega-menu > a { padding:8px 10px; font-size:13px; }
   nav .education-mega-menu > .education-submenu-category > a { padding:8px 10px; }
 }
+
+
+/* Keep embedded media within narrow mobile viewports. */
+img,
+video,
+canvas,
+iframe {
+    max-width: 100%;
+}
