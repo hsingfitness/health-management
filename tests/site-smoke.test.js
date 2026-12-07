@@ -464,3 +464,30 @@ test("active navigation links expose the current page to assistive technology", 
  const main = fs.readFileSync(path.join(ROOT, "js/main.js"), "utf8");
  assert.match(main, /link\.classList\.add\("active"\);\s*link\.setAttribute\("aria-current", "page"\);/);
 });
+
+
+test("sitemap pages provide consistent Open Graph and Twitter sharing metadata", () => {
+ const sitemap = fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8");
+ const urls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
+ const readMeta = (html, attribute, key) => {
+  const pattern = new RegExp('<meta\\s+' + attribute + '="' + key + '"\\s+content="([^"]*)"', "i");
+  const match = html.match(pattern);
+  return match ? match[1] : null;
+ };
+ for (const url of urls) {
+  const parsed = new URL(url);
+  const relative = parsed.pathname.replace(/^\/health-management\/?/, "") || "index.html";
+  const page = relative.endsWith("/") ? relative + "index.html" : relative;
+  const html = fs.readFileSync(path.join(ROOT, page), "utf8");
+  const ogUrl = readMeta(html, "property", "og:url");
+  const ogTitle = readMeta(html, "property", "og:title");
+  const ogDescription = readMeta(html, "property", "og:description");
+  const twitterTitle = readMeta(html, "name", "twitter:title");
+  const twitterDescription = readMeta(html, "name", "twitter:description");
+  assert.equal(ogUrl, url, page + " Open Graph URL must match its sitemap URL");
+  assert.ok(ogTitle && ogTitle.trim().length >= 10, page + " needs an Open Graph title");
+  assert.ok(ogDescription && ogDescription.trim().length >= 40, page + " needs an Open Graph description");
+  assert.equal(twitterTitle, ogTitle, page + " Twitter title should match Open Graph title");
+  assert.equal(twitterDescription, ogDescription, page + " Twitter description should match Open Graph description");
+ }
+});
