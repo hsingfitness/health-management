@@ -17,7 +17,7 @@ from types import SimpleNamespace
 from app.config import settings
 from app.database import Base, SessionLocal, engine
 from app.main import app
-from app.models import Product, Supplier, SupplierOffer, SupplierProduct, User
+from app.models import DigitalAsset, Product, Supplier, SupplierOffer, SupplierProduct, User
 from app.security import create_access_token, hash_password
 
 client = TestClient(app)
@@ -293,6 +293,31 @@ def test_digital_video_and_pdf_products_can_be_published_without_supplier_record
             },
         )
         assert created.status_code == 201
+        blocked = client.put(
+            f"/api/admin/products/{product_id}",
+            headers=headers,
+            json={"is_active": True, "stripe_price_id": f"price_test_{product_id}"},
+        )
+        assert blocked.status_code == 400
+        assert "Upload at least one active" in blocked.json()["detail"]
+
+        asset_types = {
+            "digital_video": ["video"],
+            "digital_pdf": ["pdf"],
+            "digital_bundle": ["video", "pdf"],
+        }[content_type]
+        with SessionLocal() as db:
+            for asset_type in asset_types:
+                extension = "mp4" if asset_type == "video" else "pdf"
+                db.add(DigitalAsset(
+                    product_id=product_id,
+                    asset_type=asset_type,
+                    title=f"{product_id} {asset_type}",
+                    storage_path=f"{product_id}/{asset_type}.{extension}",
+                    file_name=f"{asset_type}.{extension}",
+                ))
+            db.commit()
+
         activated = client.put(
             f"/api/admin/products/{product_id}",
             headers=headers,
