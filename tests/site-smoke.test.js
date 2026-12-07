@@ -459,3 +459,8 @@ test("every sitemap page has matching canonical metadata and a useful search des
   assert.doesNotMatch(html, /<meta\s+name=["']robots["']\s+content=["']noindex,\s*nofollow["']/i, page + " is listed publicly and must not be noindex");
  }
 });
+
+test("active navigation links expose the current page to assistive technology", () => {
+ const main = fs.readFileSync(path.join(ROOT, "js/main.js"), "utf8");
+ assert.match(main, /link\.classList\.add\("active"\);\s*link\.setAttribute\("aria-current", "page"\);/);
+});
