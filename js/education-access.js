@@ -125,10 +125,23 @@
     const entries = [];
     const completedSections = readCompletedSections();
     const legacyTitleOccurrences = new Map();
+    const stableIdentityOccurrences = new Map();
+    const headingStack = [];
     let migratedLegacyProgress = false;
 
+    function fingerprint(value) {
+      let firstHash = 2166136261;
+      let secondHash = 2246822519;
+      for (let i = 0; i < value.length; i += 1) {
+        const code = value.charCodeAt(i);
+        firstHash = Math.imul(firstHash ^ code, 16777619);
+        secondHash = Math.imul(secondHash ^ code, 3266489917);
+      }
+      return (firstHash >>> 0).toString(36) + "-" + (secondHash >>> 0).toString(36);
+    }
+
     headings.forEach(function (heading, position) {
-      const labelText = heading.textContent.replace(/\s+/g, " ").trim();
+      const labelText = heading.textContent.replace(/\\s+/g, " ").trim();
       if (!labelText) return;
       if (!heading.id) {
         let candidate = "education-section-" + (position + 1);
@@ -140,33 +153,52 @@
         heading.id = candidate;
         usedIds.add(candidate);
       }
-      // Authored IDs are preferred. Generated anchors are position-based and therefore
-      // remain identical when the same course is opened in different interface languages.
-      const generatedAnchor = /^education-section-\d+(?:-\d+)?$/.test(heading.id);
+
+      const generatedAnchor = /^education-section-\\d+(?:-\\d+)?$/.test(heading.id);
+      const headingLevel = Number(heading.tagName.slice(1));
+      while (headingStack.length && headingStack[headingStack.length - 1].level >= headingLevel) {
+        headingStack.pop();
+      }
+      const parentSignature = headingStack.length
+        ? headingStack[headingStack.length - 1].signature
+        : "root";
+      const translationKey = heading.dataset.i18n;
+      const titleVariants = [];
+      ["en", "zh", "ja", "ko"].forEach(function (language) {
+        const dictionary = window.I18N && window.I18N[language];
+        const translatedTitle = translationKey && dictionary && typeof dictionary[translationKey] === "string"
+          ? dictionary[translationKey]
+          : (heading.dataset.i18nOriginal || labelText);
+        const normalizedTitle = translatedTitle.normalize("NFKC").trim().toLocaleLowerCase();
+        if (normalizedTitle && titleVariants.indexOf(normalizedTitle) === -1) titleVariants.push(normalizedTitle);
+      });
+      titleVariants.sort();
+
+      const titleIdentity = translationKey ? "i18n:" + translationKey : "title:" + titleVariants.join("|");
+      const occurrenceKey = parentSignature + ">" + titleIdentity;
+      const identityOccurrence = (stableIdentityOccurrences.get(occurrenceKey) || 0) + 1;
+      stableIdentityOccurrences.set(occurrenceKey, identityOccurrence);
+      const stableSignature = occurrenceKey + "#" + identityOccurrence;
+
       let progressKey = heading.dataset.educationProgressKey;
       if (!progressKey) {
-        progressKey = "id:" + heading.id;
+        progressKey = generatedAnchor
+          ? "content:" + fingerprint(stableSignature)
+          : "id:" + heading.id;
+
         if (generatedAnchor) {
           const legacyKeys = [];
           ["en", "zh", "ja", "ko"].forEach(function (language) {
-            const translationKey = heading.dataset.i18n;
             const dictionary = window.I18N && window.I18N[language];
             const translatedTitle = translationKey && dictionary && typeof dictionary[translationKey] === "string"
               ? dictionary[translationKey]
               : (heading.dataset.i18nOriginal || labelText);
             const normalizedTitle = translatedTitle.normalize("NFKC").trim().toLocaleLowerCase();
-            const occurrenceKey = language + ":" + normalizedTitle;
-            const occurrence = (legacyTitleOccurrences.get(occurrenceKey) || 0) + 1;
-            legacyTitleOccurrences.set(occurrenceKey, occurrence);
-            let firstHash = 2166136261;
-            let secondHash = 2246822519;
-            for (let i = 0; i < normalizedTitle.length; i += 1) {
-              const code = normalizedTitle.charCodeAt(i);
-              firstHash = Math.imul(firstHash ^ code, 16777619);
-              secondHash = Math.imul(secondHash ^ code, 3266489917);
-            }
-            let legacyKey = "title:" + (firstHash >>> 0).toString(36) + "-" + (secondHash >>> 0).toString(36);
-            if (occurrence > 1) legacyKey += ":" + occurrence;
+            const legacyOccurrenceKey = language + ":" + normalizedTitle;
+            const legacyOccurrence = (legacyTitleOccurrences.get(legacyOccurrenceKey) || 0) + 1;
+            legacyTitleOccurrences.set(legacyOccurrenceKey, legacyOccurrence);
+            let legacyKey = "title:" + fingerprint(normalizedTitle);
+            if (legacyOccurrence > 1) legacyKey += ":" + legacyOccurrence;
             legacyKeys.push(legacyKey);
           });
           legacyKeys.forEach(function (legacyKey) {
@@ -180,6 +212,7 @@
         heading.dataset.educationProgressKey = progressKey;
       }
 
+      headingStack.push({ level: headingLevel, signature: stableSignature });
       const item = document.createElement("li");
       const link = document.createElement("a");
       link.href = "#" + heading.id;
