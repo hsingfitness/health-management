@@ -23,6 +23,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
         if (linkPage === currentPage) {
             link.classList.add("active");
+            link.setAttribute("aria-current", "page");
         }
     });
 
