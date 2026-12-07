@@ -52,7 +52,7 @@ test("Marketplace supports product search combined with category and saved filte
   assert.ok(html.includes('data-product-search'));
   assert.ok(script.includes('searchInput.addEventListener("input", applyCategoryFilter)'));
   assert.ok(script.includes("matchesSearch"));
-  assert.ok(script.includes('data-search-text="${escapeHtml(searchableText)}"'));
+  assert.ok(script.includes('data-search-text="${escapeAttribute(searchableText)}"'));
   assert.ok(script.includes('(card.dataset.searchText || "").toLocaleLowerCase().includes(searchTerm)'));
   assert.ok(script.includes("SEARCH_TEXT.noMatches"));
   assert.ok(script.includes("const match = matchesCategory && matchesSaved && matchesSearch"));
@@ -64,4 +64,9 @@ test("Marketplace search excludes repeated button labels and matches product det
   assert.ok(script.includes('data-search-text="${escapeHtml(searchableText)}"'));
   assert.ok(script.includes('card.dataset.searchText || ""'));
   assert.doesNotMatch(script, /card\.textContent\.toLocaleLowerCase\(\)\.includes\(searchTerm\)/);
+});
+test("Marketplace search metadata escapes attribute quotes", () => {
+  assert.ok(script.includes('function escapeAttribute(str)'));
+  assert.ok(script.includes('replace(/"/g, "&quot;")'));
+  assert.ok(script.includes('replace(/\'/g, "&#39;")'));
 });
