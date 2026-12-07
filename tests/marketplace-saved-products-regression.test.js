@@ -19,7 +19,7 @@ test("Marketplace saved products remain browser-local and validate stored IDs", 
 
 test("Marketplace supports accessible save and saved-only filtering", () => {
   assert.ok(script.includes("data-save-product"));
-  assert.ok(script.includes('aria-pressed="\${isSaved}"'));
+  assert.ok(script.includes('aria-pressed="' + "$" + '{isSaved}"'));
   assert.ok(script.includes("data-saved-filter"));
   assert.ok(script.includes("savedProductIds.has(card.dataset.productId)"));
   assert.ok(script.includes("marketplace-saved-empty"));
