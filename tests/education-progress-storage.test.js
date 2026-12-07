@@ -39,3 +39,6 @@ test("Generated Education progress IDs do not depend on heading position", () =>
 test("Education progress correctly detects generated positional heading anchors", () => {
   assert.ok(script.includes('const generatedAnchor = /^education-section-\\d+(?:-\\d+)?$/.test(heading.id);'));
 });
+test("Education heading labels collapse repeated whitespace", () => {
+  assert.ok(script.includes('heading.textContent.replace(/\\s+/g, " ").trim()'));
+});
