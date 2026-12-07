@@ -220,6 +220,12 @@ class DigitalAssetCreate(BaseModel):
     sort_order: int = 0
 
 
+class DigitalAssetUploadUrlRequest(BaseModel):
+    product_id: str = Field(min_length=1, max_length=80)
+    asset_type: str = Field(pattern=r"^(pdf|video)$")
+    file_name: str = Field(min_length=1, max_length=255)
+
+
 # ---------- Categories ----------
 
 class CategoryOut(BaseModel):
