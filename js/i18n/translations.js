@@ -344,11 +344,6 @@ window.I18N = {
 
 
         "education.title": "教育",
-        "education.index.title": "教育コンテンツ一覧",
-        "education.index.searchLabel": "セクション名を検索",
-        "education.index.searchPlaceholder": "トピックを入力",
-        "education.index.navLabel": "教育セクション一覧",
-        "education.index.noResults": "一致するセクションがありません。"
         "education.index.title": "教育内容索引",
         "education.index.searchLabel": "搜索主题标题",
         "education.index.searchPlaceholder": "输入主题名称",
@@ -877,6 +872,11 @@ window.I18N = {
 
 
         "education.title": "教育",
+        "education.index.title": "教育コンテンツ一覧",
+        "education.index.searchLabel": "セクション名を検索",
+        "education.index.searchPlaceholder": "トピックを入力",
+        "education.index.navLabel": "教育セクション一覧",
+        "education.index.noResults": "一致するセクションがありません。"
 
         "education.card1.title": "身体システムを理解する",
         "education.card1.body": "健康、身体システム、運動、回復、日常習慣の基礎を学びます。",
