@@ -94,6 +94,20 @@ jobs:
           done
           cat /tmp/health-management-http.log
           exit 1
+      - name: Start synthetic Marketplace API
+        run: |
+          node tests/performance/mock-api-server.cjs > /tmp/health-management-mock-api.log 2>&1 &
+          for attempt in {1..30}; do
+            if curl --fail --silent http://127.0.0.1:4174/api/products > /dev/null; then
+              break
+            fi
+            sleep 1
+          done
+          curl --fail --silent http://127.0.0.1:4174/api/products > /dev/null
+      - name: Point local Marketplace page to synthetic API
+        run: |
+          sed -i 's#const API_BASE = "https://health-management-llck.onrender.com/api";#const API_BASE = "http://127.0.0.1:4174/api";#' js/auth.js
+          grep -F 'const API_BASE = "http://127.0.0.1:4174/api";' js/auth.js
       - name: Run mobile Lighthouse audit
         env:
           CHROME_PATH: ${{ steps.chrome.outputs.chrome-path }}
