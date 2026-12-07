@@ -2,11 +2,11 @@ module.exports = {
   ci: {
     collect: {
       url: [
-        "http://127.0.0.1:4173/health-management/",
-        "http://127.0.0.1:4173/health-management/marketplace.html",
+        "http://127.0.0.1:4173/",
+        "http://127.0.0.1:4173/marketplace.html",
         "http://127.0.0.1:4173/health-services.html",
-        "http://127.0.0.1:4173/health-management/education.html",
-        "http://127.0.0.1:4173/health-management/contact.html"
+        "http://127.0.0.1:4173/education.html",
+        "http://127.0.0.1:4173/contact.html"
       ],
       numberOfRuns: 3,
       settings: { preset: "desktop", throttlingMethod: "simulate" }
