@@ -48,3 +48,9 @@ test("Marketplace synchronizes saved products across browser tabs", () => {
   assert.ok(script.includes("parseSavedProductIds(event.key === null ? \"[]\" : event.newValue)"));
   assert.ok(script.includes("updateSavedProductButtons()"));
 });
+test("Marketplace saved filter shows the number of saved products available in the catalogue", () => {
+  assert.ok(script.includes('document.querySelector("[data-saved-count]")'));
+  assert.ok(script.includes("availableSavedCount"));
+  assert.ok(html.includes('data-saved-count'));
+  assert.match(css, /\.saved-products-count/);
+});
