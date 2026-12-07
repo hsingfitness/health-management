@@ -21,10 +21,16 @@
     a.primary { background: #087f70; color: #fff; }
     a:focus-visible { outline: 3px solid rgba(8,127,112,.3); outline-offset: 3px; }
     @media (max-width: 480px) { .actions a { width: 100%; } }
+  
+    .skip-link { position: fixed; z-index: 10000; top: 12px; left: 12px; transform: translateY(calc(-100% - 20px)); padding: 12px 18px; border: 2px solid #087f70; border-radius: 10px; background: #fff; color: #17324d; font-weight: 750; text-decoration: none; box-shadow: 0 8px 24px rgba(23,50,77,.16); }
+    .skip-link:focus, .skip-link:focus-visible { transform: translateY(0); outline: 3px solid rgba(8,127,112,.35); outline-offset: 3px; }
+    #main-content { scroll-margin-top: 1rem; }
+    @media (prefers-reduced-motion: reduce) { .skip-link { transition: none; } }
   </style>
 </head>
 <body>
-  <main>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+  <main id="main-content" tabindex="-1">
     <div class="brand"><span class="mark" aria-hidden="true">✚</span><span>Health Management</span></div>
     <p class="code" aria-label="Error 404">404</p>
     <h1>We couldn't find that page.</h1>

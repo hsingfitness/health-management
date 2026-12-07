@@ -311,3 +311,25 @@ test("public pages have one main heading, descriptive image alternatives and wor
   }
  }
 });
+
+test("public pages provide a translated keyboard skip link to the main landmark", () => {
+ const pages = [
+  "index.html",
+  "assessment.html",
+  "contact.html",
+  "health-services.html",
+  "marketplace.html",
+  "legal/privacy-policy.html",
+  "legal/terms-of-service.html",
+  "legal/disclaimer.html",
+  "404.html"
+ ];
+ for (const page of pages) {
+  const html = fs.readFileSync(path.join(ROOT, page), "utf8");
+  assert.match(html, /<a class="skip-link" href="#main-content"/, page + " skip link");
+  assert.match(html, /<main id="main-content" tabindex="-1"/, page + " focusable main landmark");
+  if (page !== "404.html") assert.match(html, /data-i18n="a11y\.skipToMain"/, page + " translated skip label");
+ }
+ const translations = fs.readFileSync(path.join(ROOT, "js/i18n/translations.js"), "utf8");
+ assert.equal(translations.split('"a11y.skipToMain":').length - 1, 3, "Chinese, Japanese and Korean labels must exist");
+});
