@@ -32,7 +32,7 @@ test("Education reading progress migrates legacy hashes from every supported lan
 });
 test("Generated Education progress IDs do not depend on heading position", () => {
   assert.ok(script.includes("const parentSignature = headingStack.length"));
-  assert.ok(script.includes("const stableSignature = occurrenceKey + \"#\" + identityOccurrence"));
+  assert.ok(script.includes('const stableSignature = generatedAnchor ? occurrenceKey + "#" + identityOccurrence : "id:" + heading.id'));
   assert.ok(script.includes("fingerprint(stableSignature)"));
   assert.doesNotMatch(script, /progressKey\s*=\s*"id:education-section-"\s*\+/);
 });
