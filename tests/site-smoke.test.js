@@ -666,7 +666,7 @@ test("Healthy Kids World teacher resources provide five adaptable lesson guides"
     for (const id of ["guide-food", "guide-oral", "guide-body", "guide-fitness", "guide-nutrition"]) {
         assert.match(teacher, new RegExp('id="' + id + '"'));
     }
-    assert.match(teacher, /does not recommend cleanses, fasting or detox products/);
+    assert.match(teacher, /Avoid suggesting that cleanses, fasting or detox products are needed/);
     assert.match(teacher, /Do not require children to handle or taste food/);
     assert.doesNotMatch(teacher, /fetch\s*\(|XMLHttpRequest|sendBeacon/);
 });
