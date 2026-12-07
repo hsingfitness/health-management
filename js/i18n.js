@@ -85,7 +85,7 @@
             '<button type="button" class="btn-language" id="lang-toggle" aria-controls="lang-menu" aria-expanded="false" aria-label="Change language">' +
                 '<span id="lang-current-flag">🌐</span> <span id="lang-current-label">EN</span>' +
             '</button>' +
-            '<div class="language-menu" id="lang-menu" role="menu"></div>';
+            '<div class="language-menu" id="lang-menu"></div>';
 
         menuEl = wrapper.querySelector("#lang-menu");
 
