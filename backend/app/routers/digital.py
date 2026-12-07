@@ -1,4 +1,5 @@
 import re
+import uuid
 from datetime import datetime, timedelta, timezone
 from urllib.parse import quote
 
@@ -11,7 +12,7 @@ from ..database import get_db
 from ..deps import get_current_user, require_permission
 from ..models import DigitalAsset, Order, Product, User
 from ..rate_limit import rate_limit_dependency
-from ..schemas import DigitalAssetCreate
+from ..schemas import DigitalAssetCreate, DigitalAssetUploadUrlRequest
 
 router = APIRouter(prefix="/digital", tags=["digital learning"])
 
@@ -164,6 +165,71 @@ def get_learning_asset_access(
         "signed_url": signed_url,
         "expires_at": (datetime.now(timezone.utc) + timedelta(seconds=expires_in)).isoformat(),
         "expires_in": expires_in,
+    }
+
+
+def _create_signed_upload_url(storage_path: str) -> str:
+    base_url, secret = _storage_credentials()
+    encoded_path = "/".join(quote(part, safe="") for part in storage_path.split("/"))
+    endpoint = f"{base_url}/storage/v1/object/upload/sign/{STORAGE_BUCKET}/{encoded_path}"
+    headers = {
+        "apikey": secret,
+        "Authorization": f"Bearer {secret}",
+        "Content-Type": "application/json",
+        "x-upsert": "false",
+    }
+    try:
+        with httpx.Client(timeout=12.0) as client:
+            response = client.post(endpoint, headers=headers, json={})
+            response.raise_for_status()
+            payload = response.json()
+    except (httpx.HTTPError, ValueError):
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="A secure upload link could not be prepared. Please try again later.",
+        )
+
+    signed_path = payload.get("signedURL") or payload.get("signedUrl") or payload.get("url")
+    if not isinstance(signed_path, str) or not signed_path:
+        raise HTTPException(status_code=503, detail="The private storage service returned an invalid upload link.")
+    if signed_path.startswith("https://"):
+        return signed_path
+    if signed_path.startswith("/storage/v1/"):
+        return base_url + signed_path
+    if signed_path.startswith("/"):
+        return base_url + "/storage/v1" + signed_path
+    return base_url + "/storage/v1/" + signed_path.lstrip("/")
+
+
+@router.post("/admin/upload-url")
+def create_learning_upload_url(
+    payload: DigitalAssetUploadUrlRequest,
+    db: Session = Depends(get_db),
+    _current_user: User = Depends(require_permission("manage_products")),
+    _rate_limit: None = Depends(rate_limit_dependency("digital-upload-url", 20, 3600)),
+):
+    """Issue a two-hour, one-file upload URL to an authorised catalogue manager."""
+    product = db.query(Product).filter(Product.id == payload.product_id).first()
+    if not product or product.content_type not in {"digital_video", "digital_pdf", "digital_bundle"}:
+        raise HTTPException(status_code=400, detail="Choose an existing video, PDF or bundle product first.")
+    if not SAFE_FILENAME.fullmatch(payload.file_name):
+        raise HTTPException(status_code=422, detail="Use a simple file name without path separators.")
+
+    extension = payload.file_name.rsplit(".", 1)[-1].lower() if "." in payload.file_name else ""
+    allowed = {"pdf": {"pdf"}, "video": {"mp4", "webm", "mov"}}
+    if extension not in allowed[payload.asset_type]:
+        raise HTTPException(status_code=422, detail="The file extension does not match the selected resource type.")
+    if product.content_type == "digital_pdf" and payload.asset_type != "pdf":
+        raise HTTPException(status_code=400, detail="This product accepts PDF resources only.")
+    if product.content_type == "digital_video" and payload.asset_type != "video":
+        raise HTTPException(status_code=400, detail="This product accepts video resources only.")
+
+    storage_path = f"{product.id}/{uuid.uuid4().hex}-{payload.file_name}"
+    return {
+        "upload_url": _create_signed_upload_url(storage_path),
+        "storage_path": storage_path,
+        "expires_in": 7200,
+        "method": "PUT",
     }
 
 
