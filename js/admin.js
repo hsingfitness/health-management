@@ -1161,7 +1161,7 @@
                         <span class="admin-product-desc">${escapeHtml(displayDescription(p))}</span>
                         <span class="admin-product-langs">${languageBadges(p)}</span>
                     </td>
-                    <td>${escapeHtml(p.category)}${p.content_type === "digital_text" ? ' <span class="admin-muted" title="Locked digital content">🔒</span>' : ""}</td>
+                    <td>${escapeHtml(p.category)}${String(p.content_type || "").startsWith("digital_") ? ' <span class="admin-muted" title="Digital product">🔒</span>' : ""}</td>
                     <td>${money(p.price)}</td>
                     <td>
                         <span class="admin-status ${p.is_active ? "admin-status--active" : "admin-status--inactive"}">
