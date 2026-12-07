@@ -33,6 +33,43 @@
     const ADD_TO_CART_TEXT = { zh: "加入购物车", ja: "カートに追加", ko: "장바구니에 담기" };
     const ITEM_UNIT = { zh: "件", ja: "件", ko: "개" };
     const AUD_FORMATTER = new Intl.NumberFormat("en-AU", { style: "currency", currency: "AUD" });
+    const SAVED_PRODUCTS_KEY = "hm_marketplace_saved_v1";
+    const SAVED_PRODUCT_TEXT = {
+        save: { en: "Save", zh: "收藏", ja: "保存", ko: "저장" },
+        remove: { en: "Saved", zh: "已收藏", ja: "保存済み", ko: "저장됨" },
+        empty: {
+            en: "You have not saved any products yet.",
+            zh: "你还没有收藏任何商品。",
+            ja: "まだ商品を保存していません。",
+            ko: "아직 저장한 상품이 없습니다."
+        }
+    };
+
+    function readSavedProductIds() {
+        try {
+            const stored = JSON.parse(window.localStorage.getItem(SAVED_PRODUCTS_KEY) || "[]");
+            return new Set(Array.isArray(stored) ? stored.filter((id) => typeof id === "string" && id.length > 0 && id.length <= 128) : []);
+        } catch (err) {
+            return new Set();
+        }
+    }
+
+    const savedProductIds = readSavedProductIds();
+
+    function persistSavedProductIds() {
+        try {
+            window.localStorage.setItem(SAVED_PRODUCTS_KEY, JSON.stringify(Array.from(savedProductIds)));
+            return true;
+        } catch (err) {
+            return false;
+        }
+    }
+
+    function savedProductLabel(isSaved) {
+        const lang = currentLang();
+        const labels = SAVED_PRODUCT_TEXT[isSaved ? "remove" : "save"];
+        return labels[lang] || labels.en;
+    }
     const CATALOGUE_MESSAGES = {
         empty: {
             en: "No approved products are available yet. Please check back soon.",
@@ -121,6 +158,9 @@
             .join("");
 
         const isDigital = p.content_type === "digital_text";
+        const productId = String(p.id);
+        const isSaved = savedProductIds.has(productId);
+        const savedLabel = savedProductLabel(isSaved);
         const lockedRow = isDigital
             ? `<div class="product-card__locked">
                     <span class="product-card__locked-label">🔒 ${escapeHtml(lockedText())}</span>
@@ -131,10 +171,16 @@
             : "";
 
         return `
-            <article class="product-card" data-category="${escapeHtml(p.category)}">
+            <article class="product-card" data-category="${escapeHtml(p.category)}" data-product-id="${escapeHtml(productId)}">
                 <div class="product-card__top">
                     <div class="product-icon" aria-hidden="true">${escapeHtml(p.icon)}</div>
                     <div class="product-badges">${badges}</div>
+                    <button class="product-card__save" type="button" data-save-product
+                        data-id="${escapeHtml(productId)}" data-name="${escapeHtml(p.name)}"
+                        aria-pressed="${isSaved}" aria-label="${escapeHtml(savedLabel + ": " + p.name)}">
+                        <span class="product-card__save-icon" data-save-icon aria-hidden="true">${isSaved ? "♥" : "♡"}</span>
+                        <span data-save-label>${escapeHtml(savedLabel)}</span>
+                    </button>
                 </div>
                 <h3>${escapeHtml(p.name)}</h3>
                 <p>${escapeHtml(p.description)}</p>
@@ -294,11 +340,32 @@
         const cards = document.querySelectorAll(".product-card");
         let visible = 0;
 
+        const savedFilter = document.querySelector("[data-saved-filter]");
+        const savedOnly = !!savedFilter && savedFilter.getAttribute("aria-pressed") === "true";
+
         cards.forEach((card) => {
-            const match = category === "all" || card.dataset.category === category;
+            const matchesCategory = category === "all" || card.dataset.category === category;
+            const matchesSaved = !savedOnly || savedProductIds.has(card.dataset.productId);
+            const match = matchesCategory && matchesSaved;
             card.style.display = match ? "" : "none";
             if (match) visible++;
         });
+
+        const grid = document.querySelector(".product-grid");
+        let emptyState = grid && grid.querySelector(".marketplace-saved-empty");
+        if (savedOnly && visible === 0 && grid) {
+            if (!emptyState) {
+                emptyState = document.createElement("p");
+                emptyState.className = "marketplace-saved-empty";
+                emptyState.setAttribute("role", "status");
+                emptyState.style.gridColumn = "1 / -1";
+                grid.appendChild(emptyState);
+            }
+            const lang = currentLang();
+            emptyState.textContent = SAVED_PRODUCT_TEXT.empty[lang] || SAVED_PRODUCT_TEXT.empty.en;
+        } else if (emptyState) {
+            emptyState.remove();
+        }
 
         updateItemCount(visible);
     }
@@ -338,6 +405,41 @@
         container.innerHTML =
             `<button class="category-pill category-pill--active" type="button" data-category="all">${escapeHtml(categoryLabel("all", "All Products"))}</button>` +
             pillsHtml;
+    }
+
+    function wireSavedProductControls() {
+        const savedFilter = document.querySelector("[data-saved-filter]");
+        if (savedFilter && !savedFilter._savedFilterBound) {
+            savedFilter._savedFilterBound = true;
+            savedFilter.addEventListener("click", () => {
+                const isPressed = savedFilter.getAttribute("aria-pressed") === "true";
+                savedFilter.setAttribute("aria-pressed", String(!isPressed));
+                applyCategoryFilter();
+            });
+        }
+
+        document.querySelectorAll("[data-save-product]").forEach((button) => {
+            if (button._savedProductBound) return;
+            button._savedProductBound = true;
+            button.addEventListener("click", () => {
+                const id = button.dataset.id;
+                if (!id) return;
+                const isSaved = savedProductIds.has(id);
+                if (isSaved) savedProductIds.delete(id);
+                else savedProductIds.add(id);
+                persistSavedProductIds();
+
+                const nextSaved = !isSaved;
+                const label = savedProductLabel(nextSaved);
+                const icon = button.querySelector("[data-save-icon]");
+                const text = button.querySelector("[data-save-label]");
+                if (icon) icon.textContent = nextSaved ? "♥" : "♡";
+                if (text) text.textContent = label;
+                button.setAttribute("aria-pressed", String(nextSaved));
+                button.setAttribute("aria-label", label + ": " + (button.dataset.name || ""));
+                applyCategoryFilter();
+            });
+        });
     }
 
     function wireCategoryFilters() {
@@ -414,6 +516,7 @@
         grid.innerHTML = products.map(renderCard).join("");
         wireCategoryFilters();
         wireViewContentButtons();
+        wireSavedProductControls();
         applyCategoryFilter();
 
         if (window.HMCart && typeof window.HMCart.rebind === "function") {
