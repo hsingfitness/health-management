@@ -70,7 +70,7 @@ const server = http.createServer((request, response) => {
       "Cache-Control": "no-cache",
       "X-Content-Type-Options": "nosniff",\n      "Vary": "Accept-Encoding"
     };
-    const acceptsGzip = /(?:^|,)\\s*gzip\\s*(?:,|$)/i.test(request.headers["accept-encoding"] || "");
+    const acceptsGzip = /(?:^|,)\s*gzip\s*(?:,|$)/i.test(request.headers["accept-encoding"] || "");
     const compress = acceptsGzip && COMPRESSIBLE.has(contentType.split(";")[0]);
 
     if (compress) {
