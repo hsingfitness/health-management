@@ -13,7 +13,9 @@ test("Education reading progress is stored locally by course slug only", () => {
   assert.ok(script.includes("JSON.stringify(Array.from(completed))"));
   assert.ok(script.includes("parseCompletedSections(localStorage.getItem"));
   assert.ok(script.includes("heading.dataset.educationProgressKey"));
-  assert.ok(script.includes("normalizedTitle"));
+  assert.ok(script.includes('["en", "zh", "ja", "ko"]'));
+  assert.ok(script.includes("heading.dataset.i18nOriginal"));
+  assert.ok(script.includes("legacyTitleOccurrences"));
   assert.ok(script.includes("completedSections.has(progressKey)"));
   assert.ok(script.includes("completedSections.add(progressKey)"));
   assert.ok(script.includes("catch (error)"));
