@@ -55,5 +55,5 @@ test("Marketplace supports product search combined with category and saved filte
   assert.ok(script.includes("SEARCH_TEXT.noMatches"));
   assert.ok(script.includes("const match = matchesCategory && matchesSaved && matchesSearch"));
   for (const value of ["搜索商品", "商品を検索", "상품 검색"]) assert.ok(translations.includes(value));
-  assert.match(styles, /\.marketplace-search/);
+  assert.match(css, /\.marketplace-search/);
 });
