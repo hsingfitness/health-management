@@ -12,7 +12,12 @@ const translations = fs.readFileSync(path.join(root, "js", "i18n", "translations
 test("operations overview is available only to super admins", () => {
     assert.match(adminHtml, /id="operations-tab-btn"[^>]*hidden/);
     assert.match(adminJs, /if \(isSuperAdmin\) document\.getElementById\("operations-tab-btn"\)\.hidden = false/);
-    assert.match(adminJs, /if \(isSuperAdmin\) \{\s*await Promise\.all\(\[initSecurityStatus\(\), initOperationsOverview\(\)\]\)/);
+    assert.match(adminJs, /if \(isSuperAdmin\) \{/);
+    assert.match(adminJs, /await Promise\.all\(\[initSecurityStatus\(\), initOperationsOverview\(\)\]\)/);
+    assert.match(adminJs, /operationsRefreshButton\.addEventListener\("click", initOperationsOverview\)/);
+    assert.match(adminHtml, /id="ops-services-refresh-btn"[^>]*aria-controls="ops-services-updated"/);
+    assert.match(adminJs, /if \(operationsRefreshInProgress\) return;/);
+    assert.match(adminJs, /new Date\(\)\.toLocaleTimeString\(\)/);
 });
 
 test("operations overview uses existing read-only health and order endpoints", () => {
@@ -55,7 +60,7 @@ test("contact enquiries are clearly documented as email-only and not retained in
 test("operations overview has responsive layout and translated labels", () => {
     assert.match(adminCss, /@media \(max-width: 760px\)/);
     assert.match(adminCss, /@media \(max-width: 420px\)/);
-    for (const key of ["admin.tab.operations", "admin.operations.ordersTitle", "admin.operations.servicesTitle", "admin.operations.enquiriesTitle", "admin.operations.appEnvironment", "admin.operations.productionMode", "admin.operations.nonProductionMode"]) {
+    for (const key of ["admin.tab.operations", "admin.operations.ordersTitle", "admin.operations.servicesTitle", "admin.operations.enquiriesTitle", "admin.operations.appEnvironment", "admin.operations.productionMode", "admin.operations.nonProductionMode", "admin.operations.refresh", "admin.operations.lastChecked"]) {
         assert.equal((translations.match(new RegExp('"' + key + '"', "g")) || []).length, 3, key);
     }
 });
