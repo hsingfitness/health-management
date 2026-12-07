@@ -385,6 +385,11 @@
         const category = activeCategory();
         const cards = document.querySelectorAll(".product-card");
         let visible = 0;
+        const savedCount = document.querySelector("[data-saved-count]");
+        if (savedCount) {
+            const availableSavedCount = Array.from(cards).filter((card) => savedProductIds.has(card.dataset.productId)).length;
+            savedCount.textContent = availableSavedCount ? "(" + availableSavedCount + ")" : "";
+        }
 
         const savedFilter = document.querySelector("[data-saved-filter]");
         const savedOnly = !!savedFilter && savedFilter.getAttribute("aria-pressed") === "true";
