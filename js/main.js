@@ -10,6 +10,23 @@ document.addEventListener("DOMContentLoaded", function () {
     -------------------------------- */
     const currentPath = window.location.pathname;
     const currentPage = currentPath.split("/").pop() || "index.html";
+
+    // Keep the children's learning brand available from every Education dropdown.
+    const educationMenu = document.querySelector("nav .education-mega-menu");
+    if (educationMenu && !educationMenu.querySelector(".education-kids-world-link")) {
+        const kidsWorldLink = document.createElement("a");
+        kidsWorldLink.className = "education-kids-world-link";
+        kidsWorldLink.href = currentPath.includes("/fitness/")
+            ? "../healthy-kids-world.html"
+            : "healthy-kids-world.html";
+        kidsWorldLink.textContent = "Healthy Kids World";
+        if (currentPage === "healthy-kids-world.html") {
+            kidsWorldLink.classList.add("active");
+            kidsWorldLink.setAttribute("aria-current", "page");
+        }
+        educationMenu.appendChild(kidsWorldLink);
+    }
+
     const navLinks = document.querySelectorAll("nav a");
 
     navLinks.forEach(function (link) {
@@ -180,12 +197,11 @@ document.addEventListener("DOMContentLoaded", function () {
 
         mainNav.querySelectorAll("a").forEach(function (link) {
             link.addEventListener("click", function () {
-                // Keep the mobile navigation open while the user moves through menu levels.
+                // Keep the menu open while users move through menu levels.
                 if (link.matches("nav .dropdown > a") ||
-                    (link.parentElement && (link.parentElement.classList.contains("education-menu-category") || link.parentElement.classList.contains("education-submenu-category")) )) {
+                    (link.parentElement && (link.parentElement.classList.contains("education-menu-category") || link.parentElement.classList.contains("education-submenu-category")))) {
                     return;
                 }
-                // Close only after a final topic link is selected.
                 mainNav.classList.remove("nav-open");
                 navToggle.setAttribute("aria-expanded", "false");
             });
