@@ -544,12 +544,14 @@ def test_integration_status_is_super_admin_only_and_does_not_disclose_secret_det
     assert response.status_code == 200
     payload = response.json()
     assert set(payload) == {
+        "app_environment",
         "database",
         "stripe_configured",
         "stripe_webhook_configured",
         "gmail_configured",
         "rate_limit_configured",
     }
+    assert isinstance(payload["app_environment"], str)
     assert payload["rate_limit_configured"] is False
     assert "gmail_address_value_preview" not in payload
     assert "gmail_app_password_length" not in payload
