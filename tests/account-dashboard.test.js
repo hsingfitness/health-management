@@ -54,6 +54,12 @@ test("dashboard re-renders dynamic labels when the selected language changes", (
   assert.match(dashboard, /function renderCurrentLanguage\(\)/);
 });
 
+test("payment and delivery status values are localized instead of exposing raw API codes", () => {
+  assert.match(dashboard, /function localizedStatus\(value\)/);
+  assert.match(dashboard, /paid: "account\.dashboard\.statusPaid"/);
+  assert.match(dashboard, /shipped: "account\.dashboard\.statusShipped"/);
+});
+
 test("dashboard interface labels are translated for all supported non-English languages", () => {
   for (const key of [
     "nav.myAccount",
@@ -62,7 +68,13 @@ test("dashboard interface labels are translated for all supported non-English la
     "account.dashboard.education",
     "account.dashboard.orders",
     "account.dashboard.ordersEmpty",
-    "account.dashboard.sessionExpired"
+    "account.dashboard.sessionExpired",
+    "account.dashboard.statusPaid",
+    "account.dashboard.statusPending",
+    "account.dashboard.statusCanceled",
+    "account.dashboard.statusFailed",
+    "account.dashboard.statusShipped",
+    "account.dashboard.statusDelivered"
   ]) {
     assert.equal((translations.match(new RegExp('"' + key.replaceAll(".", "\\.") + '"', "g")) || []).length, 3, key);
   }
