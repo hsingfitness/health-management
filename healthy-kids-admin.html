@@ -57,13 +57,14 @@
         <label>Choose file
           <input id="hkw-file" type="file" accept=".pdf,.mp4,.webm,.mov" required>
         </label>
-        <p class="hkw-admin-help">Private bucket limit: 500 MB per file. Accepted formats: PDF, MP4, WebM and MOV. The upload link is temporary and the file is not publicly accessible.</p>
+        <p class="hkw-admin-help">Private bucket limit: 500 MB per file. Large videos use resumable uploads. Accepted formats: PDF, MP4, WebM and MOV. The temporary upload token does not make the file public.</p>
         <button id="hkw-submit" type="submit">Upload and register resource</button>
       </form>
     </div>
   </section>
 </main>
 <footer><div class="container"><p>© 2026 Health Management. All Rights Reserved.</p></div></footer>
+<script src="https://cdn.jsdelivr.net/npm/tus-js-client@4.3.1/dist/tus.min.js"></script>
 <script src="js/auth.js"></script><script src="js/main.js"></script><script src="js/healthy-kids-admin.js"></script>
 </body>
 </html>
