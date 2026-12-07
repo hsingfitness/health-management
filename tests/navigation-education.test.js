@@ -83,3 +83,19 @@ test("Healthy Kids World is added to the Education dropdown and has a public lan
   assert.match(page, /Programme in development/);
   assert.match(page, /5 original animations/);
 });
+
+
+test("Healthy Kids World catalogue exposes video and PDF learning formats without pretending checkout is live", () => {
+  const root = path.join(__dirname, "..");
+  const landing = fs.readFileSync(path.join(root, "healthy-kids-world.html"), "utf8");
+  const store = fs.readFileSync(path.join(root, "healthy-kids-world-store.html"), "utf8");
+  const sitemap = fs.readFileSync(path.join(root, "sitemap.xml"), "utf8");
+  assert.ok(landing.includes('href="healthy-kids-world-store.html"'));
+  assert.match(store, /data-filter="video"/);
+  assert.match(store, /data-filter="pdf"/);
+  assert.match(store, /Animation video/);
+  assert.match(store, /Illustrated PDF/);
+  assert.match(store, /sales are not open yet/i);
+  assert.match(store, /account-authorised downloads/i);
+  assert.ok(sitemap.includes("healthy-kids-world-store.html"));
+});
