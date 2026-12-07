@@ -4,16 +4,21 @@ from types import SimpleNamespace
 from app.routers.education import handle_education_event, membership_is_active
 
 
+_UNSET = object()
+
+
 def make_membership(
     status="active",
-    current_period_end=None,
+    current_period_end=_UNSET,
     risk_flag=False,
     cancel_at_period_end=False,
 ):
+    if current_period_end is _UNSET:
+        current_period_end = datetime.now(timezone.utc) + timedelta(days=30)
     return SimpleNamespace(
         user_id="user-123",
         status=status,
-        current_period_end=current_period_end or datetime.now(timezone.utc) + timedelta(days=30),
+        current_period_end=current_period_end,
         risk_flag=risk_flag,
         cancel_at_period_end=cancel_at_period_end,
         stripe_customer_id="cus_test_123",
@@ -104,6 +109,7 @@ def test_cancel_at_period_end_keeps_access_until_the_period_expires():
     assert membership.cancel_at_period_end is True
     assert membership.status == "active"
     assert membership_is_active(membership)
+    assert not membership_is_active(membership, now=membership.current_period_end + timedelta(seconds=1))
     assert db.commits == 1
 
 
