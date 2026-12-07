@@ -536,3 +536,26 @@ test("assessment result scrolling respects reduced-motion preferences", () => {
  assert.ok(assessment.includes('behavior: reduceMotion ? "auto" : "smooth"'));
  assert.ok(assessment.includes('panel.scrollIntoView({'));
 });
+
+
+test("primary navigation follows the same button sequence on every page", () => {
+    const htmlFiles = walk(ROOT).filter((file) => file.endsWith(".html"));
+    const expected = ["index.html", "marketplace.html", "health-services.html", "education.html", "contact.html"];
+    const failures = [];
+
+    for (const file of htmlFiles) {
+        const html = fs.readFileSync(file, "utf8");
+        const nav = html.match(/<nav\b[^>]*>[\s\S]*?<\/nav>/i);
+        if (!nav) continue;
+
+        const directory = path.posix.dirname(path.relative(ROOT, file).split(path.sep).join("/"));
+        const links = [...nav[0].matchAll(/<li\b[^>]*>\s*<a\b[^>]*href=["']([^"']+)["'][^>]*>/gi)]
+            .map((match) => path.posix.normalize(path.posix.join(directory, match[1])));
+
+        if (JSON.stringify(links) !== JSON.stringify(expected)) {
+            failures.push(\`\${path.relative(ROOT, file)}: \${links.join(" -> ")}\`);
+        }
+    }
+
+    assert.deepEqual(failures, []);
+});
