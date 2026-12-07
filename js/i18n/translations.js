@@ -349,6 +349,9 @@ window.I18N = {
         "education.index.searchPlaceholder": "输入主题名称",
         "education.index.navLabel": "教育内容索引",
         "education.index.noResults": "没有找到匹配的主题。",
+        "education.progress.summary": "已阅读章节",
+        "education.progress.markRead": "标记为已读",
+        "education.progress.progressLabel": "教育内容阅读进度",
 
         "education.card1.title": "理解人体系统",
         "education.card1.body": "学习健康、人体系统、运动、恢复与日常习惯的基础知识。",
@@ -877,6 +880,9 @@ window.I18N = {
         "education.index.searchPlaceholder": "トピックを入力",
         "education.index.navLabel": "教育セクション一覧",
         "education.index.noResults": "一致するセクションがありません。",
+        "education.progress.summary": "読了したセクション",
+        "education.progress.markRead": "読了としてマーク",
+        "education.progress.progressLabel": "教育コンテンツの読書進捗",
 
         "education.card1.title": "身体システムを理解する",
         "education.card1.body": "健康、身体システム、運動、回復、日常習慣の基礎を学びます。",
@@ -1405,6 +1411,9 @@ window.I18N = {
         "education.index.searchPlaceholder": "주제 입력",
         "education.index.navLabel": "교육 섹션 색인",
         "education.index.noResults": "일치하는 섹션이 없습니다.",
+        "education.progress.summary": "읽은 섹션",
+        "education.progress.markRead": "읽음으로 표시",
+        "education.progress.progressLabel": "교육 콘텐츠 읽기 진행률",
 
         "education.card1.title": "인체 시스템 이해하기",
         "education.card1.body": "건강, 신체 시스템, 움직임, 회복 및 일상 습관의 기초를 배웁니다.",

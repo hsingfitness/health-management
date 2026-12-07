@@ -277,3 +277,64 @@
     width: 100%;
   }
 }
+
+
+/* Private, browser-local reading progress controls in the protected Education index. */
+#education-content .education-index .education-progress-summary {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0 0 8px;
+  color: var(--edu-muted);
+  font-size: .95rem;
+}
+#education-content .education-index .education-progress-summary strong {
+  color: var(--edu-ink);
+  font-variant-numeric: tabular-nums;
+}
+#education-content .education-index > .container > progress {
+  display: block;
+  width: min(100%, 520px);
+  height: 10px;
+  margin: 0 0 22px;
+  accent-color: var(--edu-teal);
+}
+#education-content .education-index li {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  padding: 12px 15px;
+  border: 1px solid var(--edu-line);
+  border-radius: 12px;
+  background: #fff;
+}
+#education-content .education-index li a {
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+#education-content .education-index li a:hover {
+  border-color: transparent;
+  background: transparent;
+  text-decoration: underline;
+}
+#education-content .education-index .education-read-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  margin: 0;
+  color: var(--edu-muted);
+  font-size: .88rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+#education-content .education-index .education-read-control input {
+  width: 18px;
+  height: 18px;
+  min-height: 18px;
+  margin: 0;
+  accent-color: var(--edu-teal);
+}

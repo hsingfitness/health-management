@@ -20,6 +20,49 @@
     if (messageElement) messageElement.textContent = message;
   }
 
+  function readCompletedSections() {
+    try {
+      const stored = JSON.parse(localStorage.getItem("hm_education_progress_v1_" + slug) || "[]");
+      return new Set(Array.isArray(stored) ? stored.filter(function (id) {
+        return typeof id === "string" && id.length <= 120;
+      }) : []);
+    } catch (error) {
+      return new Set();
+    }
+  }
+
+  function saveCompletedSections(completed) {
+    try {
+      localStorage.setItem("hm_education_progress_v1_" + slug, JSON.stringify(Array.from(completed)));
+      return true;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  function translateEducationIndex(index) {
+    let language = "en";
+    try {
+      language = localStorage.getItem("hm_lang") || "en";
+    } catch (error) {
+      language = "en";
+    }
+    const dictionary = window.I18N && window.I18N[language];
+    if (!dictionary) return;
+    index.querySelectorAll("[data-i18n]").forEach(function (element) {
+      const value = dictionary[element.dataset.i18n];
+      if (typeof value === "string") element.textContent = value;
+    });
+    index.querySelectorAll("[data-i18n-placeholder]").forEach(function (element) {
+      const value = dictionary[element.dataset.i18nPlaceholder];
+      if (typeof value === "string") element.setAttribute("placeholder", value);
+    });
+    index.querySelectorAll("[data-i18n-aria-label]").forEach(function (element) {
+      const value = dictionary[element.dataset.i18nAriaLabel];
+      if (typeof value === "string") element.setAttribute("aria-label", value);
+    });
+  }
+
   function buildEducationIndex() {
     const existingIndex = mount.querySelector(".education-index");
     if (existingIndex) existingIndex.remove();
@@ -72,6 +115,8 @@
 
     const list = document.createElement("ul");
     const entries = [];
+    const completedSections = readCompletedSections();
+    const titleOccurrences = new Map();
 
     headings.forEach(function (heading, position) {
       const labelText = heading.textContent.replace(/\s+/g, " ").trim();
@@ -86,17 +131,88 @@
         heading.id = candidate;
         usedIds.add(candidate);
       }
+      // Prefer authored IDs. For legacy headings with generated positional anchors,
+      // use a stable title fingerprint so unrelated insertions/reordering do not shift progress.
+      const generatedAnchor = /^education-section-\d+(?:-\d+)?$/.test(heading.id);
+      const normalizedTitle = labelText.normalize("NFKC").trim().toLocaleLowerCase();
+      const occurrence = (titleOccurrences.get(normalizedTitle) || 0) + 1;
+      titleOccurrences.set(normalizedTitle, occurrence);
+      let progressKey = heading.dataset.educationProgressKey;
+      if (!progressKey) {
+        if (!generatedAnchor && heading.id) {
+          progressKey = "id:" + heading.id;
+        } else {
+          let firstHash = 2166136261;
+          let secondHash = 2246822519;
+          for (let i = 0; i < normalizedTitle.length; i += 1) {
+            const code = normalizedTitle.charCodeAt(i);
+            firstHash = Math.imul(firstHash ^ code, 16777619);
+            secondHash = Math.imul(secondHash ^ code, 3266489917);
+          }
+          progressKey = "title:" + (firstHash >>> 0).toString(36) + "-" + (secondHash >>> 0).toString(36);
+          if (occurrence > 1) progressKey += ":" + occurrence;
+        }
+        heading.dataset.educationProgressKey = progressKey;
+      }
+
       const item = document.createElement("li");
       const link = document.createElement("a");
       link.href = "#" + heading.id;
       link.textContent = labelText;
       item.appendChild(link);
+
+      const readLabel = document.createElement("label");
+      readLabel.htmlFor = uniqueId("education-read-" + (position + 1));
+      readLabel.className = "education-read-control";
+      const readCheckbox = document.createElement("input");
+      readCheckbox.type = "checkbox";
+      readCheckbox.id = readLabel.htmlFor;
+      readCheckbox.checked = completedSections.has(progressKey);
+      readCheckbox.addEventListener("change", function () {
+        if (readCheckbox.checked) completedSections.add(progressKey);
+        else completedSections.delete(progressKey);
+        saveCompletedSections(completedSections);
+        updateProgress();
+      });
+      const readLabelText = document.createElement("span");
+      readLabelText.dataset.i18n = "education.progress.markRead";
+      readLabelText.textContent = "Read";
+      readLabel.appendChild(readCheckbox);
+      readLabel.appendChild(readLabelText);
+      item.appendChild(readLabel);
       list.appendChild(item);
-      entries.push({ item: item, searchText: labelText.toLocaleLowerCase() });
+      entries.push({ item: item, searchText: labelText.toLocaleLowerCase(), checkbox: readCheckbox });
     });
 
     if (!entries.length) return;
     nav.appendChild(list);
+
+    // Persist only section IDs in this browser; no account, health, or server data is involved.
+    const progressSummary = document.createElement("p");
+    progressSummary.className = "education-progress-summary";
+    progressSummary.setAttribute("role", "status");
+    progressSummary.setAttribute("aria-live", "polite");
+
+    const progressLabel = document.createElement("span");
+    progressLabel.dataset.i18n = "education.progress.summary";
+    progressLabel.textContent = "Sections read";
+
+    const progressCount = document.createElement("strong");
+    const progress = document.createElement("progress");
+    progress.max = entries.length;
+    progress.setAttribute("aria-label", "Education reading progress");
+    progress.dataset.i18nAriaLabel = "education.progress.progressLabel";
+
+    function updateProgress() {
+      const completed = entries.filter(function (entry) {
+        return entry.checkbox.checked;
+      }).length;
+      progress.value = completed;
+      progressCount.textContent = completed + " / " + entries.length;
+    }
+    updateProgress();
+    progressSummary.appendChild(progressLabel);
+    progressSummary.appendChild(progressCount);
 
     const empty = document.createElement("p");
     empty.hidden = true;
@@ -105,11 +221,14 @@
     empty.textContent = "No sections match your search.";
 
     container.appendChild(title);
+    container.appendChild(progressSummary);
+    container.appendChild(progress);
     container.appendChild(label);
     container.appendChild(search);
     container.appendChild(nav);
     container.appendChild(empty);
     index.appendChild(container);
+    translateEducationIndex(index);
 
     const pageTitle = mount.querySelector("h1");
     const hero = pageTitle && pageTitle.closest("section");
