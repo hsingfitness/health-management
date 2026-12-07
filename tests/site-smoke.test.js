@@ -515,3 +515,16 @@ test("admin dashboard provides a keyboard skip link to its focusable main landma
  assert.ok(html.includes('<main id="main-content" tabindex="-1" class="admin-page">'));
  assert.ok(html.includes('assets/css/accessibility-navigation.css'));
 });
+
+
+test("shared navigation script leaves form validation to dedicated form handlers", () => {
+ const main = fs.readFileSync(path.join(ROOT, "js/main.js"), "utf8");
+ const contact = fs.readFileSync(path.join(ROOT, "js/contact.js"), "utf8");
+ const auth = fs.readFileSync(path.join(ROOT, "js/auth.js"), "utf8");
+ assert.ok(!main.includes('document.querySelector("form")'));
+ assert.ok(!main.includes('alert("Please enter a valid email address.'));
+ assert.ok(contact.includes('contactForm.addEventListener("submit"'));
+ assert.ok(contact.includes("const emailPattern = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/;"));
+ assert.ok(auth.includes('getElementById("login-form")'));
+ assert.ok(auth.includes('getElementById("signup-form")'));
+});

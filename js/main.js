@@ -206,19 +206,4 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     }
 
-    /* --------------------------------
-       Contact Form Validation
-    -------------------------------- */
-    const form = document.querySelector("form");
-
-    if (form) {
-        form.addEventListener("submit", function (event) {
-            const email = document.getElementById("email");
-
-            if (email && !email.value.includes("@")) {
-                event.preventDefault();
-                alert("Please enter a valid email address.");
-            }
-        });
-    }
 });
