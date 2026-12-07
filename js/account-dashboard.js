@@ -27,6 +27,12 @@
   };
 
   const LANGUAGE_LOCALES = { en: "en-AU", zh: "zh-CN", ja: "ja-JP", ko: "ko-KR" };
+  let dashboardProfile = null;
+  let dashboardEducation = null;
+  let dashboardOrders = null;
+  let ordersUnavailable = false;
+  let lastLoadHadFailures = false;
+  let dashboardHasLoaded = false;
 
   function t(key) {
     const language = window.HMLang && typeof window.HMLang.get === "function"
@@ -252,6 +258,27 @@
     list.appendChild(message);
   }
 
+  function renderCurrentLanguage() {
+    if (!dashboardHasLoaded) return;
+    if (dashboardProfile) renderProfile(dashboardProfile);
+    else {
+      setText("account-name", "—");
+      setText("account-email", "—");
+      setText("account-plan", "—");
+    }
+    if (dashboardEducation) renderEducation(dashboardEducation);
+    else {
+      setText("account-education-status", "—");
+      const period = document.getElementById("account-education-period");
+      const review = document.getElementById("account-education-review");
+      if (period) period.hidden = true;
+      if (review) review.hidden = true;
+    }
+    if (ordersUnavailable) renderOrdersError();
+    else if (dashboardOrders) renderOrders(dashboardOrders);
+    showMessage(lastLoadHadFailures ? t("account.dashboard.partialError") : t("account.dashboard.loaded"));
+  }
+
   async function loadDashboard() {
     const token = getToken();
     if (!token) {
@@ -281,26 +308,20 @@
       return;
     }
 
-    let failures = 0;
-    if (results[0].status === "fulfilled") renderProfile(results[0].value);
-    else failures += 1;
-
-    if (results[1].status === "fulfilled") renderEducation(results[1].value);
-    else failures += 1;
-
-    if (results[2].status === "fulfilled") renderOrders(results[2].value);
-    else {
-      failures += 1;
-      renderOrdersError();
-    }
-
-    showMessage(failures ? t("account.dashboard.partialError") : t("account.dashboard.loaded"));
+    dashboardProfile = results[0].status === "fulfilled" ? results[0].value : null;
+    dashboardEducation = results[1].status === "fulfilled" ? results[1].value : null;
+    dashboardOrders = results[2].status === "fulfilled" ? results[2].value : null;
+    ordersUnavailable = results[2].status !== "fulfilled";
+    lastLoadHadFailures = results.some(function (result) { return result.status !== "fulfilled"; });
+    dashboardHasLoaded = true;
+    renderCurrentLanguage();
     if (refresh) refresh.disabled = false;
   }
 
   function init() {
     const refresh = document.getElementById("account-refresh");
     if (refresh) refresh.addEventListener("click", loadDashboard);
+    document.addEventListener("hm:languagechange", renderCurrentLanguage);
     loadDashboard();
   }
 
