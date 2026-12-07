@@ -13,6 +13,7 @@
 <link rel="stylesheet" href="assets/css/style.css">
     <link rel="stylesheet" href="assets/css/site-wide-refresh.css">
     <link rel="stylesheet" href="assets/css/accessibility-navigation.css">
+<link rel="stylesheet" href="assets/css/admin-operations.css">
 </head>
 <body>
 <a class="skip-link" href="#main-content" data-i18n="a11y.skipToMain">Skip to main content</a>
@@ -119,13 +120,52 @@
             </section>
 
             <div class="admin-tabs" role="tablist">
-                <button type="button" class="admin-tab is-active" data-tab="products" role="tab" aria-controls="tab-products" aria-selected="true" data-i18n="admin.tab.products">Products</button>
+                <button type="button" class="admin-tab is-active" data-tab="operations" role="tab" aria-controls="tab-operations" aria-selected="true" id="operations-tab-btn" hidden data-i18n="admin.tab.operations">Operations</button>
+                <button type="button" class="admin-tab" data-tab="products" role="tab" aria-controls="tab-products" aria-selected="false" data-i18n="admin.tab.products">Products</button>
                 <button type="button" class="admin-tab" data-tab="categories" role="tab" aria-controls="tab-categories" aria-selected="false" data-i18n="admin.tab.categories">Categories</button>
                 <button type="button" class="admin-tab" data-tab="suppliers" role="tab" aria-controls="tab-suppliers" aria-selected="false" id="suppliers-tab-btn" hidden data-i18n="admin.tab.suppliers">Suppliers</button>
                 <button type="button" class="admin-tab" data-tab="purchase-orders" role="tab" aria-controls="tab-purchase-orders" aria-selected="false" id="purchase-orders-tab-btn" hidden data-i18n="admin.tab.purchaseOrders">Purchase Orders</button>
                 <button type="button" class="admin-tab" data-tab="orders" role="tab" aria-controls="tab-orders" aria-selected="false" id="orders-tab-btn" hidden data-i18n="admin.tab.orders">Orders</button>
                 <button type="button" class="admin-tab" data-tab="operators" role="tab" aria-controls="tab-operators" aria-selected="false" id="operators-tab-btn" hidden data-i18n="admin.tab.operators">Operators</button>
             </div>
+
+            <!-- ============ OPERATIONS OVERVIEW (super admin only) ============ -->
+            <section id="tab-operations" class="admin-panel" hidden>
+                <div class="admin-operations-grid">
+                    <section class="admin-form admin-operations-card" aria-labelledby="operations-orders-title">
+                        <h2 id="operations-orders-title" data-i18n="admin.operations.ordersTitle">Order operations</h2>
+                        <p data-i18n="admin.operations.ordersIntro">Aggregate order counts only. Customer details remain in the existing Orders tab.</p>
+                        <dl class="admin-operations-metrics">
+                            <div><dt data-i18n="admin.operations.totalOrders">Total orders</dt><dd id="ops-order-total">—</dd></div>
+                            <div><dt data-i18n="admin.operations.pendingPayment">Awaiting payment</dt><dd id="ops-order-pending">—</dd></div>
+                            <div><dt data-i18n="admin.operations.paidOrders">Paid orders</dt><dd id="ops-order-paid">—</dd></div>
+                            <div><dt data-i18n="admin.operations.awaitingDispatch">Awaiting dispatch</dt><dd id="ops-order-awaiting">—</dd></div>
+                            <div><dt data-i18n="admin.operations.shippedOrders">Shipped</dt><dd id="ops-order-shipped">—</dd></div>
+                            <div><dt data-i18n="admin.operations.deliveredOrders">Delivered</dt><dd id="ops-order-delivered">—</dd></div>
+                        </dl>
+                        <p id="ops-order-status" class="admin-muted" role="status" aria-live="polite" data-i18n="admin.operations.ordersLoading">Loading order summary…</p>
+                    </section>
+
+                    <section class="admin-form admin-operations-card" aria-labelledby="operations-services-title">
+                        <h2 id="operations-services-title" data-i18n="admin.operations.servicesTitle">Service configuration</h2>
+                        <p data-i18n="admin.operations.servicesIntro">Configuration indicators are not live provider transaction tests.</p>
+                        <ul class="admin-operations-status-list">
+                            <li><span data-i18n="admin.operations.apiDatabase">API and database</span><strong id="ops-api-status" data-state="unknown">Checking…</strong></li>
+                            <li><span data-i18n="admin.operations.stripe">Stripe credentials</span><strong id="ops-stripe-status" data-state="unknown">Checking…</strong></li>
+                            <li><span data-i18n="admin.operations.stripeWebhook">Stripe webhook secret</span><strong id="ops-stripe-webhook-status" data-state="unknown">Checking…</strong></li>
+                            <li><span data-i18n="admin.operations.email">Email configuration</span><strong id="ops-email-status" data-state="unknown">Checking…</strong></li>
+                            <li><span data-i18n="admin.operations.rateLimit">Shared rate limiting</span><strong id="ops-rate-limit-status" data-state="unknown">Checking…</strong></li>
+                        </ul>
+                        <p id="ops-services-updated" class="admin-muted" role="status" aria-live="polite" data-i18n="admin.operations.servicesLoading">Checking service configuration…</p>
+                    </section>
+
+                    <section class="admin-form admin-operations-card" aria-labelledby="operations-enquiries-title">
+                        <h2 id="operations-enquiries-title" data-i18n="admin.operations.enquiriesTitle">Contact enquiries</h2>
+                        <p data-i18n="admin.operations.enquiriesBody">Contact messages are sent to the configured submissions inbox. The website does not store enquiry content or provide an in-app enquiry history.</p>
+                        <p class="admin-muted" data-i18n="admin.operations.enquiriesNote">Check the mailbox for new messages; do not add enquiry content to health-assessment records.</p>
+                    </section>
+                </div>
+            </section>
 
             <!-- ============ PRODUCTS TAB ============ -->
             <section id="tab-products" class="admin-panel">
