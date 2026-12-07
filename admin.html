@@ -149,6 +149,9 @@
                     <section class="admin-form admin-operations-card" aria-labelledby="operations-services-title">
                         <h2 id="operations-services-title" data-i18n="admin.operations.servicesTitle">Service configuration</h2>
                         <p data-i18n="admin.operations.servicesIntro">Configuration indicators are not live provider transaction tests.</p>
+                        <div class="admin-form__actions">
+                            <button type="button" class="button button-outline" id="ops-services-refresh-btn" aria-controls="ops-services-updated" data-i18n="admin.operations.refresh">Refresh status</button>
+                        </div>
                         <ul class="admin-operations-status-list">
                             <li><span data-i18n="admin.operations.appEnvironment">Application mode</span><strong id="ops-app-environment" data-state="unknown" data-i18n="admin.operations.checking">Checking…</strong></li>
                             <li><span data-i18n="admin.operations.apiDatabase">API and database</span><strong id="ops-api-status" data-state="unknown" data-i18n="admin.operations.checking">Checking…</strong></li>
