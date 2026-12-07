@@ -22,6 +22,9 @@ test("Education index provides accessible per-section completion and progress fe
   assert.match(script, /aria-live\", \"polite\"/);
   assert.match(script, /progress\.max = entries\.length/);
   assert.match(script, /progress\.value = completed/);
+  assert.match(script, /function translateEducationIndex\\(index\\)/);
+  assert.match(script, /dictionary\\[element\\.dataset\\.i18n\\]/);
+  assert.match(script, /translateEducationIndex\\(index\\)/);
   assert.match(styles, /education-read-control/);
   assert.match(styles, /education-progress-summary/);
 });
