@@ -679,19 +679,19 @@ test("Healthy Kids World parent guide supports practical, safe family learning",
     const guide = fs.readFileSync(path.join(ROOT, "healthy-kids-world-parent-guide.html"), "utf8");
     const printScript = fs.readFileSync(path.join(ROOT, "js/hkw-parent-guide.js"), "utf8");
 
-    assert.match(overview, /healthy-kids-world-parent-guide\\.html/);
-    assert.match(worksheets, /healthy-kids-world-parent-guide\\.html/);
-    assert.match(teacher, /healthy-kids-world-parent-guide\\.html/);
-    assert.match(guide, /property="og:url" content="https:\\/\\/hsingfitness\\.github\\.io\\/health-management\\/healthy-kids-world-parent-guide\\.html"/);
-    assert.match(guide, /@media print/);
-    assert.match(guide, /id="hkw-print-parent-guide"/);
-    assert.match(printScript, /window\\.print\\(\\)/);
+    assert.ok(overview.includes("healthy-kids-world-parent-guide.html"));
+    assert.ok(worksheets.includes("healthy-kids-world-parent-guide.html"));
+    assert.ok(teacher.includes("healthy-kids-world-parent-guide.html"));
+    assert.ok(guide.includes('property="og:url" content="https://hsingfitness.github.io/health-management/healthy-kids-world-parent-guide.html"'));
+    assert.ok(guide.includes("@media print"));
+    assert.ok(guide.includes('id="hkw-print-parent-guide"'));
+    assert.ok(printScript.includes("window.print()"));
     for (const phrase of ["Food safety", "Oral healthcare", "Body systems", "Fitness and movement", "Nutrition"]) {
         assert.ok(guide.toLowerCase().includes(phrase.toLowerCase()), "Parent guide missing " + phrase);
     }
-    assert.match(guide, /Our weekly healthy-habits tracker/);
-    assert.match(guide, /does not recommend cleanses, detox products or fasting routines/);
-    assert.match(guide, /Do not require tasting foods/);
-    assert.match(guide, /does not ask for a child's name, health details or online account/);
-    assert.doesNotMatch(guide, /fetch\\s*\\(|XMLHttpRequest|sendBeacon/);
+    assert.ok(guide.includes("Our weekly healthy-habits tracker"));
+    assert.ok(guide.includes("does not recommend cleanses, detox products or fasting routines"));
+    assert.ok(guide.includes("Do not require tasting foods"));
+    assert.ok(guide.includes("does not ask for a child's name, health details or online account"));
+    assert.ok(!/fetch\s*\(|XMLHttpRequest|sendBeacon/.test(guide));
 });
