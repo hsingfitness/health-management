@@ -70,3 +70,8 @@ test("Marketplace search metadata escapes attribute quotes", () => {
   assert.ok(script.includes('replace(/"/g, "&quot;")'));
   assert.ok(script.includes('replace(/\'/g, "&#39;")'));
 });
+test("Marketplace search uses locale-independent case folding", () => {
+  assert.ok(script.includes('searchInput.value.trim().toLowerCase()'));
+  assert.ok(script.includes('(card.dataset.searchText || "").toLowerCase().includes(searchTerm)'));
+  assert.doesNotMatch(script, /searchTerm.*toLocaleLowerCase|searchText.*toLocaleLowerCase/);
+});
