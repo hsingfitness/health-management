@@ -25,6 +25,36 @@
     if (!response.ok) throw new Error(data.detail || "The request could not be completed.");
     return data;
   }
+  function uploadWithTus(file, upload, contentType) {
+    return new Promise((resolve, reject) => {
+      if (!window.tus || typeof window.tus.Upload !== "function") {
+        reject(new Error("The resumable upload library could not be loaded. Refresh and try again."));
+        return;
+      }
+      const tusUpload = new window.tus.Upload(file, {
+        endpoint: upload.tus_endpoint,
+        retryDelays: [0, 3000, 5000, 10000, 20000],
+        headers: { "x-signature": upload.upload_token },
+        uploadDataDuringCreation: true,
+        removeFingerprintOnSuccess: true,
+        chunkSize: 6 * 1024 * 1024,
+        metadata: {
+          bucketName: "hkw-private",
+          objectName: upload.storage_path,
+          contentType,
+          cacheControl: "0"
+        },
+        onError: reject,
+        onProgress: (bytesUploaded, bytesTotal) => {
+          const percent = Math.round((bytesUploaded / bytesTotal) * 100);
+          setStatus("Uploading privately… " + percent + "%");
+        },
+        onSuccess: resolve
+      });
+      tusUpload.start();
+    });
+  }
+
   function safeFilename(name) {
     return name.normalize("NFKD").replace(/[^A-Za-z0-9._ -]/g, "-").replace(/\s+/g, " ").slice(0, 180);
   }
@@ -89,12 +119,7 @@
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ product_id: productId, asset_type: assetType, file_name: fileName })
       });
-      const uploadResponse = await fetch(upload.upload_url, {
-        method: "PUT",
-        headers: { "Content-Type": mimeFor(file, extension), "x-upsert": "false" },
-        body: file
-      });
-      if (!uploadResponse.ok) throw new Error("Storage upload failed. The file was not registered.");
+      await uploadWithTus(file, upload, mimeFor(file, extension));
       await api("/digital/admin/assets", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
