@@ -187,6 +187,7 @@
                 refreshButton.disabled = false;
                 refreshButton.removeAttribute("aria-busy");
             }
+            renderOperationsFreshness();
         }
     }
 
