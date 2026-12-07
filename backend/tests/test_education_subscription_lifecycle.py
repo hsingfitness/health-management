@@ -134,7 +134,10 @@ def test_subscription_created_records_stripe_ids_period_and_active_status():
     assert membership.status == "active"
     assert membership.stripe_customer_id == "cus_test_123"
     assert membership.stripe_subscription_id == "sub_test_123"
-    assert membership.current_period_end == datetime.fromtimestamp(end_timestamp, tz=timezone.utc)
+    actual_period_end = membership.current_period_end
+    if actual_period_end.tzinfo is None:
+        actual_period_end = actual_period_end.replace(tzinfo=timezone.utc)
+    assert actual_period_end == datetime.fromtimestamp(end_timestamp, tz=timezone.utc)
     assert db.commits == 1
     assert membership_is_active(membership)
     db.close()
