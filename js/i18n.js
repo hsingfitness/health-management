@@ -82,7 +82,7 @@
         // accessible, click-driven markup regardless of what (if
         // anything) was hand-written in that page's HTML.
         wrapper.innerHTML =
-            '<button type="button" class="btn-language" id="lang-toggle" aria-controls="lang-menu" aria-expanded="false" data-i18n-aria-label="a11y.changeLanguage" aria-label="Change language">' +
+            '<button type="button" class="btn-language" id="lang-toggle" aria-controls="lang-menu" aria-expanded="false" aria-label="EN, Change language">' +
                 '<span id="lang-current-flag">🌐</span> <span id="lang-current-label">EN</span>' +
             '</button>' +
             '<div class="language-menu" id="lang-menu"></div>';
@@ -166,6 +166,13 @@
 
         translateElements(document, dict, code);
         restoreBrandName();
+
+        // Keep the visible language code inside the accessible name so the
+        // button's name contains its visible label in every supported language.
+        var changeLanguageLabel = (code !== "en" && dict["a11y.changeLanguage"])
+            ? dict["a11y.changeLanguage"]
+            : "Change language";
+        if (toggleBtn) toggleBtn.setAttribute("aria-label", lang.short + ", " + changeLanguageLabel);
 
         translateAuthSlot(dict, code);
 
