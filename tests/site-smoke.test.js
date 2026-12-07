@@ -538,6 +538,7 @@ test("assessment result scrolling respects reduced-motion preferences", () => {
 });
 
 
+
 test("primary navigation follows the same button sequence on every page", () => {
     const htmlFiles = walk(ROOT).filter((file) => file.endsWith(".html"));
     const expected = ["index.html", "marketplace.html", "health-services.html", "education.html", "contact.html"];
@@ -553,7 +554,7 @@ test("primary navigation follows the same button sequence on every page", () => 
             .map((match) => path.posix.normalize(path.posix.join(directory, match[1])));
 
         if (JSON.stringify(links) !== JSON.stringify(expected)) {
-            failures.push(\`\${path.relative(ROOT, file)}: \${links.join(" -> ")}\`);
+            failures.push(path.relative(ROOT, file) + ": " + links.join(" -> "));
         }
     }
 
