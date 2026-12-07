@@ -637,7 +637,7 @@ test("Healthy Kids World lesson progress is browser-local and available on all f
 
 test("Healthy Kids World offers five printable, child-friendly activity worksheets", () => {
     const overview = fs.readFileSync(path.join(ROOT, "healthy-kids-world.html"), "utf8");
-    const worksheets = fs.readFileSync(path.join(ROOT, "healthy-kids-world-worksheets.html"), "utf8");
+    const worksheets = fs.readFileSync(path.join(ROOT, "healthy-kids-world-worksheets.html"), "utf8");\n    const printScript = fs.readFileSync(path.join(ROOT, "js/hkw-worksheets.js"), "utf8");
 
     assert.match(overview, /healthy-kids-world-worksheets\.html/);
     assert.match(worksheets, /window\.print\(\)/);
