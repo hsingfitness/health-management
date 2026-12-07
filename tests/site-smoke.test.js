@@ -545,3 +545,33 @@ test("pages using the external Font Awesome stylesheet preconnect to its CDN", (
   assert.ok(html.includes('https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css'), page);
  }
 });
+
+
+test("public pages expose valid, page-specific Schema.org structured data", () => {
+ const expectations = [
+  ["index.html", ["Organization", "WebSite", "WebPage"]],
+  ["health-services.html", ["WebPage", "Service"]],
+  ["marketplace.html", ["CollectionPage"]],
+  ["assessment.html", ["WebPage"]],
+  ["contact.html", ["ContactPage"]],
+  ["legal/privacy-policy.html", ["WebPage"]],
+  ["legal/terms-of-service.html", ["WebPage"]],
+  ["legal/disclaimer.html", ["WebPage"]]
+ ];
+ for (const [page, expectedTypes] of expectations) {
+  const html = fs.readFileSync(path.join(ROOT, page), "utf8");
+  const match = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/i);
+  assert.ok(match, page + " must include JSON-LD");
+  const data = JSON.parse(match[1]);
+  assert.equal(data["@context"], "https://schema.org", page);
+  assert.ok(Array.isArray(data["@graph"]), page + " must use a JSON-LD graph");
+  const types = data["@graph"].flatMap((node) => Array.isArray(node["@type"]) ? node["@type"] : [node["@type"]]);
+  for (const type of expectedTypes) assert.ok(types.includes(type), page + " missing " + type);
+ }
+ const education = fs.readFileSync(path.join(ROOT, "education.html"), "utf8");
+ const memberAssessment = fs.readFileSync(path.join(ROOT, "assessment_member.html"), "utf8");
+ const vipAssessment = fs.readFileSync(path.join(ROOT, "assessment_vip.html"), "utf8");
+ assert.doesNotMatch(education, /application\/ld\+json/i);
+ assert.doesNotMatch(memberAssessment, /application\/ld\+json/i);
+ assert.doesNotMatch(vipAssessment, /application\/ld\+json/i);
+});
