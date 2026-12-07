@@ -1,6 +1,10 @@
 from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace
 
+from sqlalchemy import create_engine
+from sqlalchemy.orm import Session
+
+from app.models import EducationMembership
 from app.routers.education import handle_education_event, membership_is_active
 
 
@@ -31,38 +35,12 @@ def make_membership(
 class FakeQuery:
     def __init__(self, membership):
         self.membership = membership
-        self.conditions = []
 
-    def filter(self, *conditions):
-        self.conditions.extend(conditions)
+    def filter(self, *_conditions):
         return self
 
-    def _matches(self, condition):
-        from sqlalchemy.sql import operators
-        from sqlalchemy.sql.elements import BinaryExpression, BooleanClauseList, Grouping
-
-        if isinstance(condition, Grouping):
-            return self._matches(condition.element)
-        if isinstance(condition, BooleanClauseList):
-            checks = [self._matches(item) for item in condition.clauses]
-            if condition.operator is operators.and_:
-                return all(checks)
-            if condition.operator is operators.or_:
-                return any(checks)
-        if isinstance(condition, BinaryExpression):
-            field = getattr(condition.left, "key", None)
-            actual = getattr(self.membership, field, None)
-            if condition.operator is operators.eq:
-                return actual == condition.right.value
-            if condition.operator is operators.is_:
-                return actual is None
-        raise AssertionError(f"Unsupported SQLAlchemy filter expression: {condition!r}")
-
     def first(self):
-        if self.membership is None:
-            return None
-        return self.membership if all(self._matches(item) for item in self.conditions) else None
-
+        return self.membership
 
 class FakeDB:
     def __init__(self, membership):
@@ -74,6 +52,40 @@ class FakeDB:
 
     def commit(self):
         self.commits += 1
+
+
+class SQLiteDB:
+    """Use real SQL filtering for tests that exercise Stripe-ID matching."""
+
+    def __init__(self, membership):
+        self.engine = create_engine("sqlite:///:memory:")
+        EducationMembership.__table__.create(self.engine)
+        self.session = Session(self.engine)
+        self.membership = EducationMembership(
+            user_id=membership.user_id,
+            status=membership.status,
+            current_period_end=membership.current_period_end,
+            risk_flag=membership.risk_flag,
+            cancel_at_period_end=membership.cancel_at_period_end,
+            stripe_customer_id=membership.stripe_customer_id,
+            stripe_subscription_id=membership.stripe_subscription_id,
+        )
+        self.session.add(self.membership)
+        self.session.commit()
+        self.commits = 0
+
+    def query(self, model):
+        return self.session.query(model)
+
+    def commit(self):
+        self.commits += 1
+        self.session.commit()
+
+    def close(self):
+        self.session.close()
+        self.engine.dispose()
+
+
 
 
 def subscription_event(event_type, **overrides):
@@ -105,7 +117,8 @@ def test_subscription_created_records_stripe_ids_period_and_active_status():
         stripe_customer_id=None,
         stripe_subscription_id=None,
     )
-    db = FakeDB(membership)
+    db = SQLiteDB(membership)
+    membership = db.membership
     end_timestamp = int((datetime.now(timezone.utc) + timedelta(days=30)).timestamp())
 
     handle_education_event(
@@ -122,6 +135,7 @@ def test_subscription_created_records_stripe_ids_period_and_active_status():
     assert membership.current_period_end == datetime.fromtimestamp(end_timestamp, tz=timezone.utc)
     assert db.commits == 1
     assert membership_is_active(membership)
+    db.close()
 
 
 def test_cancel_at_period_end_keeps_access_until_the_period_expires():
@@ -221,7 +235,8 @@ def test_unmatched_subscription_id_and_unrelated_event_are_ignored():
         stripe_customer_id="cus_test_123",
         stripe_subscription_id="sub_existing_456",
     )
-    db = FakeDB(membership)
+    db = SQLiteDB(membership)
+    membership = db.membership
 
     handle_education_event(
         subscription_event("customer.subscription.updated", id="sub_unmatched_789"),
@@ -235,3 +250,4 @@ def test_unmatched_subscription_id_and_unrelated_event_are_ignored():
     assert membership.status == "active"
     assert membership.stripe_subscription_id == "sub_existing_456"
     assert db.commits == 0
+    db.close()
