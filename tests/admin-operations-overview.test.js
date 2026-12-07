@@ -41,6 +41,9 @@ test("service panel distinguishes configuration from live provider testing", () 
     assert.match(adminJs, /config\.stripe_webhook_configured === true/);
     assert.match(adminJs, /config\.gmail_configured === true/);
     assert.match(adminJs, /config\.rate_limit_configured === true/);
+    assert.match(adminJs, /config\.app_environment/);
+    assert.match(adminJs, /admin\.operations\.productionMode/);
+    assert.match(adminHtml, /id="ops-app-environment"/);
 });
 
 test("contact enquiries are clearly documented as email-only and not retained in the app", () => {
@@ -52,7 +55,7 @@ test("contact enquiries are clearly documented as email-only and not retained in
 test("operations overview has responsive layout and translated labels", () => {
     assert.match(adminCss, /@media \(max-width: 760px\)/);
     assert.match(adminCss, /@media \(max-width: 420px\)/);
-    for (const key of ["admin.tab.operations", "admin.operations.ordersTitle", "admin.operations.servicesTitle", "admin.operations.enquiriesTitle"]) {
+    for (const key of ["admin.tab.operations", "admin.operations.ordersTitle", "admin.operations.servicesTitle", "admin.operations.enquiriesTitle", "admin.operations.appEnvironment", "admin.operations.productionMode", "admin.operations.nonProductionMode"]) {
         assert.equal((translations.match(new RegExp('"' + key + '"', "g")) || []).length, 3, key);
     }
 });

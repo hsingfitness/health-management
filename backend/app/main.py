@@ -98,6 +98,7 @@ def integration_status(_admin: User = Depends(require_role("super_admin"))):
     'it should be set but the server says it isn't' issues.
     """
     return {
+        "app_environment": settings.APP_ENV,
         "database": bool(settings.DATABASE_URL and not settings.DATABASE_URL.startswith("sqlite")),
         "stripe_configured": bool(settings.STRIPE_SECRET_KEY),
         "stripe_webhook_configured": bool(settings.STRIPE_WEBHOOK_SECRET),

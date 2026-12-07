@@ -11,7 +11,7 @@ signup/login (JWT-based), Stripe checkout, and rule-based assessment report gene
 | POST   | `/api/auth/signup` | no           | Create an account, returns a token   |
 | POST   | `/api/auth/login`  | no           | Log in, returns a token              |
 | GET    | `/api/auth/me`     | yes (Bearer) | Return the current user              |
-| GET    | `/api/status` | super admin | Show boolean integration configuration status only |
+| GET    | `/api/status` | super admin | Return the effective `app_environment` string and boolean integration-configuration flags; never returns secret values |
 | POST   | `/api/payments/create-checkout-session` | optional | Create a Stripe Checkout Session for the cart; returns a `checkout_url` to redirect to. Works for guests too — attaches the order to the logged-in user if a token is sent. |
 | POST   | `/api/payments/webhook` | no (Stripe-signed) | Stripe calls this when a payment completes; marks the matching order as `paid`. |
 | GET    | `/api/payments/orders` | yes (Bearer) | List the current user's past orders. |
