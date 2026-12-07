@@ -43,3 +43,25 @@ test("Education access client sends the bearer token before requesting protected
   assert.match(script, /Authorization: "Bearer " \+ token/);
   assert.match(script, /education-membership\.html/);
 });
+
+test("Education search index is generated only after protected course HTML is returned", () => {
+  const script = fs.readFileSync(path.join(root, "js/education-access.js"), "utf8");
+  const page = fs.readFileSync(path.join(root, "education.html"), "utf8");
+  const contentMount = script.indexOf("mount.innerHTML = content.html;");
+  const indexBuild = script.indexOf("buildEducationIndex();", contentMount);
+  assert.ok(contentMount >= 0 && indexBuild > contentMount);
+  assert.ok(script.indexOf("if (!access.active)") < script.indexOf('fetch(API + "/education/content/"'));
+  assert.match(script, /function buildEducationIndex\(\)/);
+  assert.match(script, /querySelectorAll\("h2, h3"\)/);
+  assert.match(script, /search\.addEventListener\("input"/);
+  assert.match(script, /entry\.searchText\.includes\(query\)/);
+  assert.match(page, /<meta name="robots" content="noindex, nofollow">/);
+});
+
+test("Education index uses text nodes and keeps course bodies out of public translation files", () => {
+  const script = fs.readFileSync(path.join(root, "js/education-access.js"), "utf8");
+  const translations = fs.readFileSync(path.join(root, "js/i18n/translations.js"), "utf8");
+  assert.match(script, /link\.textContent = labelText/);
+  assert.match(script, /link\.href = "#" \+ heading\.id/);
+  assert.doesNotMatch(translations, /education\.index\..*?(?:lesson|course body)/i);
+});
