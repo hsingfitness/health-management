@@ -465,13 +465,14 @@ test("active navigation links expose the current page to assistive technology", 
  assert.match(main, /link\.classList\.add\("active"\);\s*link\.setAttribute\("aria-current", "page"\);/);
 });
 
+
 test("sitemap pages provide consistent Open Graph and Twitter sharing metadata", () => {
  const sitemap = fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8");
  const urls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
  const readMeta = (html, attribute, key) => {
-  const pattern = new RegExp('<meta\\s+' + attribute + '=(["\\'])' + key + '\\1\\s+content=(["\\'])(.*?)\\2', "i");
+  const pattern = new RegExp('<meta\\s+' + attribute + '="' + key + '"\\s+content="([^"]*)"', "i");
   const match = html.match(pattern);
-  return match ? match[3] : null;
+  return match ? match[1] : null;
  };
  for (const url of urls) {
   const parsed = new URL(url);
