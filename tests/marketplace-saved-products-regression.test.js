@@ -23,6 +23,7 @@ test("Marketplace supports accessible save and saved-only filtering", () => {
   assert.ok(script.includes("data-saved-filter"));
   assert.ok(script.includes("savedProductIds.has(card.dataset.productId)"));
   assert.ok(script.includes("marketplace-saved-empty"));
+  assert.ok(script.includes("const catalogueMessage = grid && grid.querySelector(\".marketplace-empty-state\")"));
   assert.ok(html.includes('data-saved-filter aria-pressed="false"'));
   assert.match(css, /product-card__save/);
   assert.match(css, /saved-products-toggle/);
