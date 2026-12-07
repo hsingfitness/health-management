@@ -438,3 +438,24 @@ test("HTML pages have unique IDs and valid static accessibility references", () 
  }
  assert.deepEqual(failures, []);
 });
+
+test("every sitemap page has matching canonical metadata and a useful search description", () => {
+ const sitemap = fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8");
+ const urls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
+ assert.ok(urls.length > 0, "Sitemap must list public pages");
+
+ for (const url of urls) {
+  const parsed = new URL(url);
+  assert.equal(parsed.origin, "https://hsingfitness.github.io", "Sitemap URLs must use the production host");
+  const relative = parsed.pathname.replace(/^\/health-management\/?/, "") || "index.html";
+  const page = relative.endsWith("/") ? relative + "index.html" : relative;
+  const html = fs.readFileSync(path.join(ROOT, page), "utf8");
+  const canonical = html.match(/<link\s+rel=["']canonical["']\s+href=["']([^"']+)["']/i);
+  assert.ok(canonical, page + " must declare a canonical URL");
+  assert.equal(canonical[1], url, page + " canonical URL must match the sitemap");
+  assert.equal((html.match(/<title>/gi) || []).length, 1, page + " must have exactly one title");
+  const description = html.match(/<meta\s+name=(["'])description\1\s+content=(["'])(.*?)\2/i);
+  assert.ok(description && description[3].trim().length >= 40, page + " needs a descriptive meta description");
+  assert.doesNotMatch(html, /<meta\s+name=["']robots["']\s+content=["']noindex,\s*nofollow["']/i, page + " is listed publicly and must not be noindex");
+ }
+});
