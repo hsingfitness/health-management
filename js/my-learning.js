@@ -112,6 +112,18 @@
       return;
     }
     try {
+      const params = new URLSearchParams(window.location.search);
+      const orderId = params.get("order");
+      if (orderId && /^[0-9a-f-]{36}$/i.test(orderId)) {
+        try {
+          const verification = await api("/payments/orders/" + encodeURIComponent(orderId) + "/verify");
+          if (verification.status !== "paid") {
+            status("Your payment is still being confirmed. Your library will update once Stripe confirms the order.");
+          }
+        } catch (_) {
+          status("We could not refresh the order status yet. Your library will still show any confirmed purchases.");
+        }
+      }
       const data = await api("/digital/library");
       const products = Array.isArray(data.items) ? data.items : [];
       itemsBox.replaceChildren();
