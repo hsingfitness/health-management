@@ -302,6 +302,7 @@ function renderNavAuth() {
     addMenuLink("My Orders", "account.html#orders");
     addMenuLink("My Learning", "my-learning.html");
     if (isAdmin) addMenuLink("Admin Dashboard", "admin.html");
+    if (user.role === "super_admin" || (user.permissions || {}).manage_products) addMenuLink("Learning Asset Manager", "healthy-kids-admin.html");
 
     const logoutButton = document.createElement("button");
     logoutButton.type = "button";
