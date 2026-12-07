@@ -327,7 +327,7 @@ test("public pages provide a translated keyboard skip link to the main landmark"
  for (const page of pages) {
   const html = fs.readFileSync(path.join(ROOT, page), "utf8");
   assert.match(html, /<a class="skip-link" href="#main-content"/, page + " skip link");
-  assert.match(html, /<main id="main-content"/, page + " main landmark");
+  assert.match(html, /<main id="main-content" tabindex="-1"/, page + " focusable main landmark");
   if (page !== "404.html") assert.match(html, /data-i18n="a11y\.skipToMain"/, page + " translated skip label");
  }
  const translations = fs.readFileSync(path.join(ROOT, "js/i18n/translations.js"), "utf8");
