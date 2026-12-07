@@ -507,3 +507,11 @@ test("above-the-fold hero illustrations are prioritized and reserve their layout
   assert.match(image[1], /\bheight=["']\d+["']/i, page + " hero image needs a height");
  }
 });
+
+
+test("admin dashboard provides a keyboard skip link to its focusable main landmark", () => {
+ const html = fs.readFileSync(path.join(ROOT, "admin.html"), "utf8");
+ assert.ok(html.includes('<a class="skip-link" href="#main-content" data-i18n="a11y.skipToMain">'));
+ assert.ok(html.includes('<main id="main-content" tabindex="-1" class="admin-page">'));
+ assert.ok(html.includes('assets/css/accessibility-navigation.css'));
+});
