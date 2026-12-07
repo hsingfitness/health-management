@@ -390,11 +390,11 @@
         const savedOnly = !!savedFilter && savedFilter.getAttribute("aria-pressed") === "true";
 
         const searchInput = document.querySelector("[data-product-search]");
-        const searchTerm = searchInput ? searchInput.value.trim().toLocaleLowerCase() : "";
+        const searchTerm = searchInput ? searchInput.value.trim().toLowerCase() : "";
         cards.forEach((card) => {
             const matchesCategory = category === "all" || card.dataset.category === category;
             const matchesSaved = !savedOnly || savedProductIds.has(card.dataset.productId);
-            const matchesSearch = !searchTerm || (card.dataset.searchText || "").toLocaleLowerCase().includes(searchTerm);
+            const matchesSearch = !searchTerm || (card.dataset.searchText || "").toLowerCase().includes(searchTerm);
             const match = matchesCategory && matchesSaved && matchesSearch;
             card.style.display = match ? "" : "none";
             if (match) visible++;
