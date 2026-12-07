@@ -78,6 +78,92 @@
         }
     }
 
+    const operationsStatus = {
+        api: null,
+        stripe: null,
+        stripeWebhook: null,
+        email: null,
+        rateLimit: null
+    };
+
+    function renderOperationsStatusLabels() {
+        const labels = {
+            true: adminText("admin.operations.configured", "Configured"),
+            false: adminText("admin.operations.notConfigured", "Not configured"),
+            null: adminText("admin.operations.unavailable", "Unavailable")
+        };
+        const elements = {
+            api: "ops-api-status",
+            stripe: "ops-stripe-status",
+            stripeWebhook: "ops-stripe-webhook-status",
+            email: "ops-email-status",
+            rateLimit: "ops-rate-limit-status"
+        };
+        Object.keys(elements).forEach((key) => {
+            const element = document.getElementById(elements[key]);
+            if (!element) return;
+            const state = operationsStatus[key];
+            element.textContent = labels[String(state)];
+            element.dataset.state = state === null ? "unknown" : (state ? "ready" : "missing");
+        });
+    }
+
+    async function initOperationsOverview() {
+        const updated = document.getElementById("ops-services-updated");
+        try {
+            const results = await Promise.allSettled([
+                authedRequest("/health"),
+                authedRequest("/status")
+            ]);
+            const health = results[0].status === "fulfilled" ? results[0].value : null;
+            const config = results[1].status === "fulfilled" ? results[1].value : null;
+
+            operationsStatus.api = !!(health && health.status === "ok" && health.database === "connected");
+            operationsStatus.stripe = config ? config.stripe_configured === true : null;
+            operationsStatus.stripeWebhook = config ? config.stripe_webhook_configured === true : null;
+            operationsStatus.email = config ? config.gmail_configured === true : null;
+            operationsStatus.rateLimit = config ? config.rate_limit_configured === true : null;
+            renderOperationsStatusLabels();
+
+            if (updated) {
+                const complete = results.every((result) => result.status === "fulfilled");
+                updated.textContent = complete
+                    ? adminText("admin.operations.servicesUpdated", "Configuration status checked.")
+                    : adminText("admin.operations.servicesPartial", "Some service checks could not be completed.");
+            }
+        } catch (_) {
+            Object.keys(operationsStatus).forEach((key) => { operationsStatus[key] = null; });
+            renderOperationsStatusLabels();
+            if (updated) updated.textContent = adminText("admin.operations.servicesError", "Service configuration could not be checked.");
+        }
+        document.addEventListener("hm:languagechange", renderOperationsStatusLabels);
+    }
+
+    function renderOperationsOrderSummary(orders) {
+        const counts = {
+            total: orders.length,
+            pending: orders.filter((order) => order.status === "pending").length,
+            paid: orders.filter((order) => order.status === "paid").length,
+            awaiting: orders.filter((order) => order.status === "paid" && (order.delivery_status || "pending") === "pending").length,
+            shipped: orders.filter((order) => order.delivery_status === "shipped").length,
+            delivered: orders.filter((order) => order.delivery_status === "delivered").length
+        };
+        const fields = {
+            total: "ops-order-total",
+            pending: "ops-order-pending",
+            paid: "ops-order-paid",
+            awaiting: "ops-order-awaiting",
+            shipped: "ops-order-shipped",
+            delivered: "ops-order-delivered"
+        };
+        Object.keys(fields).forEach((key) => {
+            const element = document.getElementById(fields[key]);
+            if (element) element.textContent = String(counts[key]);
+        });
+        const status = document.getElementById("ops-order-status");
+        if (status) status.textContent = adminText("admin.operations.ordersUpdated", "Order summary updated.");
+    }
+
     /* ---------- gate + init ---------- */
 
     async function init() {
@@ -107,10 +193,11 @@
         updateAdminRoleLine(me);
         document.addEventListener("hm:languagechange", () => updateAdminRoleLine(me));
 
+        if (isSuperAdmin) document.getElementById("operations-tab-btn").hidden = false;
         initTabs();
 
         if (isSuperAdmin) {
-            await initSecurityStatus();
+            await Promise.all([initSecurityStatus(), initOperationsOverview()]);
             document.getElementById("operators-tab-btn").hidden = false;
             document.getElementById("local-health-intake").hidden = false;
             initOperators(me);
@@ -1392,8 +1479,15 @@
             const orders = await authedRequest("/admin/orders");
             document.getElementById("orders-tab-btn").hidden = false;
             renderOrdersTable(orders);
+            if (document.getElementById("operations-tab-btn") && !document.getElementById("operations-tab-btn").hidden) {
+                renderOperationsOrderSummary(orders);
+            }
         } catch (err) {
             // No permission (403) — just don't show the tab at all.
+            const summaryStatus = document.getElementById("ops-order-status");
+            if (summaryStatus && document.getElementById("operations-tab-btn") && !document.getElementById("operations-tab-btn").hidden) {
+                summaryStatus.textContent = adminText("admin.operations.ordersError", "Order summary could not be loaded.");
+            }
         }
     }
 
