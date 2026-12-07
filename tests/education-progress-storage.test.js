@@ -1,0 +1,19 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+
+const ROOT = path.resolve(__dirname, "..");
+const script = fs.readFileSync(path.join(ROOT, "js/education-access.js"), "utf8");
+
+test("Education reading progress reports when browser storage is unavailable", () => {
+  assert.ok(script.includes("function storageUnavailableText()"));
+  assert.ok(script.includes("storageNotice.hidden = persisted"));
+  assert.ok(script.includes("Reading progress may not remain"));
+});
+
+test("Education reading progress synchronizes between browser tabs", () => {
+  assert.ok(script.includes('window.addEventListener("storage", function (event)'));
+  assert.ok(script.includes('const storageKey = "hm_education_progress_v1_" + slug'));
+  assert.ok(script.includes("entry.checkbox.checked = completedSections.has(entry.progressKey)"));
+});
