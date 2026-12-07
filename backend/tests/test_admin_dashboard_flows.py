@@ -550,8 +550,10 @@ def test_integration_status_is_super_admin_only_and_does_not_disclose_secret_det
         "stripe_webhook_configured",
         "gmail_configured",
         "rate_limit_configured",
+        "private_digital_storage_configured",
     }
     assert isinstance(payload["app_environment"], str)
+    assert isinstance(payload["private_digital_storage_configured"], bool)
     assert payload["rate_limit_configured"] is False
     assert "gmail_address_value_preview" not in payload
     assert "gmail_app_password_length" not in payload
@@ -1708,5 +1710,6 @@ def test_integration_status_reports_effective_environment_only_to_super_admin(mo
         "stripe_webhook_configured",
         "gmail_configured",
         "rate_limit_configured",
+        "private_digital_storage_configured",
     }
     assert client.get("/api/status", headers=operator_headers).status_code == 403
