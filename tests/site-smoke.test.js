@@ -580,7 +580,7 @@ test("public pages expose valid, page-specific Schema.org structured data", () =
 test("marketplace primary navigation matches the homepage navigation order and destinations", () => {
  const readTopLevelLinks = (file) => {
   const html = fs.readFileSync(path.join(ROOT, file), "utf8");
-  const nav = html.match(/<nav\b[^>]*>([\s\\S]*?)<\/nav>/i);
+  const nav = html.match(/<nav\b[^>]*>([\s\S]*?)<\/nav>/i);
   assert.ok(nav, file + " must include primary navigation");
   return [...nav[1].matchAll(/<li\b[^>]*>\s*<a\b[^>]*href=["']([^"']+)["']/gi)].map((match) => match[1]);
  };
