@@ -48,13 +48,27 @@
             zh: "当前分类中没有符合条件的收藏商品。",
             ja: "現在のカテゴリに一致する保存済み商品はありません。",
             ko: "현재 카테고리와 일치하는 저장된 상품이 없습니다."
+        },
+        storageUnavailable: {
+            en: "Browser storage is unavailable. This change will not remain after you leave or refresh this page.",
+            zh: "浏览器存储不可用。离开或刷新页面后，这项更改可能无法保留。",
+            ja: "ブラウザーのストレージを利用できません。この変更はページを離れるか再読み込みすると保持されません。",
+            ko: "브라우저 저장소를 사용할 수 없습니다. 페이지를 떠나거나 새로고침하면 변경 사항이 유지되지 않습니다."
         }
     };
 
+    function parseSavedProductIds(rawValue) {
+        try {
+            const stored = JSON.parse(rawValue || "[]");
+            return new Set(Array.isArray(stored) ? stored.filter((id) => typeof id === "string" && id.length > 0 && id.length <= 128) : []);
+        } catch (err) {
+            return new Set();
+        }
+    }
+
     function readSavedProductIds() {
         try {
-            const stored = JSON.parse(window.localStorage.getItem(SAVED_PRODUCTS_KEY) || "[]");
-            return new Set(Array.isArray(stored) ? stored.filter((id) => typeof id === "string" && id.length > 0 && id.length <= 128) : []);
+            return parseSavedProductIds(window.localStorage.getItem(SAVED_PRODUCTS_KEY));
         } catch (err) {
             return new Set();
         }
@@ -75,6 +89,27 @@
         const lang = currentLang();
         const labels = SAVED_PRODUCT_TEXT[isSaved ? "remove" : "save"];
         return labels[lang] || labels.en;
+    }
+
+    function updateSavedProductButtons() {
+        document.querySelectorAll("[data-save-product]").forEach((button) => {
+            const isSaved = savedProductIds.has(button.dataset.id);
+            const label = savedProductLabel(isSaved);
+            const icon = button.querySelector("[data-save-icon]");
+            const text = button.querySelector("[data-save-label]");
+            if (icon) icon.textContent = isSaved ? "♥" : "♡";
+            if (text) text.textContent = label;
+            button.setAttribute("aria-pressed", String(isSaved));
+            button.setAttribute("aria-label", label + ": " + (button.dataset.name || ""));
+        });
+    }
+
+    function handleSavedProductsStorage(event) {
+        if (event.key !== SAVED_PRODUCTS_KEY && event.key !== null) return;
+        savedProductIds.clear();
+        parseSavedProductIds(event.key === null ? "[]" : event.newValue).forEach((id) => savedProductIds.add(id));
+        updateSavedProductButtons();
+        applyCategoryFilter();
     }
     const CATALOGUE_MESSAGES = {
         empty: {
@@ -435,16 +470,14 @@
                 const isSaved = savedProductIds.has(id);
                 if (isSaved) savedProductIds.delete(id);
                 else savedProductIds.add(id);
-                persistSavedProductIds();
+                const persisted = persistSavedProductIds();
+                const status = document.querySelector("[data-saved-status]");
+                if (status) {
+                    status.hidden = persisted;
+                    status.textContent = persisted ? "" : (SAVED_PRODUCT_TEXT.storageUnavailable[currentLang()] || SAVED_PRODUCT_TEXT.storageUnavailable.en);
+                }
 
-                const nextSaved = !isSaved;
-                const label = savedProductLabel(nextSaved);
-                const icon = button.querySelector("[data-save-icon]");
-                const text = button.querySelector("[data-save-label]");
-                if (icon) icon.textContent = nextSaved ? "♥" : "♡";
-                if (text) text.textContent = label;
-                button.setAttribute("aria-pressed", String(nextSaved));
-                button.setAttribute("aria-label", label + ": " + (button.dataset.name || ""));
+                updateSavedProductButtons();
                 applyCategoryFilter();
             });
         });
@@ -898,6 +931,8 @@
         if(refresh && !refresh._orderBound){refresh._orderBound=true;refresh.addEventListener("click",loadOrderHistory);}
         loadOrderHistory();
     }
+
+    window.addEventListener("storage", handleSavedProductsStorage);
 
     document.addEventListener("DOMContentLoaded", loadProducts);
     document.addEventListener("DOMContentLoaded", handleCheckoutReturn);
