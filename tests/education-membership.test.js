@@ -48,13 +48,15 @@ test("Education search index is generated only after protected course HTML is re
   const script = fs.readFileSync(path.join(root, "js/education-access.js"), "utf8");
   const page = fs.readFileSync(path.join(root, "education.html"), "utf8");
   const contentMount = script.indexOf("mount.innerHTML = content.html;");
-  const indexBuild = script.indexOf("buildEducationIndex();", contentMount);
+  const indexBuild = script.indexOf("window.setTimeout(buildEducationIndex, 0);", contentMount);
   assert.ok(contentMount >= 0 && indexBuild > contentMount);
   assert.ok(script.indexOf("if (!access.active)") < script.indexOf('fetch(API + "/education/content/"'));
   assert.match(script, /function buildEducationIndex\(\)/);
   assert.match(script, /querySelectorAll\("h2, h3"\)/);
   assert.match(script, /search\.addEventListener\("input"/);
   assert.match(script, /entry\.searchText\.includes\(query\)/);
+  assert.match(script, /hm:languagechange/);
+  assert.match(script, /window\.setTimeout\(buildEducationIndex, 0\)/);
   assert.match(page, /<meta name="robots" content="noindex, nofollow">/);
 });
 
