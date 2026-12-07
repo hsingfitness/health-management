@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Access your purchased Healthy Kids World videos and PDF learning resources.">
+  <title>My Learning Library | Health Management</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/site-visual-layer.css">
+  <link rel="stylesheet" href="assets/css/site-wide-refresh.css">
+  <link rel="stylesheet" href="assets/css/accessibility-navigation.css">
+  <style>
+    .learning-hero{padding:3.5rem 0;background:linear-gradient(135deg,#e8f7f2,#f2f7ff)}
+    .learning-hero h1{font-size:clamp(2rem,5vw,3.3rem);margin:.5rem 0}
+    .learning-hero p{max-width:700px;line-height:1.7}
+    .learning-wrap{padding:2.5rem 0 4rem}
+    .learning-status{padding:1rem 1.2rem;border-radius:12px;background:#f1f6f4;color:#31574f;margin:1rem 0 1.5rem}
+    .learning-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:1rem}
+    .learning-card{border:1px solid #dce9e5;border-radius:16px;background:#fff;padding:1.3rem;box-shadow:0 8px 24px rgba(18,55,48,.05)}
+    .learning-card h2{margin:.3rem 0 .5rem;font-size:1.25rem}
+    .learning-card p{line-height:1.55;color:#52615d}
+    .learning-asset{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.85rem 0;border-top:1px solid #edf1ef}
+    .learning-asset strong{display:block}
+    .learning-asset small{color:#66736f}
+    .learning-action{border:0;border-radius:999px;padding:.6rem .9rem;background:#087f70;color:white;font-weight:700;cursor:pointer;white-space:nowrap}
+    .learning-action:disabled{opacity:.6;cursor:wait}
+    .learning-player{width:100%;margin-top:1rem;border-radius:12px;background:#111}
+    .learning-empty{padding:2rem;border:1px dashed #bdd2ca;border-radius:16px;text-align:center}
+    .learning-empty p{line-height:1.6}
+    .learning-eyebrow{color:#087f70;font-weight:800;letter-spacing:.1em;text-transform:uppercase;font-size:.78rem}
+  </style>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<header>
+  <div class="container nav-container">
+    <a href="index.html" class="brand"><span class="brand-logo">✚</span><span class="brand-name">Health Management</span></a>
+    <button type="button" class="nav-toggle" aria-label="Toggle navigation menu" aria-expanded="false"><span></span><span></span><span></span></button>
+    <div class="nav-right">
+      <nav><ul>
+        <li><a href="index.html">Home</a></li><li><a href="marketplace.html">Marketplace</a></li><li><a href="health-services.html">Health Services</a></li>
+        <li class="dropdown"><a href="education.html" aria-haspopup="true">Education</a><div class="dropdown-menu education-mega-menu" aria-label="Education subjects">
+          <a href="education.html#food-preservation">Food Preservation &amp; Safety Control</a><a href="education.html#oral-healthcare">Oral Healthcare</a><a href="education.html#internal-detoxification">Internal Detoxification</a><div class="education-submenu-category"><a href="#" aria-haspopup="true">Fitness</a><div class="education-submenu-flyout"><a href="fitness/strength.html">Strength</a><a href="fitness/control.html">Control</a><a href="fitness/power.html">Power</a></div></div><a href="education.html#nutrition">Nutrition</a><a href="healthy-kids-world.html">Healthy Kids World</a>
+        </div></li><li><a href="contact.html">Contact</a></li>
+      </ul></nav>
+      <div class="nav-actions"><a href="marketplace.html" class="btn-cart" aria-label="Shopping cart">🛒</a><span id="nav-auth-slot"><a href="login.html" class="btn-login">Log In</a></span></div>
+    </div>
+  </div>
+</header>
+<main id="main-content" tabindex="-1">
+  <section class="learning-hero"><div class="container">
+    <p class="learning-eyebrow">Healthy Kids World</p>
+    <h1>My Learning Library</h1>
+    <p>Your purchased learning resources are collected here. Choose a video to watch or a PDF to open.</p>
+  </div></section>
+  <section class="container learning-wrap">
+    <div id="learning-status" class="learning-status" role="status" aria-live="polite">Checking your learning library…</div>
+    <div id="learning-items" class="learning-grid"></div>
+    <div id="learning-empty" class="learning-empty" hidden>
+      <h2>Your library is waiting for its first resource.</h2>
+      <p>When you purchase a Healthy Kids World product using this account, its videos and PDFs will appear here.</p>
+      <a class="btn btn-primary" href="healthy-kids-world-store.html">Explore Healthy Kids World</a>
+    </div>
+  </section>
+</main>
+<footer><div class="container"><p>© 2026 Health Management. All Rights Reserved.</p><p><a href="legal/privacy-policy.html">Privacy Policy</a> | <a href="legal/terms-of-service.html">Terms of Service</a> | <a href="legal/disclaimer.html">Disclaimer</a></p></div></footer>
+<script src="js/auth.js"></script>
+<script src="js/main.js"></script>
+<script src="js/my-learning.js"></script>
+</body>
+</html>
