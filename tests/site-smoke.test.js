@@ -605,3 +605,31 @@ test("admin integration panel reports private learning storage readiness", () =>
  assert.match(html, /Private learning storage/);
  assert.match(script, /private_digital_storage_configured/);
 });
+
+test("Healthy Kids World lesson progress is browser-local and available on all five topics", () => {
+    const progressScript = fs.readFileSync(path.join(ROOT, "js/hkw-progress.js"), "utf8");
+    const pages = [
+        "healthy-kids-world.html",
+        "healthy-kids-world-food-safety.html",
+        "healthy-kids-world-oral-healthcare.html",
+        "healthy-kids-world-internal-detoxification.html",
+        "healthy-kids-world-fitness.html",
+        "healthy-kids-world-nutrition.html"
+    ];
+
+    assert.match(progressScript, /hkw\.learning-progress\.v1/);
+    assert.match(progressScript, /window\.localStorage/);
+    assert.match(progressScript, /catch \(error\)/);
+    assert.match(progressScript, /Mark this lesson complete/);
+    assert.match(progressScript, /Continue learning/);
+    assert.doesNotMatch(progressScript, /fetch\s*\(|XMLHttpRequest|sendBeacon|document\.cookie/);
+
+    for (const page of pages) {
+        const html = fs.readFileSync(path.join(ROOT, page), "utf8");
+        assert.match(html, /<script src="js\/hkw-progress\.js"><\/script>/, page);
+    }
+
+    const overview = fs.readFileSync(path.join(ROOT, "healthy-kids-world.html"), "utf8");
+    assert.match(overview, /id="hkw-overview-progress"/);
+    assert.match(overview, /not sent to an account or shared with the website/i);
+});
