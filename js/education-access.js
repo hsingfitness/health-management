@@ -116,9 +116,6 @@
       const readLabel = document.createElement("label");
       readLabel.htmlFor = uniqueId("education-read-" + (position + 1));
       readLabel.className = "education-read-control";
-      readLabel.dataset.i18n = "education.progress.markRead";
-      readLabel.textContent = "Read";
-
       const readCheckbox = document.createElement("input");
       readCheckbox.type = "checkbox";
       readCheckbox.id = readLabel.htmlFor;
@@ -129,7 +126,11 @@
         saveCompletedSections(completedSections);
         updateProgress();
       });
-      readLabel.prepend(readCheckbox);
+      const readLabelText = document.createElement("span");
+      readLabelText.dataset.i18n = "education.progress.markRead";
+      readLabelText.textContent = "Read";
+      readLabel.appendChild(readCheckbox);
+      readLabel.appendChild(readLabelText);
       item.appendChild(readLabel);
       list.appendChild(item);
       entries.push({ item: item, searchText: labelText.toLocaleLowerCase(), checkbox: readCheckbox });
@@ -139,9 +140,6 @@
     nav.appendChild(list);
 
     // Persist only section IDs in this browser; no account, health, or server data is involved.
-    const validSectionIds = new Set(entries.map(function (entry) {
-      return entry.checkbox.id.replace(/^education-read-/, "");
-    }));
     const progressSummary = document.createElement("p");
     progressSummary.className = "education-progress-summary";
     progressSummary.setAttribute("role", "status");
