@@ -491,3 +491,19 @@ test("sitemap pages provide consistent Open Graph and Twitter sharing metadata",
   assert.equal(twitterDescription, ogDescription, page + " Twitter description should match Open Graph description");
  }
 });
+
+test("above-the-fold hero illustrations are prioritized and reserve their layout space", () => {
+ const expected = [
+  ["index.html", "hero-systems-image"],
+  ["marketplace.html", "marketplace-hero-art"]
+ ];
+ for (const [page, className] of expected) {
+  const html = fs.readFileSync(path.join(ROOT, page), "utf8");
+  const image = [...html.matchAll(/<img\b([^>]*)>/gi)].find((match) => match[1].includes(className));
+  assert.ok(image, page + " must include its hero illustration");
+  assert.match(image[1], /\bfetchpriority=["']high["']/i, page + " hero image should have high fetch priority");
+  assert.match(image[1], /\bloading=["']eager["']/i, page + " hero image should load eagerly");
+  assert.match(image[1], /\bwidth=["']\d+["']/i, page + " hero image needs a width");
+  assert.match(image[1], /\bheight=["']\d+["']/i, page + " hero image needs a height");
+ }
+});
