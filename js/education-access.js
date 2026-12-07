@@ -40,6 +40,29 @@
     }
   }
 
+  function translateEducationIndex(index) {
+    let language = "en";
+    try {
+      language = localStorage.getItem("hm_lang") || "en";
+    } catch (error) {
+      language = "en";
+    }
+    const dictionary = window.I18N && window.I18N[language];
+    if (!dictionary) return;
+    index.querySelectorAll("[data-i18n]").forEach(function (element) {
+      const value = dictionary[element.dataset.i18n];
+      if (typeof value === "string") element.textContent = value;
+    });
+    index.querySelectorAll("[data-i18n-placeholder]").forEach(function (element) {
+      const value = dictionary[element.dataset.i18nPlaceholder];
+      if (typeof value === "string") element.setAttribute("placeholder", value);
+    });
+    index.querySelectorAll("[data-i18n-aria-label]").forEach(function (element) {
+      const value = dictionary[element.dataset.i18nAriaLabel];
+      if (typeof value === "string") element.setAttribute("aria-label", value);
+    });
+  }
+
   function buildEducationIndex() {
     const existingIndex = mount.querySelector(".education-index");
     if (existingIndex) existingIndex.remove();
@@ -180,6 +203,7 @@
     container.appendChild(nav);
     container.appendChild(empty);
     index.appendChild(container);
+    translateEducationIndex(index);
 
     const pageTitle = mount.querySelector("h1");
     const hero = pageTitle && pageTitle.closest("section");
