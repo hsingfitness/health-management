@@ -63,7 +63,9 @@ test("language toggle accessible name is translated in all supported languages",
   const root = path.join(__dirname, "..");
   const script = fs.readFileSync(path.join(root, "js/i18n.js"), "utf8");
   const dictionaries = fs.readFileSync(path.join(root, "js/i18n/translations.js"), "utf8");
-  assert.match(script, /data-i18n-aria-label="a11y\.changeLanguage"/);
+  assert.doesNotMatch(script, /data-i18n-aria-label="a11y\.changeLanguage"/);
+  assert.match(script, /aria-label="EN, Change language"/);
+  assert.match(script, /toggleBtn\.setAttribute\("aria-label", lang\.short \+ ", " \+ changeLanguageLabel\)/);
   for (const phrase of ["切换语言", "言語を変更", "언어 변경"]) {
     assert.ok(dictionaries.includes(phrase), "missing translated language-toggle label: " + phrase);
   }
