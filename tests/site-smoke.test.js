@@ -622,6 +622,11 @@ test("Healthy Kids World lesson progress is browser-local and available on all f
     assert.match(progressScript, /catch \(error\)/);
     assert.match(progressScript, /Mark this lesson complete/);
     assert.match(progressScript, /Continue learning/);
+    assert.match(progressScript, /Reset all progress/);
+    assert.match(progressScript, /Reset this topic/);
+    assert.match(progressScript, /window\.confirm/);
+    assert.match(progressScript, /Progress for this topic has been cleared/);
+    assert.match(progressScript, /All Healthy Kids World progress has been cleared/);
     assert.doesNotMatch(progressScript, /fetch\s*\(|XMLHttpRequest|sendBeacon|document\.cookie/);
 
     for (const page of pages) {
