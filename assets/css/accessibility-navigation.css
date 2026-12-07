@@ -1,0 +1,27 @@
+/* Keyboard skip navigation and visible focus access */
+.skip-link {
+  position: fixed;
+  z-index: 10000;
+  top: 12px;
+  left: 12px;
+  transform: translateY(calc(-100% - 20px));
+  padding: 12px 18px;
+  border: 2px solid #087f70;
+  border-radius: 10px;
+  background: #fff;
+  color: #17324d;
+  font-weight: 750;
+  line-height: 1.4;
+  text-decoration: none;
+  box-shadow: 0 8px 24px rgba(23,50,77,.16);
+}
+.skip-link:focus,
+.skip-link:focus-visible {
+  transform: translateY(0);
+  outline: 3px solid rgba(8,127,112,.35);
+  outline-offset: 3px;
+}
+#main-content { scroll-margin-top: 1rem; }
+@media (prefers-reduced-motion: reduce) {
+  .skip-link { transition: none; }
+}
