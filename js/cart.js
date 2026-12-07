@@ -265,7 +265,7 @@
         overlayEl.id = "cart-overlay";
         overlayEl.setAttribute("hidden", "");
 
-        drawerEl = document.createElement("aside");
+        drawerEl = document.createElement("div");
         drawerEl.className = "cart-drawer";
         drawerEl.id = "cart-drawer";
         drawerEl.setAttribute("role", "dialog");
