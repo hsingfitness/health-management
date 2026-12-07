@@ -421,6 +421,7 @@ nav a.active{
 
 .language-menu{
 
+    visibility:hidden;
     position:absolute;
 
     top:55px;
@@ -445,7 +446,7 @@ nav a.active{
 
     pointer-events:none;
 
-    transition:opacity .15s ease, transform .15s ease;
+    transition:opacity .15s ease, transform .15s ease, visibility 0s linear .15s;
 
     z-index:60;
 
@@ -455,6 +456,8 @@ nav a.active{
 
 .language-menu.is-open{
 
+    visibility:visible;
+    transition:opacity .15s ease, transform .15s ease, visibility 0s;
     opacity:1;
 
     transform:translateY(0);
