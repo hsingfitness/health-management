@@ -103,6 +103,7 @@ def integration_status(_admin: User = Depends(require_role("super_admin"))):
         "database": bool(settings.DATABASE_URL and not settings.DATABASE_URL.startswith("sqlite")),
         "stripe_configured": bool(settings.STRIPE_SECRET_KEY),
         "stripe_webhook_configured": bool(settings.STRIPE_WEBHOOK_SECRET),
+        "private_digital_storage_configured": bool(settings.SUPABASE_URL and settings.SUPABASE_SECRET_KEY),
         "gmail_configured": bool(settings.GMAIL_ADDRESS and settings.GMAIL_APP_PASSWORD),
         "rate_limit_configured": bool(settings.RATE_LIMIT_REDIS_URL),
     }
