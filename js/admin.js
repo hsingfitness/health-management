@@ -82,6 +82,7 @@
         api: null,
         stripe: null,
         stripeWebhook: null,
+        digitalStorage: null,
         email: null,
         rateLimit: null
     };
@@ -111,6 +112,7 @@
             api: "ops-api-status",
             stripe: "ops-stripe-status",
             stripeWebhook: "ops-stripe-webhook-status",
+            digitalStorage: "ops-digital-storage-status",
             email: "ops-email-status",
             rateLimit: "ops-rate-limit-status"
         };
@@ -161,6 +163,7 @@
             operationsStatus.api = health && health.status === "ok" && health.database === "connected" ? true : null;
             operationsStatus.stripe = config ? config.stripe_configured === true : null;
             operationsStatus.stripeWebhook = config ? config.stripe_webhook_configured === true : null;
+            operationsStatus.digitalStorage = config ? config.private_digital_storage_configured === true : null;
             operationsStatus.email = config ? config.gmail_configured === true : null;
             operationsStatus.rateLimit = config ? config.rate_limit_configured === true : null;
             renderOperationsStatusLabels();
