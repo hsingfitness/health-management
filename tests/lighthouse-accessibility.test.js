@@ -25,6 +25,7 @@ test("cart drawer uses a valid dialog container", () => {
 test("homepage hero feature headings follow the page heading hierarchy", () => {
     const html = read("index.html");
     const css = read("assets/css/style.css");
+    const refreshCss = read("assets/css/home-visual-refresh.css");
     const start = html.indexOf('<div class="hero-features">');
     const end = html.indexOf("<!-- Right -->", start);
     const features = html.slice(start, end);
@@ -32,6 +33,9 @@ test("homepage hero feature headings follow the page heading hierarchy", () => {
     assert.doesNotMatch(features, /<h4\b/);
     assert.match(css, /\.feature h3\s*\{/);
     assert.match(css, /\.feature h3,\s*\.feature p\s*\{/);
+    assert.match(refreshCss, /\.hero-features \.feature h3\s*\{/);
+    assert.match(refreshCss, /@media \(max-width: 480px\)[\s\S]*?\.hero-features \.feature h3\s*\{\s*font-size:\s*\.68rem;/);
+    assert.doesNotMatch(refreshCss, /\.hero-features \.feature h4/);
 });
 
 test("Health Services status text meets WCAG AA normal-text contrast", () => {
