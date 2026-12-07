@@ -52,8 +52,16 @@ test("Marketplace supports product search combined with category and saved filte
   assert.ok(html.includes('data-product-search'));
   assert.ok(script.includes('searchInput.addEventListener("input", applyCategoryFilter)'));
   assert.ok(script.includes("matchesSearch"));
+  assert.ok(script.includes('data-search-text="${escapeHtml(searchableText)}"'));
+  assert.ok(script.includes('(card.dataset.searchText || "").toLocaleLowerCase().includes(searchTerm)'));
   assert.ok(script.includes("SEARCH_TEXT.noMatches"));
   assert.ok(script.includes("const match = matchesCategory && matchesSaved && matchesSearch"));
   for (const value of ["搜索商品", "商品を検索", "상품 검색"]) assert.ok(translations.includes(value));
   assert.match(css, /\.marketplace-search/);
+});
+test("Marketplace search excludes repeated button labels and matches product details only", () => {
+  assert.ok(script.includes('const searchableText = [p.name, p.description].filter(Boolean).join(" ")'));
+  assert.ok(script.includes('data-search-text="${escapeHtml(searchableText)}"'));
+  assert.ok(script.includes('card.dataset.searchText || ""'));
+  assert.doesNotMatch(script, /card\.textContent\.toLocaleLowerCase\(\)\.includes\(searchTerm\)/);
 });
