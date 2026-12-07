@@ -54,3 +54,8 @@ test("Marketplace saved filter shows the number of saved products available in t
   assert.ok(html.includes('data-saved-count'));
   assert.match(css, /\.saved-products-count/);
 });
+test("Marketplace translation preserves the saved-product count element", () => {
+  assert.ok(html.includes('<span data-i18n="marketplace.savedOnly">Saved items</span>'));
+  assert.ok(html.includes('<span class="saved-products-count" data-saved-count></span>'));
+  assert.doesNotMatch(html, /<button[^>]*data-saved-filter[^>]*data-i18n=/);
+});
