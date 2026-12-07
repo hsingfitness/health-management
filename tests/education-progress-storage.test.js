@@ -17,3 +17,9 @@ test("Education reading progress synchronizes between browser tabs", () => {
   assert.ok(script.includes('const storageKey = "hm_education_progress_v1_" + slug'));
   assert.ok(script.includes("entry.checkbox.checked = completedSections.has(entry.progressKey)"));
 });
+test("Education progress identifiers are independent of translated heading text", () => {
+  assert.ok(script.includes('progressKey = "id:" + heading.id'));
+  assert.ok(script.includes("completedSections.has(legacyKey)"));
+  assert.ok(script.includes("completedSections.add(progressKey)"));
+  assert.ok(script.includes("if (migratedLegacyProgress) saveCompletedSections(completedSections)"));
+});
