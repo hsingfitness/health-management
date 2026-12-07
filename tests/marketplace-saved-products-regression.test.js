@@ -87,3 +87,8 @@ test("Marketplace translation preserves the saved-product count element", () => 
   assert.ok(html.includes('<span class="saved-products-count" data-saved-count></span>'));
   assert.doesNotMatch(html, /<button[^>]*data-saved-filter[^>]*data-i18n=/);
 });
+test("Marketplace clears saved count while catalogue reloads or is unavailable", () => {
+  assert.ok(script.includes('const savedCount = document.querySelector("[data-saved-count]")'));
+  assert.ok(script.includes("if (savedCount) savedCount.textContent = \"\""));
+  assert.ok(script.includes('grid.innerHTML = "";'));
+});
