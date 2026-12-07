@@ -528,3 +528,11 @@ test("shared navigation script leaves form validation to dedicated form handlers
  assert.ok(auth.includes('getElementById("login-form")'));
  assert.ok(auth.includes('getElementById("signup-form")'));
 });
+
+
+test("assessment result scrolling respects reduced-motion preferences", () => {
+ const assessment = fs.readFileSync(path.join(ROOT, "js/assessment.js"), "utf8");
+ assert.ok(assessment.includes('window.matchMedia("(prefers-reduced-motion: reduce)")'));
+ assert.ok(assessment.includes('behavior: reduceMotion ? "auto" : "smooth"'));
+ assert.ok(assessment.includes('panel.scrollIntoView({'));
+});
