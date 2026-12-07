@@ -179,6 +179,20 @@
       const identityOccurrence = (stableIdentityOccurrences.get(occurrenceKey) || 0) + 1;
       stableIdentityOccurrences.set(occurrenceKey, identityOccurrence);
       const stableSignature = occurrenceKey + "#" + identityOccurrence;
+      const legacyKeys = [];
+      ["en", "zh", "ja", "ko"].forEach(function (language) {
+        const dictionary = window.I18N && window.I18N[language];
+        const translatedTitle = translationKey && dictionary && typeof dictionary[translationKey] === "string"
+          ? dictionary[translationKey]
+          : (heading.dataset.i18nOriginal || labelText);
+        const normalizedTitle = translatedTitle.normalize("NFKC").trim().toLocaleLowerCase();
+        const legacyOccurrenceKey = language + ":" + normalizedTitle;
+        const legacyOccurrence = (legacyTitleOccurrences.get(legacyOccurrenceKey) || 0) + 1;
+        legacyTitleOccurrences.set(legacyOccurrenceKey, legacyOccurrence);
+        let legacyKey = "title:" + fingerprint(normalizedTitle);
+        if (legacyOccurrence > 1) legacyKey += ":" + legacyOccurrence;
+        legacyKeys.push(legacyKey);
+      });
 
       let progressKey = heading.dataset.educationProgressKey;
       if (!progressKey) {
@@ -187,20 +201,6 @@
           : "id:" + heading.id;
 
         if (generatedAnchor) {
-          const legacyKeys = [];
-          ["en", "zh", "ja", "ko"].forEach(function (language) {
-            const dictionary = window.I18N && window.I18N[language];
-            const translatedTitle = translationKey && dictionary && typeof dictionary[translationKey] === "string"
-              ? dictionary[translationKey]
-              : (heading.dataset.i18nOriginal || labelText);
-            const normalizedTitle = translatedTitle.normalize("NFKC").trim().toLocaleLowerCase();
-            const legacyOccurrenceKey = language + ":" + normalizedTitle;
-            const legacyOccurrence = (legacyTitleOccurrences.get(legacyOccurrenceKey) || 0) + 1;
-            legacyTitleOccurrences.set(legacyOccurrenceKey, legacyOccurrence);
-            let legacyKey = "title:" + fingerprint(normalizedTitle);
-            if (legacyOccurrence > 1) legacyKey += ":" + legacyOccurrence;
-            legacyKeys.push(legacyKey);
-          });
           legacyKeys.forEach(function (legacyKey) {
             if (completedSections.has(legacyKey)) {
               completedSections.delete(legacyKey);
