@@ -67,8 +67,7 @@
         link.style.marginTop = ".75rem";
         link.style.fontWeight = "700";
         container.appendChild(link);
-        link.click();
-        button.textContent = "Open PDF again";
+        button.textContent = "PDF link ready";
       }
     } catch (error) {
       status(error.message);
@@ -112,16 +111,17 @@
       return;
     }
     try {
+      let checkoutMessage = "";
       const params = new URLSearchParams(window.location.search);
       const orderId = params.get("order");
       if (orderId && /^[0-9a-f-]{36}$/i.test(orderId)) {
         try {
           const verification = await api("/payments/orders/" + encodeURIComponent(orderId) + "/verify");
           if (verification.status !== "paid") {
-            status("Your payment is still being confirmed. Your library will update once Stripe confirms the order.");
+            checkoutMessage = "Your payment is still being confirmed. Your library will update once Stripe confirms the order.";
           }
         } catch (_) {
-          status("We could not refresh the order status yet. Your library will still show any confirmed purchases.");
+          checkoutMessage = "We could not refresh the order status yet. Your library will still show any confirmed purchases.";
         }
       }
       const data = await api("/digital/library");
@@ -129,7 +129,7 @@
       itemsBox.replaceChildren();
       products.forEach((product) => itemsBox.appendChild(renderProduct(product)));
       emptyBox.hidden = products.length > 0;
-      status(products.length ? "These resources are linked to your account." : "");
+      status(products.length ? "These resources are linked to your account." : checkoutMessage);
     } catch (error) {
       status(error.message);
     }
