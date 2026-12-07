@@ -36,7 +36,7 @@
     return file.type || "application/octet-stream";
   }
   async function loadProducts() {
-    const data = await api("/products/admin/products");
+    const data = await api("/admin/products");
     const products = (Array.isArray(data) ? data : []).filter((p) =>
       ["digital_video", "digital_pdf", "digital_bundle"].includes(p.content_type)
     );
