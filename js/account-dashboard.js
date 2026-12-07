@@ -23,7 +23,15 @@
     "account.dashboard.delivery": "Delivery",
     "account.dashboard.tracking": "Track delivery",
     "account.dashboard.itemFallback": "Product",
-    "account.dashboard.orderDate": "Placed"
+    "account.dashboard.orderDate": "Placed",
+    "account.dashboard.statusPaid": "Paid",
+    "account.dashboard.statusPending": "Pending",
+    "account.dashboard.statusCanceled": "Canceled",
+    "account.dashboard.statusFailed": "Payment failed",
+    "account.dashboard.statusRefunded": "Refunded",
+    "account.dashboard.statusPreparing": "Preparing",
+    "account.dashboard.statusShipped": "Shipped",
+    "account.dashboard.statusDelivered": "Delivered"
   };
 
   const LANGUAGE_LOCALES = { en: "en-AU", zh: "zh-CN", ja: "ja-JP", ko: "ko-KR" };
@@ -162,10 +170,28 @@
     return "";
   }
 
+  function localizedStatus(value) {
+    const normalized = String(value || "").toLowerCase();
+    const keys = {
+      paid: "account.dashboard.statusPaid",
+      pending: "account.dashboard.statusPending",
+      processing: "account.dashboard.statusPending",
+      requires_payment_method: "account.dashboard.statusPending",
+      canceled: "account.dashboard.statusCanceled",
+      cancelled: "account.dashboard.statusCanceled",
+      failed: "account.dashboard.statusFailed",
+      refunded: "account.dashboard.statusRefunded",
+      preparing: "account.dashboard.statusPreparing",
+      shipped: "account.dashboard.statusShipped",
+      delivered: "account.dashboard.statusDelivered"
+    };
+    return keys[normalized] ? t(keys[normalized]) : (normalized.replaceAll("_", " ") || "—");
+  }
+
   function createStatusPill(label, value) {
     const pill = document.createElement("span");
     pill.className = "account-dashboard__status-pill " + statusClass(value);
-    pill.textContent = label + ": " + String(value || "—").replaceAll("_", " ");
+    pill.textContent = label + ": " + localizedStatus(value);
     return pill;
   }
 
