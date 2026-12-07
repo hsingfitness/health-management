@@ -1,0 +1,38 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+
+const ROOT = path.resolve(__dirname, "..");
+const script = fs.readFileSync(path.join(ROOT, "js/marketplace.js"), "utf8");
+const html = fs.readFileSync(path.join(ROOT, "marketplace.html"), "utf8");
+const css = fs.readFileSync(path.join(ROOT, "assets/css/visual-quality-pass.css"), "utf8");
+const translations = fs.readFileSync(path.join(ROOT, "js/i18n/translations.js"), "utf8");
+
+test("Marketplace saved products remain browser-local and validate stored IDs", () => {
+  assert.ok(script.includes('const SAVED_PRODUCTS_KEY = "hm_marketplace_saved_v1"'));
+  assert.ok(script.includes("window.localStorage.getItem(SAVED_PRODUCTS_KEY)"));
+  assert.ok(script.includes("window.localStorage.setItem(SAVED_PRODUCTS_KEY"));
+  assert.ok(script.includes('typeof id === "string"'));
+  assert.doesNotMatch(script, /fetch\([^)]*saved|\/saved-products/);
+});
+
+test("Marketplace supports accessible save and saved-only filtering", () => {
+  assert.ok(script.includes("data-save-product"));
+  assert.ok(script.includes('aria-pressed="' + "$" + '{isSaved}"'));
+  assert.ok(script.includes("data-saved-filter"));
+  assert.ok(script.includes("savedProductIds.has(card.dataset.productId)"));
+  assert.ok(script.includes("marketplace-saved-empty"));
+  assert.ok(script.includes("const catalogueMessage = grid && grid.querySelector(\".marketplace-empty-state\")"));
+  assert.ok(script.includes("savedProductIds.size > 0"));
+  assert.ok(script.includes("SAVED_PRODUCT_TEXT.noMatches"));
+  assert.ok(html.includes('data-saved-filter aria-pressed="false"'));
+  assert.match(css, /product-card__save/);
+  assert.match(css, /saved-products-toggle/);
+});
+
+test("Marketplace saved filter has Chinese, Japanese and Korean labels", () => {
+  for (const value of ["仅显示收藏", "お気に入りのみ表示", "저장한 상품만 보기"]) {
+    assert.ok(translations.includes(value));
+  }
+});
