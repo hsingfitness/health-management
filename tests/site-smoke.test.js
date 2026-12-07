@@ -351,3 +351,11 @@ test("member-facing pages provide keyboard skip links to focusable main landmark
   assert.ok(html.includes('<main id="' + target + '" tabindex="-1"'), page + " focusable main target");
  }
 });
+
+test("free, member and VIP assessment pages provide skip links to focusable main content", () => {
+ for (const page of ["assessment_free.html", "assessment_member.html", "assessment_vip.html"]) {
+  const html = fs.readFileSync(path.join(ROOT, page), "utf8");
+  assert.ok(html.includes('<a class="skip-link" href="#main-content" data-i18n="a11y.skipToMain">'), page + " skip link");
+  assert.ok(html.includes('<main id="main-content" tabindex="-1"'), page + " focusable main target");
+ }
+});
