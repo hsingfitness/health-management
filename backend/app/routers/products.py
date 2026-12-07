@@ -33,7 +33,7 @@ def _validate_product_activation(is_active: bool, stripe_price_id: str | None) -
 
 def _validate_supplier_readiness(db: Session, product_id: str, content_type: str, is_active: bool) -> None:
     """Physical listings require a verified supplier and type-appropriate regulatory evidence."""
-    if not is_active or content_type == "digital_text":
+    if not is_active or content_type.startswith("digital_"):
         return
     missing_artg_identifier = (
         db.query(SupplierProduct)
