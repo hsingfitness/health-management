@@ -129,3 +129,64 @@ def test_customer_without_paid_order_cannot_open_learning_resource(monkeypatch):
         headers={"Authorization": f"Bearer {token}"},
     )
     assert response.status_code == 403
+
+
+def test_catalogue_admin_gets_short_lived_resumable_upload_token_and_registers_asset(monkeypatch):
+    reset_database()
+    with SessionLocal() as db:
+        admin = User(
+            name="Learning Admin",
+            email="learning-admin@example.com",
+            password_hash="not-used-in-this-test",
+            role="super_admin",
+        )
+        db.add(admin)
+        db.commit()
+        db.refresh(admin)
+        product = Product(
+            id="hkw-test-video",
+            name="Handwashing Animation",
+            description="A video.",
+            name_i18n={"en": "Handwashing Animation"},
+            description_i18n={"en": "A video."},
+            price=10.00,
+            category="healthy-kids-world",
+            icon="🎬",
+            badges=[],
+            is_active=False,
+            content_type="digital_video",
+        )
+        db.add(product)
+        db.commit()
+        token = create_access_token(str(admin.id))
+
+    monkeypatch.setattr(
+        "app.routers.digital._create_signed_upload_token",
+        lambda storage_path: "temporary-upload-token",
+    )
+    headers = {"Authorization": f"Bearer {token}", "Content-Type": "application/json"}
+    upload = client.post(
+        "/api/digital/admin/upload-url",
+        headers=headers,
+        json={"product_id": "hkw-test-video", "asset_type": "video", "file_name": "handwashing.mp4"},
+    )
+    assert upload.status_code == 200
+    assert upload.json()["upload_token"] == "temporary-upload-token"
+    assert upload.json()["method"] == "TUS"
+    assert upload.json()["storage_path"].startswith("hkw-test-video/")
+
+    registered = client.post(
+        "/api/digital/admin/assets",
+        headers=headers,
+        json={
+            "product_id": "hkw-test-video",
+            "asset_type": "video",
+            "title": "Handwashing Animation",
+            "description": "The first learning animation.",
+            "storage_path": upload.json()["storage_path"],
+            "file_name": "handwashing.mp4",
+            "sort_order": 0,
+        },
+    )
+    assert registered.status_code == 201
+    assert registered.json()["asset_type"] == "video"
