@@ -20,6 +20,26 @@
     if (messageElement) messageElement.textContent = message;
   }
 
+  function readCompletedSections() {
+    try {
+      const stored = JSON.parse(localStorage.getItem("hm_education_progress_v1_" + slug) || "[]");
+      return new Set(Array.isArray(stored) ? stored.filter(function (id) {
+        return typeof id === "string" && id.length <= 120;
+      }) : []);
+    } catch (error) {
+      return new Set();
+    }
+  }
+
+  function saveCompletedSections(completed) {
+    try {
+      localStorage.setItem("hm_education_progress_v1_" + slug, JSON.stringify(Array.from(completed)));
+      return true;
+    } catch (error) {
+      return false;
+    }
+  }
+
   function buildEducationIndex() {
     const existingIndex = mount.querySelector(".education-index");
     if (existingIndex) existingIndex.remove();
@@ -72,6 +92,7 @@
 
     const list = document.createElement("ul");
     const entries = [];
+    const completedSections = readCompletedSections();
 
     headings.forEach(function (heading, position) {
       const labelText = heading.textContent.replace(/\s+/g, " ").trim();
@@ -91,12 +112,61 @@
       link.href = "#" + heading.id;
       link.textContent = labelText;
       item.appendChild(link);
+
+      const readLabel = document.createElement("label");
+      readLabel.htmlFor = uniqueId("education-read-" + (position + 1));
+      readLabel.className = "education-read-control";
+      readLabel.dataset.i18n = "education.progress.markRead";
+      readLabel.textContent = "Read";
+
+      const readCheckbox = document.createElement("input");
+      readCheckbox.type = "checkbox";
+      readCheckbox.id = readLabel.htmlFor;
+      readCheckbox.checked = completedSections.has(heading.id);
+      readCheckbox.addEventListener("change", function () {
+        if (readCheckbox.checked) completedSections.add(heading.id);
+        else completedSections.delete(heading.id);
+        saveCompletedSections(completedSections);
+        updateProgress();
+      });
+      readLabel.prepend(readCheckbox);
+      item.appendChild(readLabel);
       list.appendChild(item);
-      entries.push({ item: item, searchText: labelText.toLocaleLowerCase() });
+      entries.push({ item: item, searchText: labelText.toLocaleLowerCase(), checkbox: readCheckbox });
     });
 
     if (!entries.length) return;
     nav.appendChild(list);
+
+    // Persist only section IDs in this browser; no account, health, or server data is involved.
+    const validSectionIds = new Set(entries.map(function (entry) {
+      return entry.checkbox.id.replace(/^education-read-/, "");
+    }));
+    const progressSummary = document.createElement("p");
+    progressSummary.className = "education-progress-summary";
+    progressSummary.setAttribute("role", "status");
+    progressSummary.setAttribute("aria-live", "polite");
+
+    const progressLabel = document.createElement("span");
+    progressLabel.dataset.i18n = "education.progress.summary";
+    progressLabel.textContent = "Sections read";
+
+    const progressCount = document.createElement("strong");
+    const progress = document.createElement("progress");
+    progress.max = entries.length;
+    progress.setAttribute("aria-label", "Education reading progress");
+    progress.dataset.i18nAriaLabel = "education.progress.progressLabel";
+
+    function updateProgress() {
+      const completed = entries.filter(function (entry) {
+        return entry.checkbox.checked;
+      }).length;
+      progress.value = completed;
+      progressCount.textContent = completed + " / " + entries.length;
+    }
+    updateProgress();
+    progressSummary.appendChild(progressLabel);
+    progressSummary.appendChild(progressCount);
 
     const empty = document.createElement("p");
     empty.hidden = true;
@@ -105,6 +175,8 @@
     empty.textContent = "No sections match your search.";
 
     container.appendChild(title);
+    container.appendChild(progressSummary);
+    container.appendChild(progress);
     container.appendChild(label);
     container.appendChild(search);
     container.appendChild(nav);
