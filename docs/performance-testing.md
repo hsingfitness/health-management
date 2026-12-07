@@ -2,7 +2,7 @@
 
 ## What CI measures
 
-The Lighthouse workflow audits the checked-out pull-request code, served locally by a static HTTP server. It tests the homepage, Marketplace, Health Services, Education Membership, and Contact pages in both mobile and desktop configurations. Each page is measured three times per configuration.
+The Lighthouse workflow audits the checked-out pull-request code, served locally by a small static HTTP server that applies gzip compression to text assets, approximating CDN compression. It tests the homepage, Marketplace, Health Services, Education Membership, and Contact pages in both mobile and desktop configurations. Each page is measured three times per configuration.
 
 Marketplace product/category requests use a small synthetic local fixture so the real production catalogue is neither queried nor modified. The workflow stores Lighthouse HTML and JSON reports as a GitHub Actions artifact for 14 days. It does not publish reports to a public Lighthouse upload service and does not require application secrets.
 
