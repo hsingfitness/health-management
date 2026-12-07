@@ -7,7 +7,7 @@ const adminJs = fs.readFileSync(path.join(__dirname, "..", "js", "admin.js"), "u
 const adminHtml = fs.readFileSync(path.join(__dirname, "..", "admin.html"), "utf8");
 
 test("super-admin dashboard checks shared rate-limit configuration", () => {
-    assert.match(adminJs, /await initSecurityStatus\(\)/);
+    assert.match(adminJs, /await Promise\.all\(\[initSecurityStatus\(\), initOperationsOverview\(\)\]\)/);
     assert.match(adminJs, /authedRequest\("\/status"\)/);
     assert.match(adminJs, /status\.rate_limit_configured !== true/);
 });
