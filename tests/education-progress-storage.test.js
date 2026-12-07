@@ -36,3 +36,6 @@ test("Generated Education progress IDs do not depend on heading position", () =>
   assert.ok(script.includes("fingerprint(stableSignature)"));
   assert.doesNotMatch(script, /progressKey\s*=\s*"id:education-section-"\s*\+/);
 });
+test("Education progress correctly detects generated positional heading anchors", () => {
+  assert.ok(script.includes('const generatedAnchor = /^education-section-\\d+(?:-\\d+)?$/.test(heading.id);'));
+});
