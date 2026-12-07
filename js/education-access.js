@@ -27,41 +27,51 @@
       return heading.textContent.trim();
     });
     if (!headings.length) return;
+    const usedIds = new Set(Array.from(document.querySelectorAll("[id]")).map(function (element) {
+      return element.id;
+    }));
+    function uniqueId(base) {
+      let candidate = base;
+      let suffix = 2;
+      while (usedIds.has(candidate)) {
+        candidate = base + "-" + suffix;
+        suffix += 1;
+      }
+      usedIds.add(candidate);
+      return candidate;
+    }
 
     const index = document.createElement("section");
     index.className = "education-index";
-    index.setAttribute("aria-labelledby", "education-index-title");
+    index.setAttribute("aria-labelledby", uniqueId("education-index-title"));
 
     const container = document.createElement("div");
     container.className = "container";
 
     const title = document.createElement("h2");
-    title.id = "education-index-title";
+    title.id = index.getAttribute("aria-labelledby");
     title.dataset.i18n = "education.index.title";
     title.textContent = "Explore the Education library";
 
     const label = document.createElement("label");
-    label.htmlFor = "education-index-search";
+    label.htmlFor = uniqueId("education-index-search");
     label.dataset.i18n = "education.index.searchLabel";
     label.textContent = "Search section titles";
 
     const search = document.createElement("input");
     search.type = "search";
-    search.id = "education-index-search";
+    search.id = label.htmlFor;
     search.placeholder = "Enter a topic";
     search.dataset.i18nPlaceholder = "education.index.searchPlaceholder";
-    search.setAttribute("aria-controls", "education-index-links");
+    search.setAttribute("aria-controls", uniqueId("education-index-links"));
 
     const nav = document.createElement("nav");
-    nav.id = "education-index-links";
+    nav.id = search.getAttribute("aria-controls");
     nav.setAttribute("aria-label", "Education section index");
     nav.dataset.i18nAriaLabel = "education.index.navLabel";
 
     const list = document.createElement("ul");
     const entries = [];
-    const usedIds = new Set(Array.from(mount.querySelectorAll("[id]")).map(function (element) {
-      return element.id;
-    }));
 
     headings.forEach(function (heading, position) {
       const labelText = heading.textContent.replace(/\s+/g, " ").trim();
@@ -90,6 +100,7 @@
 
     const empty = document.createElement("p");
     empty.hidden = true;
+    empty.setAttribute("role", "status");
     empty.dataset.i18n = "education.index.noResults";
     empty.textContent = "No sections match your search.";
 
@@ -103,6 +114,7 @@
     const pageTitle = mount.querySelector("h1");
     const hero = pageTitle && pageTitle.closest("section");
     if (hero) hero.insertAdjacentElement("afterend", index);
+    else if (pageTitle) pageTitle.insertAdjacentElement("afterend", index);
     else mount.insertBefore(index, mount.firstChild);
 
     search.addEventListener("input", function () {
