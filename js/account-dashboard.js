@@ -119,11 +119,12 @@
     const review = document.getElementById("account-education-review");
     if (!status || !period || !review) return;
 
+    review.hidden = !access.requires_review;
+    review.textContent = access.requires_review ? t("account.dashboard.educationReview") : "";
+
     let label = t("account.dashboard.educationInactive");
     if (access.requires_review) {
       label = t("account.dashboard.educationReview");
-      review.hidden = false;
-      review.textContent = t("account.dashboard.educationReview");
     } else if (access.active && access.cancel_at_period_end) {
       label = t("account.dashboard.educationCancel");
     } else if (access.active) {
