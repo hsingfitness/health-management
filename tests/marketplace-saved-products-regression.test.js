@@ -75,3 +75,15 @@ test("Marketplace search uses locale-independent case folding", () => {
   assert.ok(script.includes('(card.dataset.searchText || "").toLowerCase().includes(searchTerm)'));
   assert.doesNotMatch(script, /searchTerm.*toLocaleLowerCase|searchText.*toLocaleLowerCase/);
 });
+test("Marketplace saved filter shows the number of saved products available in the catalogue", () => {
+  assert.ok(script.includes('document.querySelector("[data-saved-count]")'));
+  assert.ok(script.includes("availableSavedCount"));
+  assert.ok(html.includes('data-saved-count'));
+  assert.match(css, /\.saved-products-count/);
+});
+
+test("Marketplace translation preserves the saved-product count element", () => {
+  assert.ok(html.includes('<span data-i18n="marketplace.savedOnly">Saved items</span>'));
+  assert.ok(html.includes('<span class="saved-products-count" data-saved-count></span>'));
+  assert.doesNotMatch(html, /<button[^>]*data-saved-filter[^>]*data-i18n=/);
+});
