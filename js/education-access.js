@@ -12,9 +12,9 @@
     location.replace(root + "login.html?redirect=" + encodeURIComponent(current));
   }
   function locked(message) {
-    mount.innerHTML = '<section class="section-heading"><div class="container"><p class="eyebrow">MEMBERS ONLY</p><h1>Education Library</h1>' +
-      '<p id="education-lock-message"></p><p>One active membership unlocks all five Education areas and the complete Fitness pathway.</p>' +
-      '<a class="button button-primary" href="' + root + 'education-membership.html">View Education Membership</a> ' +
+    mount.innerHTML = '<section class="section-heading"><div class="container"><p class="eyebrow">VIP ACCESS</p><h1>Education Library</h1>' +
+      '<p id="education-lock-message"></p><p>Education is reserved for verified VIP accounts.</p>' +
+      '<a class="button button-primary" href="' + root + 'assessment_vip.html">View VIP Plan</a> ' +
       '<a class="button" href="' + root + 'index.html">Return Home</a></div></section>';
     const messageElement = mount.querySelector("#education-lock-message");
     if (messageElement) messageElement.textContent = message;
@@ -26,12 +26,12 @@
       const headers = { Authorization: "Bearer " + token };
       const accessResponse = await fetch(API + "/education/access", { headers });
       if (accessResponse.status === 401) { if (typeof clearSession === "function") clearSession(); goLogin(); return; }
-      if (!accessResponse.ok) throw new Error("Membership status could not be checked.");
+      if (!accessResponse.ok) throw new Error("VIP access status could not be checked.");
       const access = await accessResponse.json();
-      if (!access.active) { locked("An active Education membership is required to enter this library."); return; }
+      if (!access.active) { locked("A VIP plan is required to enter the Education Library."); return; }
       const response = await fetch(API + "/education/content/" + encodeURIComponent(slug), { headers });
       if (response.status === 401) { if (typeof clearSession === "function") clearSession(); goLogin(); return; }
-      if (response.status === 403) { locked("Your Education membership is not currently active."); return; }
+      if (response.status === 403) { locked("Your account does not currently have VIP access."); return; }
       if (!response.ok) throw new Error("Course content could not be loaded.");
       const content = await response.json();
       if (window.I18N && content.translations) {
