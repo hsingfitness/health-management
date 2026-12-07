@@ -205,7 +205,7 @@ class ProductUpdate(BaseModel):
     stripe_price_id: str | None = None
     is_active: bool | None = None
     sort_order: int | None = None
-    content_type: str | None = Field(default=None, pattern=r"^(physical|digital_text)$")
+    content_type: str | None = Field(default=None, pattern=r"^(physical|digital_text|digital_video|digital_pdf|digital_bundle)$")
     digital_content: str | None = Field(default=None, max_length=20000)
     internal_notes: str | None = Field(default=None, max_length=2000)
 \n
