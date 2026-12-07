@@ -57,6 +57,10 @@ document.addEventListener("DOMContentLoaded", function () {
             const submenu = document.createElement("div");
             submenu.className = "education-submenu";
             submenu.id = "healthy-kids-world-submenu";
+            const overviewLink = document.createElement("a");
+            overviewLink.href = currentPath.includes("/fitness/") ? "../healthy-kids-world.html" : "healthy-kids-world.html";
+            overviewLink.textContent = "Overview";
+            submenu.appendChild(overviewLink);
             const subjects = [
                 ["Food Preservation & Safety Control", "food-preservation-safety"],
                 ["Oral Healthcare", "oral-healthcare"],
