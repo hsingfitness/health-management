@@ -94,7 +94,7 @@
     background: #e7f4f0;
     color: #087f70;
 }
-.hero-features .feature h3 {
+.hero-features .feature h2 {
     color: #1c3c50;
     font-size: .77rem;
     font-weight: 800;
@@ -200,7 +200,7 @@
     .hero-content > p { max-width: 600px; }
     .hero-features { grid-template-columns: repeat(3,minmax(0,1fr)); max-width: none; }
     .hero-features .feature { flex-direction: column; gap: 8px; padding: 12px 10px; }
-    .hero-features .feature h3 { font-size: .75rem; }
+    .hero-features .feature h2 { font-size: .75rem; }
     .hero-features .feature p { font-size: .66rem; }
     .hero-scene { max-width: 590px; border-radius: 24px; }
 }
@@ -208,7 +208,7 @@
     .hero-features { gap: 7px; }
     .hero-features .feature { padding: 10px 8px; }
     .hero-features .feature-icon { width: 30px; height: 30px; flex-basis: 30px; }
-    .hero-features .feature h3 { font-size: .68rem; }
+    .hero-features .feature h2 { font-size: .68rem; }
     .hero-features .feature p { font-size: .61rem; }
     .hero-scene { border-radius: 18px; }
 }
