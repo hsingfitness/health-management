@@ -213,3 +213,33 @@ pytest -q
 - The importer supports the current research CSV headers, including `public_contact_route`, `fit_reason`, and `verification_status`.
 
 The browser dashboard shows the preview first. Only a super admin sees the confirmation action. The backend independently enforces the same permission; hiding the button is not treated as security.
+
+
+## Healthy Kids World: paid videos and PDF resources
+
+Healthy Kids World uses the existing one-time Marketplace checkout and a separate private-file library. It does not use the recurring Education membership.
+
+### Required server configuration
+
+Set these in the Render backend service environment (never in frontend JavaScript):
+
+- `SUPABASE_URL`: the Supabase project URL.
+- `SUPABASE_SECRET_KEY`: a server-side Supabase secret key. The legacy `SUPABASE_SERVICE_ROLE_KEY` variable is also accepted as a fallback.
+
+The private bucket `hkw-private` is created by migration `20261207132057_create_healthy_kids_private_digital_assets.sql`. It is not public and allows PDF, MP4, WebM and QuickTime video files up to 500 MB. Do not add public read policies to this bucket.
+
+The Stripe webhook endpoint must receive `charge.refunded` as well as the existing Checkout Session events. A full refund changes the order to `refunded`, which removes its learning-library entitlement.
+
+### Publishing a learning product
+
+1. In **Admin Dashboard → Products**, create a product with category **Healthy Kids World** and content type `digital_video`, `digital_pdf` or `digital_bundle`. Leave it inactive.
+2. Set the intended price in AUD and use the super-admin Stripe price sync after confirming the catalogue prices are correct.
+3. Open **Learning Asset Manager** from the signed-in account menu. Upload the PDF or video. Large files use resumable TUS uploads.
+4. Return to the product editor and activate the product. The API refuses publication until the required private asset types are registered (a bundle needs both a video and a PDF).
+5. The active product appears on `healthy-kids-world-store.html`. Customers sign in, pay once through Stripe, and find their resources in **My Learning Library**.
+
+### Access model
+
+The backend grants a short-lived signed Storage URL only after checking that the signed-in customer owns a paid order containing that product. PDF links expire after 5 minutes; video links expire after 30 minutes. The browser never receives the Supabase server secret. The library lists purchased assets, not raw storage paths.
+
+A signed URL already issued can remain usable until it expires (and may be subject to CDN/browser caching). Refunds block new access links; they cannot retract a file already downloaded or a video already captured by a customer.
