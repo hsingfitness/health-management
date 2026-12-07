@@ -44,10 +44,10 @@
             ko: "아직 저장한 상품이 없습니다."
         },
         noMatches: {
-            en: "No saved products match the current category.",
-            zh: "当前分类中没有符合条件的收藏商品。",
-            ja: "現在のカテゴリに一致する保存済み商品はありません。",
-            ko: "현재 카테고리와 일치하는 저장된 상품이 없습니다."
+            en: "No saved products match the current filters.",
+            zh: "当前筛选条件下没有符合条件的收藏商品。",
+            ja: "現在の検索・絞り込み条件に一致する保存済み商品はありません。",
+            ko: "현재 검색 및 필터 조건과 일치하는 저장된 상품이 없습니다."
         },
         storageUnavailable: {
             en: "Browser storage is unavailable. This change will not remain after you leave or refresh this page.",
@@ -155,6 +155,10 @@
         return div.innerHTML;
     }
 
+    function escapeAttribute(str) {
+        return escapeHtml(str).replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+    }
+
     const VIEW_CONTENT_TEXT = { zh: "查看内容", ja: "コンテンツを見る", ko: "콘텐츠 보기" };
     const LOCKED_TEXT = { zh: "购买后解锁", ja: "購入後に解除", ko: "구매 후 잠금 해제" };
 
@@ -201,6 +205,7 @@
         const isDigital = p.content_type === "digital_text";
         const productId = String(p.id);
         const isSaved = savedProductIds.has(productId);
+        const searchableText = [p.name, p.description].filter(Boolean).join(" ");
         const savedLabel = savedProductLabel(isSaved);
         const lockedRow = isDigital
             ? `<div class="product-card__locked">
@@ -212,7 +217,7 @@
             : "";
 
         return `
-            <article class="product-card" data-category="${escapeHtml(p.category)}" data-product-id="${escapeHtml(productId)}">
+            <article class="product-card" data-category="${escapeHtml(p.category)}" data-product-id="${escapeHtml(productId)}" data-search-text="${escapeAttribute(searchableText)}">
                 <div class="product-card__top">
                     <div class="product-icon" aria-hidden="true">${escapeHtml(p.icon)}</div>
                     <div class="product-badges">${badges}</div>
@@ -384,10 +389,13 @@
         const savedFilter = document.querySelector("[data-saved-filter]");
         const savedOnly = !!savedFilter && savedFilter.getAttribute("aria-pressed") === "true";
 
+        const searchInput = document.querySelector("[data-product-search]");
+        const searchTerm = searchInput ? searchInput.value.trim().toLowerCase() : "";
         cards.forEach((card) => {
             const matchesCategory = category === "all" || card.dataset.category === category;
             const matchesSaved = !savedOnly || savedProductIds.has(card.dataset.productId);
-            const match = matchesCategory && matchesSaved;
+            const matchesSearch = !searchTerm || (card.dataset.searchText || "").toLowerCase().includes(searchTerm);
+            const match = matchesCategory && matchesSaved && matchesSearch;
             card.style.display = match ? "" : "none";
             if (match) visible++;
         });
@@ -395,7 +403,7 @@
         const grid = document.querySelector(".product-grid");
         let emptyState = grid && grid.querySelector(".marketplace-saved-empty");
         const catalogueMessage = grid && grid.querySelector(".marketplace-empty-state");
-        if (savedOnly && visible === 0 && grid && !catalogueMessage) {
+        if (visible === 0 && grid && !catalogueMessage && (savedOnly || searchTerm)) {
             if (!emptyState) {
                 emptyState = document.createElement("p");
                 emptyState.className = "marketplace-saved-empty";
@@ -404,7 +412,9 @@
                 grid.appendChild(emptyState);
             }
             const lang = currentLang();
-            const message = savedProductIds.size > 0 ? SAVED_PRODUCT_TEXT.noMatches : SAVED_PRODUCT_TEXT.empty;
+            const message = savedOnly
+                ? (savedProductIds.size > 0 ? SAVED_PRODUCT_TEXT.noMatches : SAVED_PRODUCT_TEXT.empty)
+                : SEARCH_TEXT.noMatches;
             emptyState.textContent = message[lang] || message.en;
         } else if (emptyState) {
             emptyState.remove();
@@ -412,6 +422,15 @@
 
         updateItemCount(visible);
     }
+
+    const SEARCH_TEXT = {
+        noMatches: {
+            en: "No products match your search. Try another keyword.",
+            zh: "没有符合搜索条件的商品，请尝试其他关键词。",
+            ja: "検索に一致する商品はありません。別のキーワードをお試しください。",
+            ko: "검색어와 일치하는 상품이 없습니다. 다른 키워드를 입력해 보세요."
+        }
+    };
 
     const CATEGORY_NAME_TEXT = {
         all: { zh: "全部商品", ja: "すべての商品", ko: "전체 상품" },
@@ -486,6 +505,12 @@
     function wireCategoryFilters() {
         const pills = document.querySelectorAll(".category-pill");
         if (!pills.length) return;
+
+        const searchInput = document.querySelector("[data-product-search]");
+        if (searchInput && !searchInput._filterBound) {
+            searchInput._filterBound = true;
+            searchInput.addEventListener("input", applyCategoryFilter);
+        }
 
         pills.forEach((pill) => {
             if (pill._filterBound) return;

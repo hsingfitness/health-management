@@ -163,6 +163,8 @@
     <section class="marketplace-section" aria-labelledby="marketplace-products-title">
         <div class="container marketplace-container">
             <div class="marketplace-toolbar" aria-label="Product filters">
+                <label class="sr-only" for="marketplace-search" data-i18n="marketplace.searchLabel">Search products</label>
+                <input type="search" id="marketplace-search" class="marketplace-search" data-product-search data-i18n-placeholder="marketplace.searchPlaceholder" placeholder="Search products" autocomplete="off">
                 <div class="category-tabs">
                     <button class="category-pill category-pill--active" type="button" data-category="all" data-i18n="marketplace.categoryAll">All Products</button>
                     <button class="category-pill" type="button" data-category="heart-health"><span aria-hidden="true">❤</span> <span data-i18n="marketplace.categoryHeartHealth">Heart Health</span></button>

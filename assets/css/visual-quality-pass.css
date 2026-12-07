@@ -291,3 +291,20 @@
   .saved-products-toggle { margin-top: 8px; }
   .product-card__save { font-size: .76rem; }
 }
+.marketplace-search {
+  width: min(100%, 280px);
+  min-height: 40px;
+  padding: 8px 12px;
+  border: 1px solid #dce9e4;
+  border-radius: 12px;
+  background: #fff;
+  color: #244b56;
+  font: inherit;
+}
+.marketplace-search:focus-visible {
+  outline: 3px solid rgba(8,127,112,.22);
+  outline-offset: 2px;
+}
+@media (max-width: 760px) {
+  .marketplace-search { width: 100%; margin-bottom: 10px; }
+}

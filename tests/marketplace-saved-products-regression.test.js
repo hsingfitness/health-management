@@ -48,3 +48,30 @@ test("Marketplace synchronizes saved products across browser tabs", () => {
   assert.ok(script.includes("parseSavedProductIds(event.key === null ? \"[]\" : event.newValue)"));
   assert.ok(script.includes("updateSavedProductButtons()"));
 });
+test("Marketplace supports product search combined with category and saved filters", () => {
+  assert.ok(html.includes('data-product-search'));
+  assert.ok(script.includes('searchInput.addEventListener("input", applyCategoryFilter)'));
+  assert.ok(script.includes("matchesSearch"));
+  assert.ok(script.includes('data-search-text="${escapeAttribute(searchableText)}"'));
+  assert.ok(script.includes('(card.dataset.searchText || "").toLowerCase().includes(searchTerm)'));
+  assert.ok(script.includes("SEARCH_TEXT.noMatches"));
+  assert.ok(script.includes("const match = matchesCategory && matchesSaved && matchesSearch"));
+  for (const value of ["搜索商品", "商品を検索", "상품 검색"]) assert.ok(translations.includes(value));
+  assert.match(css, /\.marketplace-search/);
+});
+test("Marketplace search excludes repeated button labels and matches product details only", () => {
+  assert.ok(script.includes('const searchableText = [p.name, p.description].filter(Boolean).join(" ")'));
+  assert.ok(script.includes('data-search-text="${escapeAttribute(searchableText)}"'));
+  assert.ok(script.includes('card.dataset.searchText || ""'));
+  assert.doesNotMatch(script, /card\.textContent\.toLocaleLowerCase\(\)\.includes\(searchTerm\)/);
+});
+test("Marketplace search metadata escapes attribute quotes", () => {
+  assert.ok(script.includes('function escapeAttribute(str)'));
+  assert.ok(script.includes('replace(/"/g, "&quot;")'));
+  assert.ok(script.includes('replace(/\'/g, "&#39;")'));
+});
+test("Marketplace search uses locale-independent case folding", () => {
+  assert.ok(script.includes('searchInput.value.trim().toLowerCase()'));
+  assert.ok(script.includes('(card.dataset.searchText || "").toLowerCase().includes(searchTerm)'));
+  assert.doesNotMatch(script, /searchTerm.*toLocaleLowerCase|searchText.*toLocaleLowerCase/);
+});
