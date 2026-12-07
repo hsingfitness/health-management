@@ -42,6 +42,43 @@ document.addEventListener("DOMContentLoaded", function () {
             }
             educationMegaMenu.appendChild(kidsWorldLink);
         }
+
+        // Nest the five health-learning subjects under Healthy Kids World.
+        const kidsWorldLinkItem = educationMegaMenu.querySelector(".education-kids-world-link");
+        if (kidsWorldLinkItem && !kidsWorldLinkItem.parentElement.classList.contains("education-menu-category")) {
+            const category = document.createElement("div");
+            category.className = "education-menu-category education-kids-world-category";
+            const trigger = document.createElement("a");
+            trigger.href = "#";
+            trigger.textContent = "Healthy Kids World";
+            trigger.setAttribute("aria-haspopup", "true");
+            const submenu = document.createElement("div");
+            submenu.className = "education-submenu";
+            submenu.id = "healthy-kids-world-submenu";
+            const subjects = [
+                ["Food Preservation & Safety Control", "food-preservation-safety"],
+                ["Oral Healthcare", "oral-healthcare"],
+                ["Internal Detoxification", "internal-detoxification"],
+                ["Fitness", "fitness"],
+                ["Nutrition", "nutrition"]
+            ];
+            subjects.forEach(([label, anchor]) => {
+                const link = document.createElement("a");
+                link.href = (currentPath.includes("/fitness/") ? "../" : "") + "healthy-kids-world.html#" + anchor;
+                link.textContent = label;
+                submenu.appendChild(link);
+            });
+            category.appendChild(trigger);
+            category.appendChild(submenu);
+            kidsWorldLinkItem.replaceWith(category);
+        }
+
+        // Remove the former top-level Education subject links; they now live under Healthy Kids World.
+        educationMegaMenu.querySelectorAll('a[href^="education.html#"]').forEach(function (link) {
+            link.remove();
+        });
+        const legacyFitness = educationMegaMenu.querySelector(".education-submenu-category");
+        if (legacyFitness) legacyFitness.remove();
     }
 
     const navLinks = document.querySelectorAll("nav a");
@@ -96,7 +133,7 @@ document.addEventListener("DOMContentLoaded", function () {
         activateOnSpace(educationToggle);
 
         const closeFitnessFlyout = function () {
-            educationMenu.querySelectorAll(".education-submenu-category.is-open").forEach(function (item) {
+            educationMenu.querySelectorAll(".education-menu-category.is-open, .education-submenu-category.is-open").forEach(function (item) {
                 item.classList.remove("is-open");
                 const trigger = item.querySelector(":scope > a");
                 if (trigger) trigger.setAttribute("aria-expanded", "false");
@@ -110,10 +147,10 @@ document.addEventListener("DOMContentLoaded", function () {
             if (!isOpen) closeFitnessFlyout();
         });
 
-        educationMenu.querySelectorAll(".education-submenu-category > a").forEach(function (trigger) {
+        educationMenu.querySelectorAll(".education-menu-category > a, .education-submenu-category > a").forEach(function (trigger) {
             trigger.setAttribute("role", "button");
             trigger.setAttribute("aria-haspopup", "true");
-            trigger.setAttribute("aria-controls", trigger.nextElementSibling.id || (trigger.nextElementSibling.id = "education-fitness-options"));
+            trigger.setAttribute("aria-controls", trigger.nextElementSibling.id || (trigger.nextElementSibling.id = "education-submenu-options"));
             trigger.setAttribute("aria-expanded", "false");
             activateOnSpace(trigger);
             trigger.addEventListener("click", function (event) {
