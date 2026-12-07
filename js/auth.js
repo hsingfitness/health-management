@@ -297,8 +297,9 @@ function renderNavAuth() {
         dropdown.appendChild(link);
     }
 
+    addMenuLink("My Account", "account.html");
     addMenuLink("Health Assessment", "assessment.html");
-    addMenuLink("My Orders", "marketplace.html");
+    addMenuLink("My Orders", "account.html#orders");
     if (isAdmin) addMenuLink("Admin Dashboard", "admin.html");
 
     const logoutButton = document.createElement("button");

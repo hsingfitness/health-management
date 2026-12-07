@@ -219,6 +219,7 @@
     // if auth.js changes its markup slightly.
     var AUTH_SLOT_EN_DEFAULTS = {
         "nav.login": "Log In",
+        "nav.myAccount": "My Account",
         "nav.myAssessments": "My Assessments",
         "nav.myOrders": "My Orders",
         "nav.admin": "Admin Dashboard",
@@ -240,11 +241,14 @@
         }
 
         var links = slot.querySelectorAll(".account-menu__dropdown a");
-        if (links[0] && lookup["nav.myAssessments"] && links[0].textContent !== lookup["nav.myAssessments"]) {
-            links[0].textContent = lookup["nav.myAssessments"];
+        if (links[0] && lookup["nav.myAccount"] && links[0].textContent !== lookup["nav.myAccount"]) {
+            links[0].textContent = lookup["nav.myAccount"];
         }
-        if (links[1] && lookup["nav.myOrders"] && links[1].textContent !== lookup["nav.myOrders"]) {
-            links[1].textContent = lookup["nav.myOrders"];
+        if (links[1] && lookup["nav.myAssessments"] && links[1].textContent !== lookup["nav.myAssessments"]) {
+            links[1].textContent = lookup["nav.myAssessments"];
+        }
+        if (links[2] && lookup["nav.myOrders"] && links[2].textContent !== lookup["nav.myOrders"]) {
+            links[2].textContent = lookup["nav.myOrders"];
         }
         var adminLink = slot.querySelector(".account-menu__dropdown a[href$='admin.html']");
         if (adminLink && lookup["nav.admin"] && adminLink.textContent !== lookup["nav.admin"]) {

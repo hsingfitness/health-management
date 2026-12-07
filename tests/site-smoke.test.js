@@ -77,7 +77,7 @@ test("every image has an explicit alt attribute", () => {
 test("sitemap lists public pages and private pages carry noindex metadata", () => {
     const sitemap = fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8");
 
-    assert.doesNotMatch(sitemap, /admin\.html|login\.html|signup\.html|assessment_member\.html|assessment_vip\.html|local-health-decrypt/);
+    assert.doesNotMatch(sitemap, /admin\.html|account\.html|login\.html|signup\.html|assessment_member\.html|assessment_vip\.html|local-health-decrypt/);
     assert.match(sitemap, /https:\/\/hsingfitness\.github\.io\/health-management\//);
     assert.match(sitemap, /https:\/\/hsingfitness\.github\.io\/health-management\/health-services\.html/);
     const healthServices = fs.readFileSync(path.join(ROOT, "health-services.html"), "utf8");
@@ -87,6 +87,7 @@ test("sitemap lists public pages and private pages carry noindex metadata", () =
 
     const privatePages = [
         "admin.html",
+        "account.html",
         "login.html",
         "signup.html",
         "assessment_member.html",
