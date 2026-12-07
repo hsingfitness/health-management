@@ -118,7 +118,7 @@
             const health = results[0].status === "fulfilled" ? results[0].value : null;
             const config = results[1].status === "fulfilled" ? results[1].value : null;
 
-            operationsStatus.api = !!(health && health.status === "ok" && health.database === "connected");
+            operationsStatus.api = health && health.status === "ok" && health.database === "connected" ? true : null;
             operationsStatus.stripe = config ? config.stripe_configured === true : null;
             operationsStatus.stripeWebhook = config ? config.stripe_webhook_configured === true : null;
             operationsStatus.email = config ? config.gmail_configured === true : null;
