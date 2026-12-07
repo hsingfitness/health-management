@@ -125,7 +125,7 @@
   letter-spacing: .015em;
 }
 .hs-future { background: linear-gradient(145deg, #fff 0%, #fafcfb 100%); }
-.hs-future .hs-status { border-color: #e5e8e6; background: #f4f6f5; color: #687b73; }
+.hs-future .hs-status { border-color: #e5e8e6; background: #f4f6f5; color: #52675e; }
 .hs-muted { background: linear-gradient(180deg, #f6f9f8 0%, #f1f6f4 100%); }
 .hs-step { min-height: 100%; flex-direction: row; gap: 15px; }
 .hs-number {
