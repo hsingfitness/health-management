@@ -6,7 +6,7 @@
 
 ## Executive summary
 
-The codebase has useful baseline controls: bcrypt password hashing; JWT verification with a fixed configured algorithm; database-backed role and permission checks on protected HTTP routes; production validation that rejects wildcard CORS origins; `Cache-Control: no-store` on API responses; and an in-memory health-submission relay rather than a report-history table or persistent queue.
+The codebase has useful baseline controls: bcrypt password hashing; JWT verification with a fixed configured algorithm; database-backed role and permission checks on protected HTTP routes; production validation requiring a non-empty CORS origin setting and rejecting the exact value `*`; `Cache-Control: no-store` on API responses; and an in-memory health-submission relay rather than a report-history table or persistent queue.
 
 Three design risks should be addressed or explicitly accepted before expanding the service. They are not evidence of a confirmed breach:
 
@@ -62,7 +62,7 @@ No live penetration test, production configuration inspection, provider contract
 - Passwords are stored as bcrypt hashes (`backend/app/security.py`).
 - JWT decoding specifies the configured algorithm (`backend/app/security.py`).
 - Protected HTTP requests load the user record from the database; role and permission checks are server-side (`backend/app/deps.py`).
-- Production startup validation requires a non-default JWT secret and explicit frontend origins rather than wildcard CORS (`backend/app/config.py`).
+- Production startup validation requires a non-default JWT secret and a non-empty `FRONTEND_ORIGINS` value, and rejects the value only when the entire trimmed setting is `*` (`backend/app/config.py`, lines 55–58). It does **not** reject a `*` entry inside a comma-separated list. The CORS middleware passes configured entries to `allow_origins` with `allow_credentials=False` (`backend/app/main.py`, lines 30–44); a wildcard list member therefore permits non-credentialed cross-origin browser access from any origin. Production configuration must be inspected rather than assuming wildcard entries are rejected.
 - API responses receive `Cache-Control: no-store`; baseline headers include `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, and `Permissions-Policy`. HSTS is enabled when `APP_ENV=production` (`backend/app/main.py`).
 - The health receiver checks the browser Origin, accepts the WebSocket transport, and then authenticates a super-admin before registering the socket as the active receiver (`backend/app/routers/reports.py`).
 - Health submissions are relayed through process memory and are not written to a report-history table or persistent queue. The backend temporarily receives plaintext before browser-side encryption of the exported file; this is **not end-to-end encryption**.
