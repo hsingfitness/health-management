@@ -62,15 +62,15 @@ document.addEventListener("DOMContentLoaded", function () {
             overviewLink.textContent = "Overview";
             submenu.appendChild(overviewLink);
             const subjects = [
-                ["Food Preservation & Safety Control", "food-preservation-safety"],
-                ["Oral Healthcare", "oral-healthcare"],
-                ["Internal Detoxification", "internal-detoxification"],
-                ["Fitness", "fitness"],
-                ["Nutrition", "nutrition"]
+                ["Food Preservation & Safety Control", "healthy-kids-world-food-safety.html"],
+                ["Oral Healthcare", "healthy-kids-world-oral-healthcare.html"],
+                ["Internal Detoxification", "healthy-kids-world-internal-detoxification.html"],
+                ["Fitness", "healthy-kids-world-fitness.html"],
+                ["Nutrition", "healthy-kids-world-nutrition.html"]
             ];
-            subjects.forEach(([label, anchor]) => {
+            subjects.forEach(([label, page]) => {
                 const link = document.createElement("a");
-                link.href = (currentPath.includes("/fitness/") ? "../" : "") + "healthy-kids-world.html#" + anchor;
+                link.href = (currentPath.includes("/fitness/") ? "../" : "") + page;
                 link.textContent = label;
                 submenu.appendChild(link);
             });
@@ -153,10 +153,13 @@ document.addEventListener("DOMContentLoaded", function () {
             if (!isOpen) closeFitnessFlyout();
         });
 
-        educationMenu.querySelectorAll(".education-menu-category > a, .education-submenu-category > a").forEach(function (trigger) {
+        educationMenu.querySelectorAll(".education-menu-category > a, .education-submenu-category > a").forEach(function (trigger, index) {
             trigger.setAttribute("role", "button");
             trigger.setAttribute("aria-haspopup", "true");
-            trigger.setAttribute("aria-controls", trigger.nextElementSibling.id || (trigger.nextElementSibling.id = "education-submenu-options"));
+            if (!trigger.nextElementSibling.id) {
+                trigger.nextElementSibling.id = "education-submenu-options-" + (index + 1);
+            }
+            trigger.setAttribute("aria-controls", trigger.nextElementSibling.id);
             trigger.setAttribute("aria-expanded", "false");
             activateOnSpace(trigger);
             trigger.addEventListener("click", function (event) {
