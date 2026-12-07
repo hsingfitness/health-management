@@ -225,6 +225,7 @@ Set these in the Render backend service environment (never in frontend JavaScrip
 
 - `SUPABASE_URL`: the Supabase project URL.
 - `SUPABASE_SECRET_KEY`: a server-side Supabase secret key. The legacy `SUPABASE_SERVICE_ROLE_KEY` variable is also accepted as a fallback.
+- `STRIPE_SECRET_KEY` and `STRIPE_WEBHOOK_SECRET`: Stripe's server-side secret and webhook signing secret. Both are required before a digital product can be activated.
 
 The private bucket `hkw-private` is created by migration `20261207132057_create_healthy_kids_private_digital_assets.sql`. It is not public and allows PDF, MP4, WebM and QuickTime video files up to 500 MB. Do not add public read policies to this bucket.
 
