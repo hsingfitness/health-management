@@ -12,6 +12,8 @@ def make_membership(
     current_period_end=_UNSET,
     risk_flag=False,
     cancel_at_period_end=False,
+    stripe_customer_id="cus_test_123",
+    stripe_subscription_id="sub_test_123",
 ):
     if current_period_end is _UNSET:
         current_period_end = datetime.now(timezone.utc) + timedelta(days=30)
@@ -21,20 +23,41 @@ def make_membership(
         current_period_end=current_period_end,
         risk_flag=risk_flag,
         cancel_at_period_end=cancel_at_period_end,
-        stripe_customer_id="cus_test_123",
-        stripe_subscription_id="sub_test_123",
+        stripe_customer_id=stripe_customer_id,
+        stripe_subscription_id=stripe_subscription_id,
     )
 
 
 class FakeQuery:
     def __init__(self, membership):
         self.membership = membership
+        self.conditions = []
 
-    def filter(self, *_conditions):
+    def filter(self, *conditions):
+        self.conditions.extend(conditions)
         return self
 
+    def _matches(self, condition):
+        from sqlalchemy.sql.elements import BinaryExpression, BooleanClauseList
+
+        if isinstance(condition, BooleanClauseList):
+            checks = [self._matches(item) for item in condition.clauses]
+            return all(checks) if condition.operator.__name__ == "and_" else any(checks)
+        if isinstance(condition, BinaryExpression):
+            field = getattr(condition.left, "key", None)
+            value = getattr(condition.right, "value", None)
+            actual = getattr(self.membership, field, None)
+            operation = condition.operator.__name__
+            if operation == "eq":
+                return actual == value
+            if operation == "is_":
+                return actual is value
+        raise AssertionError(f"Unsupported SQLAlchemy filter expression: {condition!r}")
+
     def first(self):
-        return self.membership
+        if self.membership is None:
+            return None
+        return self.membership if all(self._matches(item) for item in self.conditions) else None
 
 
 class FakeDB:
@@ -72,7 +95,12 @@ def invoice_event(event_type, **overrides):
 
 
 def test_subscription_created_records_stripe_ids_period_and_active_status():
-    membership = make_membership(status="incomplete", current_period_end=None)
+    membership = make_membership(
+        status="incomplete",
+        current_period_end=None,
+        stripe_customer_id=None,
+        stripe_subscription_id=None,
+    )
     db = FakeDB(membership)
     end_timestamp = int((datetime.now(timezone.utc) + timedelta(days=30)).timestamp())
 
@@ -183,15 +211,23 @@ def test_invoice_paid_does_not_reactivate_canceled_or_incomplete_expired_subscri
         assert db.commits == 0
 
 
-def test_unrelated_or_unmatched_subscription_event_is_ignored():
-    membership = make_membership(status="active")
-    db = FakeDB(None)
+def test_unmatched_subscription_id_and_unrelated_event_are_ignored():
+    membership = make_membership(
+        status="active",
+        stripe_customer_id="cus_test_123",
+        stripe_subscription_id="sub_existing_456",
+    )
+    db = FakeDB(membership)
 
-    handle_education_event(subscription_event("customer.subscription.updated"), db)
+    handle_education_event(
+        subscription_event("customer.subscription.updated", id="sub_unmatched_789"),
+        db,
+    )
     handle_education_event(
         {"type": "payment_intent.succeeded", "data": {"object": {"id": "pi_test_123"}}},
         db,
     )
 
     assert membership.status == "active"
+    assert membership.stripe_subscription_id == "sub_existing_456"
     assert db.commits == 0
