@@ -61,7 +61,7 @@ test("Marketplace supports product search combined with category and saved filte
 });
 test("Marketplace search excludes repeated button labels and matches product details only", () => {
   assert.ok(script.includes('const searchableText = [p.name, p.description].filter(Boolean).join(" ")'));
-  assert.ok(script.includes('data-search-text="${escapeHtml(searchableText)}"'));
+  assert.ok(script.includes('data-search-text="${escapeAttribute(searchableText)}"'));
   assert.ok(script.includes('card.dataset.searchText || ""'));
   assert.doesNotMatch(script, /card\.textContent\.toLocaleLowerCase\(\)\.includes\(searchTerm\)/);
 });
