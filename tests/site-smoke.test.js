@@ -333,3 +333,21 @@ test("public pages provide a translated keyboard skip link to the main landmark"
  const translations = fs.readFileSync(path.join(ROOT, "js/i18n/translations.js"), "utf8");
  assert.equal(translations.split('"a11y.skipToMain":').length - 1, 3, "Chinese, Japanese and Korean labels must exist");
 });
+
+test("member-facing pages provide keyboard skip links to focusable main landmarks", () => {
+ const pages = [
+  ["education-membership.html", "main-content"],
+  ["education.html", "education-content"],
+  ["fitness/index.html", "education-content"],
+  ["fitness/strength.html", "education-content"],
+  ["fitness/control.html", "education-content"],
+  ["fitness/power.html", "education-content"],
+  ["login.html", "main-content"],
+  ["signup.html", "main-content"]
+ ];
+ for (const [page, target] of pages) {
+  const html = fs.readFileSync(path.join(ROOT, page), "utf8");
+  assert.ok(html.includes('<a class="skip-link" href="#' + target + '" data-i18n="a11y.skipToMain">'), page + " skip link");
+  assert.ok(html.includes('<main id="' + target + '" tabindex="-1"'), page + " focusable main target");
+ }
+});
