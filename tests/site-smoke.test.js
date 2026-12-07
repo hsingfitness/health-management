@@ -370,3 +370,14 @@ test("login and signup pages use semantic H1 headings without changing auth cont
  assert.equal((signup.match(/<h1\b/gi) || []).length, 1);
  assert.match(css, /\.login-form h1\s*\{/);
 });
+
+test("links opened in a new tab use noopener protection", () => {
+ for (const file of walk(ROOT).filter((item) => item.endsWith(".html"))) {
+  const html = fs.readFileSync(file, "utf8");
+  for (const anchor of html.matchAll(/<a\b([^>]*)>/gi)) {
+   const attrs = anchor[1];
+   if (!/\btarget=["']_blank["']/i.test(attrs)) continue;
+   assert.match(attrs, /\brel=["'][^"']*\bnoopener\b[^"']*["']/i, path.relative(ROOT, file) + " has an unsafe new-tab link");
+  }
+ }
+});
