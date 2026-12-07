@@ -10,7 +10,7 @@ The codebase has useful baseline controls: bcrypt password hashing; JWT verifica
 
 Three design risks should be addressed or explicitly accepted before expanding the service. They are not evidence of a confirmed breach:
 
-1. **Medium — WebSocket receiver authorization is not revalidated after connection.**
+1. **Medium — WebSocket receiver authorization is not revalidated during a long-lived connection.**
 2. **Medium — bearer tokens are stored in browser localStorage and have a seven-day default lifetime.**
 3. **Conditional Medium — rate limiting is per-process when Redis is not configured, so quotas are not shared across multiple API instances.**
 
@@ -18,15 +18,15 @@ No live penetration test, production configuration inspection, provider contract
 
 ## Findings
 
-### F-01 — WebSocket receiver authorization is checked only at connection time
+### F-01 — WebSocket receiver authorization is checked only at initial authentication
 
 **Severity:** Medium  
 **Evidence:**
-- `backend/app/routers/reports.py`, lines 214–240: the receiver authenticates the initial message, decodes the JWT, loads the user, and checks for the `super_admin` role.
-- The receive loop at lines 254–255 continues until the WebSocket disconnects.
+- `backend/app/routers/reports.py`: `local_receiver` accepts the WebSocket transport before reading the authentication message. It then decodes the JWT, loads the user, and checks for the `super_admin` role before registering the socket as the active receiver.
+- After registration, the receive loop continues until the WebSocket disconnects; it does not periodically revalidate the token or current account role.
 - `backend/app/security.py`, lines 18–26: access tokens carry an expiry, but the WebSocket loop does not re-check it after the initial handshake.
 
-**Impact:** A receiver connection that remains open may continue to be treated as authenticated after the JWT expiry time. Its authority can therefore outlive the token's nominal lifetime. This matters because the connection relays sensitive health-submission content to the operator's browser.
+**Impact:** A receiver that has completed the initial authentication and remains connected may continue to be treated as authorized after the JWT expiry time or a subsequent account-role change. Its authority can therefore outlive the token's nominal lifetime. This matters because the connection relays sensitive health-submission content to the operator's browser.
 
 **Recommended remediation:** In a separately reviewed change, bind the WebSocket lifetime to the token expiry and close it at or before that time. Also consider re-checking the account's current role before each sensitive delivery or using server-side revocation. Test expiry, account disablement, disconnect, and reconnect behaviour.
 
@@ -51,7 +51,7 @@ No live penetration test, production configuration inspection, provider contract
 **Severity:** Conditional Medium  
 **Evidence:**
 - `backend/app/rate_limit.py`, lines 23–28 and 109–122: Redis provides shared counters when configured; otherwise the bounded in-process fallback is used.
-- `backend/app/config.py`, lines 30–31 and 47–64: Redis configuration is optional and is not a production startup requirement.
+- `backend/app/config.py`, lines 32–33: `RATE_LIMIT_REDIS_URL` is optional and defaults to an empty string; production startup validation does not require it.
 
 **Impact:** With multiple API instances and no shared Redis/Valkey counter, each process enforces its own quota. Requests distributed across instances can therefore receive a larger combined allowance. The in-memory fallback also resets when a process restarts.
 
@@ -64,7 +64,7 @@ No live penetration test, production configuration inspection, provider contract
 - Protected HTTP requests load the user record from the database; role and permission checks are server-side (`backend/app/deps.py`).
 - Production startup validation requires a non-default JWT secret and explicit frontend origins rather than wildcard CORS (`backend/app/config.py`).
 - API responses receive `Cache-Control: no-store`; baseline headers include `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, and `Permissions-Policy`. HSTS is enabled when `APP_ENV=production` (`backend/app/main.py`).
-- The health receiver checks the browser Origin and authenticates a super-admin before accepting the receiver connection (`backend/app/routers/reports.py`).
+- The health receiver checks the browser Origin, accepts the WebSocket transport, and then authenticates a super-admin before registering the socket as the active receiver (`backend/app/routers/reports.py`).
 - Health submissions are relayed through process memory and are not written to a report-history table or persistent queue. The backend temporarily receives plaintext before browser-side encryption of the exported file; this is **not end-to-end encryption**.
 - The encrypted-email endpoint accepts only the defined encrypted-file envelope, validates its fields and encoding, and applies a post-encoding attachment-size limit (`backend/app/routers/reports.py`).
 - Existing tests cover baseline API security headers, login rate limiting, admin permission boundaries, one-off health-report handling, account-navigation XSS rendering, and post-login redirect validation.
