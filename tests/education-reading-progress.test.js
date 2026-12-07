@@ -9,22 +9,22 @@ const styles = fs.readFileSync(path.join(ROOT, "assets/css/education-visual-syst
 const translations = fs.readFileSync(path.join(ROOT, "js/i18n/translations.js"), "utf8");
 
 test("Education reading progress is stored locally by course slug only", () => {
-  assert.match(script, /hm_education_progress_v1_\" \+ slug/);
-  assert.match(script, /JSON\.stringify\(Array\.from\(completed\)\)/);
-  assert.match(script, /JSON\.parse\(localStorage\.getItem/);
-  assert.match(script, /catch \(error\)/);
+  assert.ok(script.includes('hm_education_progress_v1_" + slug'));
+  assert.ok(script.includes("JSON.stringify(Array.from(completed))"));
+  assert.ok(script.includes("JSON.parse(localStorage.getItem"));
+  assert.ok(script.includes("catch (error)"));
   assert.doesNotMatch(script, /fetch\([^)]*progress|\/education\/progress/);
 });
 
 test("Education index provides accessible per-section completion and progress feedback", () => {
-  assert.match(script, /readCheckbox\.type = \"checkbox\"/);
-  assert.match(script, /readCheckbox\.addEventListener\(\"change\"/);
-  assert.match(script, /aria-live\", \"polite\"/);
-  assert.match(script, /progress\.max = entries\.length/);
-  assert.match(script, /progress\.value = completed/);
-  assert.match(script, /function translateEducationIndex\\(index\\)/);
-  assert.match(script, /dictionary\\[element\\.dataset\\.i18n\\]/);
-  assert.match(script, /translateEducationIndex\\(index\\)/);
+  assert.ok(script.includes('readCheckbox.type = "checkbox"'));
+  assert.ok(script.includes('readCheckbox.addEventListener("change"'));
+  assert.ok(script.includes('aria-live", "polite"'));
+  assert.ok(script.includes("progress.max = entries.length"));
+  assert.ok(script.includes("progress.value = completed"));
+  assert.ok(script.includes("function translateEducationIndex(index)"));
+  assert.ok(script.includes("dictionary[element.dataset.i18n]"));
+  assert.ok(script.includes("translateEducationIndex(index);"));
   assert.match(styles, /education-read-control/);
   assert.match(styles, /education-progress-summary/);
 });
