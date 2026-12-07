@@ -41,6 +41,16 @@ function resolveLocalReference(fromFile, reference) {
     return target;
 }
 
+test("admin operations exposes a guarded manual service-status refresh with a last-checked time", () => {
+    const html = fs.readFileSync(path.join(ROOT, "admin.html"), "utf8");
+    const script = fs.readFileSync(path.join(ROOT, "js/admin.js"), "utf8");
+
+    assert.match(html, /id="ops-services-refresh-btn"[^>]*aria-controls="ops-services-updated"/);
+    assert.match(script, /if \(operationsRefreshInProgress\) return;/);
+    assert.match(script, /new Date\(\)\.toLocaleTimeString\(\)/);
+    assert.match(script, /operationsRefreshButton\.addEventListener\("click", initOperationsOverview\)/);
+});
+
 test("all local HTML links and assets resolve to files in the site", () => {
     const htmlFiles = walk(ROOT).filter((file) => file.endsWith(".html"));
     const missing = [];
