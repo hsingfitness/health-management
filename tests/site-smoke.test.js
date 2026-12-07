@@ -652,3 +652,21 @@ test("Healthy Kids World offers five printable, child-friendly activity workshee
     assert.match(worksheets, /does not recommend cleanses, fasting or detox products/);
     assert.doesNotMatch(worksheets, /fetch\s*\(|XMLHttpRequest|sendBeacon/);
 });
+
+
+test("Healthy Kids World teacher resources provide five adaptable lesson guides", () => {
+    const overview = fs.readFileSync(path.join(ROOT, "healthy-kids-world.html"), "utf8");
+    const teacher = fs.readFileSync(path.join(ROOT, "healthy-kids-world-teacher-resources.html"), "utf8");
+    const printScript = fs.readFileSync(path.join(ROOT, "js/hkw-teacher-resources.js"), "utf8");
+
+    assert.match(overview, /healthy-kids-world-teacher-resources\.html/);
+    assert.match(teacher, /property="og:url" content="https:\/\/hsingfitness\.github\.io\/health-management\/healthy-kids-world-teacher-resources\.html"/);
+    assert.match(teacher, /@media print/);
+    assert.match(printScript, /window\.print\(\)/);
+    for (const id of ["guide-food", "guide-oral", "guide-body", "guide-fitness", "guide-nutrition"]) {
+        assert.match(teacher, new RegExp('id="' + id + '"'));
+    }
+    assert.match(teacher, /does not recommend cleanses, fasting or detox products/);
+    assert.match(teacher, /Do not require children to handle or taste food/);
+    assert.doesNotMatch(teacher, /fetch\s*\(|XMLHttpRequest|sendBeacon/);
+});
