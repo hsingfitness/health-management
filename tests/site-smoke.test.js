@@ -541,7 +541,7 @@ test("pages using the external Font Awesome stylesheet preconnect to its CDN", (
  const pages = ["index.html", "health-services.html"];
  for (const page of pages) {
   const html = fs.readFileSync(path.join(ROOT, page), "utf8");
-  assert.match(html, /<link rel="preconnect" href="https:\/\/cdnjs\.cloudflare\.com" crossorigin>/, page);
-  assert.match(html, /https:\/\/cdnjs\.cloudflare\.com\/ajax\/libs\/font-awesome\/6\.5\.2\/css\/all\.min\.css/, page);
+  assert.ok(html.includes('<link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>'), page);
+  assert.ok(html.includes('https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css'), page);
  }
 });
