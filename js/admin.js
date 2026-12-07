@@ -85,6 +85,7 @@
         email: null,
         rateLimit: null
     };
+    let operationsEnvironment = null;
 
     function renderOperationsStatusLabels() {
         const labels = {
@@ -106,6 +107,20 @@
             element.textContent = labels[String(state)];
             element.dataset.state = state === null ? "unknown" : (state ? "ready" : "missing");
         });
+
+        const environmentElement = document.getElementById("ops-app-environment");
+        if (environmentElement) {
+            if (!operationsEnvironment) {
+                environmentElement.textContent = adminText("admin.operations.unavailable", "Unavailable");
+                environmentElement.dataset.state = "unknown";
+            } else if (operationsEnvironment === "production") {
+                environmentElement.textContent = adminText("admin.operations.productionMode", "Production");
+                environmentElement.dataset.state = "ready";
+            } else {
+                environmentElement.textContent = adminText("admin.operations.nonProductionMode", "Non-production");
+                environmentElement.dataset.state = "missing";
+            }
+        }
     }
 
     async function initOperationsOverview() {
@@ -118,6 +133,9 @@
             const health = results[0].status === "fulfilled" ? results[0].value : null;
             const config = results[1].status === "fulfilled" ? results[1].value : null;
 
+            operationsEnvironment = config && typeof config.app_environment === "string"
+                ? config.app_environment.trim().toLowerCase()
+                : null;
             operationsStatus.api = health && health.status === "ok" && health.database === "connected" ? true : null;
             operationsStatus.stripe = config ? config.stripe_configured === true : null;
             operationsStatus.stripeWebhook = config ? config.stripe_webhook_configured === true : null;
