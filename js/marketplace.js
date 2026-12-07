@@ -155,6 +155,10 @@
         return div.innerHTML;
     }
 
+    function escapeAttribute(str) {
+        return escapeHtml(str).replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+    }
+
     const VIEW_CONTENT_TEXT = { zh: "查看内容", ja: "コンテンツを見る", ko: "콘텐츠 보기" };
     const LOCKED_TEXT = { zh: "购买后解锁", ja: "購入後に解除", ko: "구매 후 잠금 해제" };
 
@@ -213,7 +217,7 @@
             : "";
 
         return `
-            <article class="product-card" data-category="${escapeHtml(p.category)}" data-product-id="${escapeHtml(productId)}" data-search-text="${escapeHtml(searchableText)}">
+            <article class="product-card" data-category="${escapeHtml(p.category)}" data-product-id="${escapeHtml(productId)}" data-search-text="${escapeAttribute(searchableText)}">
                 <div class="product-card__top">
                     <div class="product-icon" aria-hidden="true">${escapeHtml(p.icon)}</div>
                     <div class="product-badges">${badges}</div>
