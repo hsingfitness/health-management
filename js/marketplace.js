@@ -36,7 +36,7 @@
     const SAVED_PRODUCTS_KEY = "hm_marketplace_saved_v1";
     const SAVED_PRODUCT_TEXT = {
         save: { en: "Save", zh: "收藏", ja: "保存", ko: "저장" },
-        remove: { en: "Saved", zh: "已收藏", ja: "保存済み", ko: "저장됨" },
+        remove: { en: "Remove", zh: "取消收藏", ja: "保存解除", ko: "저장 취소" },
         empty: {
             en: "You have not saved any products yet.",
             zh: "你还没有收藏任何商品。",
