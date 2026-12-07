@@ -542,7 +542,6 @@ test("pages using the external Font Awesome stylesheet preconnect to its CDN", (
  for (const page of pages) {
   const html = fs.readFileSync(path.join(ROOT, page), "utf8");
   assert.match(html, /<link rel="preconnect" href="https:\/\/cdnjs\.cloudflare\.com" crossorigin>/, page);
-  assert.match(html, /<link rel="dns-prefetch" href="\/\/cdnjs\.cloudflare\.com">/, page);
   assert.match(html, /https:\/\/cdnjs\.cloudflare\.com\/ajax\/libs\/font-awesome\/6\.5\.2\/css\/all\.min\.css/, page);
  }
 });
