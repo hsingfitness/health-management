@@ -57,17 +57,21 @@
         player.focus();
         button.textContent = "Play video";
       } else {
-        const link = document.createElement("a");
+        let link = container.querySelector('[data-pdf-asset="' + CSS.escape(asset.id) + '"]');
+        if (!link) {
+          link = document.createElement("a");
+          link.className = "learning-pdf-link";
+          link.dataset.pdfAsset = asset.id;
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+          link.style.display = "block";
+          link.style.marginTop = ".75rem";
+          link.style.fontWeight = "700";
+          container.appendChild(link);
+        }
         link.href = access.signed_url;
-        link.target = "_blank";
-        link.rel = "noopener noreferrer";
-        link.textContent = "Open PDF: " + asset.title;
-        link.className = "learning-pdf-link";
-        link.style.display = "block";
-        link.style.marginTop = ".75rem";
-        link.style.fontWeight = "700";
-        container.appendChild(link);
-        button.textContent = "PDF link ready";
+        link.textContent = "Open PDF: " + asset.title + " (secure link expires in 5 minutes)";
+        button.textContent = "Refresh PDF link";
       }
     } catch (error) {
       status(error.message);
