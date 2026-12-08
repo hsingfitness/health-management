@@ -31,13 +31,13 @@
     <a href="index.html" class="brand"><span class="brand-logo">✚</span><span class="brand-name">Health Management</span></a>
     <button type="button" class="nav-toggle" aria-label="Toggle navigation menu" aria-expanded="false"><span></span><span></span><span></span></button>
     <div class="nav-right">
-      <nav><ul><li><a href="index.html">Home</a></li><li><a href="marketplace.html">Marketplace</a></li><li><a href="education.html">Digital Store</a></li><li><a href="healthy-kids-world.html">Digital Products</a></li></ul></nav>
+      <nav><ul><li><a href="index.html">Home</a></li><li><a href="marketplace.html">Marketplace</a></li><li><a href="education.html">Digital Store</a></li><li><a href="education.html">Digital Store</a></li></ul></nav>
       <div class="nav-actions"><span id="nav-auth-slot"><a href="login.html" class="btn-login">Log In</a></span></div>
     </div>
   </div>
 </header>
 <main id="main-content" tabindex="-1">
-  <section class="hkw-admin-hero"><div class="container"><p>Healthy Kids World</p><h1>Digital Product Manager</h1><p>Upload a PDF or video to private storage and attach it to a digital product.</p></div></section>
+  <section class="hkw-admin-hero"><div class="container"><p>Healthy Kids World</p><h1>Digital Product Manager</h1><p>Upload the actual PDF or video file to private storage and attach it to a catalogue product.</p></div></section>
   <section class="container hkw-admin-wrap">
     <div class="hkw-admin-panel">
       <p id="hkw-admin-status" class="hkw-admin-message" role="status" aria-live="polite">Checking administrator access…</p>
@@ -46,7 +46,7 @@
           <select id="hkw-product" required><option value="">Loading products…</option></select>
         </label>
         <label>Resource type
-          <select id="hkw-type" required><option value="video">Animation video</option><option value="pdf">PDF resource</option></select>
+          <select id="hkw-type" required><option value="video">Video file</option><option value="pdf">PDF resource</option></select>
         </label>
         <label>Resource title
           <input id="hkw-title" type="text" maxlength="200" required placeholder="e.g. Handwashing Adventure">
@@ -57,7 +57,7 @@
         <label>Choose file
           <input id="hkw-file" type="file" accept=".pdf,.mp4,.webm,.mov" required>
         </label>
-        <p class="hkw-admin-help">Private bucket limit: 500 MB per file. Large videos use resumable uploads. Accepted formats: PDF, MP4, WebM and MOV. The temporary upload token does not make the file public.</p>
+        <p class="hkw-admin-help">Private storage limit: 500 MB per file. Accepted formats: PDF, MP4, WebM and MOV. Large videos upload in resumable chunks. Files remain private; customers receive short-lived access links only after the backend verifies a paid order. Create the product first, upload its required file, configure its Stripe Price ID and webhook, then publish it. A PDF product needs a PDF; a video product needs a video; a bundle needs both.</p>
         <button id="hkw-submit" type="submit">Upload and register resource</button>
       </form>
     </div>
