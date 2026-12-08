@@ -35,3 +35,10 @@ def test_hsts_is_added_only_when_production_mode_is_enabled(monkeypatch):
 
     assert response.status_code == 200
     assert response.headers["strict-transport-security"] == "max-age=31536000"
+
+def test_hsts_is_sent_for_https_even_when_environment_flag_is_not_set(monkeypatch):
+    monkeypatch.setattr(settings, "APP_ENV", "development")
+    response = client.get("/", base_url="https://testserver")
+
+    assert response.status_code == 200
+    assert response.headers["strict-transport-security"] == "max-age=31536000"
