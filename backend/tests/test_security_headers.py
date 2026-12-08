@@ -42,3 +42,17 @@ def test_hsts_is_sent_for_https_even_when_environment_flag_is_not_set(monkeypatc
 
     assert response.status_code == 200
     assert response.headers["strict-transport-security"] == "max-age=31536000"
+
+
+def test_oversized_json_request_is_rejected_before_route_processing():
+    response = client.post(
+        "/api/reports/generate",
+        content="{}",
+        headers={
+            "content-type": "application/json",
+            "content-length": str(2 * 1024 * 1024 + 1),
+        },
+    )
+
+    assert response.status_code == 413
+    assert response.json()["detail"] == "JSON request body is too large."
