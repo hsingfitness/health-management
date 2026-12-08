@@ -971,3 +971,22 @@ test("Healthy Kids World character design bible defines original character conti
     assert.match(sitemap, /healthy-kids-world-character-bible\.html/);
     assert.doesNotMatch(bible, /onclick\s*=|fetch\s*\(|XMLHttpRequest|sendBeacon/i);
 });
+
+ 
+test("Healthy Kids World presents the former detoxification topic accurately as Body Systems", () => {
+    const overview = fs.readFileSync(path.join(ROOT, "healthy-kids-world.html"), "utf8");
+    const topic = fs.readFileSync(path.join(ROOT, "healthy-kids-world-internal-detoxification.html"), "utf8");
+    const education = fs.readFileSync(path.join(ROOT, "education.html"), "utf8");
+    const navigation = fs.readFileSync(path.join(ROOT, "js/main.js"), "utf8");
+    const translations = fs.readFileSync(path.join(ROOT, "js/i18n/translations.js"), "utf8");
+    assert.ok(overview.includes("<h2>Body Systems</h2>"));
+    assert.ok(topic.includes("<title>Body Systems | Healthy Kids World</title>"));
+    assert.ok(topic.includes("<h1>Body Systems</h1>"));
+    assert.match(topic, /kidneys filter blood/i);
+    assert.ok(education.includes(">Body Systems</a>"));
+    assert.ok(navigation.includes('["Body Systems", "healthy-kids-world-internal-detoxification.html"]'));
+    assert.ok(translations.includes('"education.detox.title": "身体系统"'));
+    assert.ok(translations.includes('"education.detox.title": "身体のしくみ"'));
+    assert.ok(translations.includes('"education.detox.title": "신체 시스템"'));
+    assert.doesNotMatch(overview + topic + education + navigation, /Internal Detoxification/);
+});
