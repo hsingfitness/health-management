@@ -11,9 +11,15 @@ const translations = fs.readFileSync(path.join(ROOT, "js/i18n/translations.js"),
 test("Education reading progress is stored locally by course slug only", () => {
   assert.ok(script.includes('hm_education_progress_v1_" + slug'));
   assert.ok(script.includes("JSON.stringify(Array.from(completed))"));
-  assert.ok(script.includes("JSON.parse(localStorage.getItem"));
+  assert.ok(script.includes("parseCompletedSections(localStorage.getItem"));
   assert.ok(script.includes("heading.dataset.educationProgressKey"));
-  assert.ok(script.includes("normalizedTitle"));
+  assert.ok(script.includes('["en", "zh", "ja", "ko"]'));
+  assert.ok(script.includes("heading.dataset.i18nOriginal"));
+  assert.ok(script.includes("legacyTitleOccurrences"));
+  assert.ok(script.includes("stableIdentityOccurrences"));
+  assert.ok(script.includes('const titleIdentity = translationKey ? "i18n:" + translationKey : "title:" + titleVariants.join("|")'));
+  assert.ok(script.includes('const occurrenceKey = parentSignature + ">" + titleIdentity'));
+  assert.ok(script.includes('"content:" + fingerprint(stableSignature)'));
   assert.ok(script.includes("completedSections.has(progressKey)"));
   assert.ok(script.includes("completedSections.add(progressKey)"));
   assert.ok(script.includes("catch (error)"));
