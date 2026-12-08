@@ -34,6 +34,11 @@ test("Healthy Kids World overview lists the current complete learning resource s
   assert.match(overview, /5 teacher lesson plans/);
   assert.match(overview, /Interactive 20-question quiz/);
   assert.match(overview, /Browser-local progress dashboard and completion certificate/);
+  assert.match(overview, /A six-step family learning journey/);
+  assert.equal((overview.match(/class="kids-world-step"/g) || []).length, 6);
+  assert.match(overview, /STEP 01[\\s\\S]*STEP 06/);
+  assert.match(overview, /Try an activity/);
+  assert.match(overview, /Recognise progress/);
 });
 
 test("e-book collection is described as story-based rather than illustrated artwork", () => {
