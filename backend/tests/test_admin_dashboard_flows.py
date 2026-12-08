@@ -1,5 +1,6 @@
 import os
 import sys
+from datetime import datetime
 from pathlib import Path
 
 BACKEND_ROOT = Path(__file__).resolve().parents[1]
@@ -1203,7 +1204,7 @@ def test_supplier_catalogue_product_and_offer_workflow():
         },
     )
     assert confirmed_offer.status_code == 201
-    assert "2099" not in confirmed_offer.json()["last_confirmed_at"]
+    assert datetime.fromisoformat(confirmed_offer.json()["last_confirmed_at"]).year < 2099
 
     listed_products = client.get(
         "/api/admin/supplier-catalogue/products?supplier_id=" + supplier_id,
