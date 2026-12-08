@@ -9,6 +9,14 @@
 
   function setStatus(message) { statusBox.textContent = message; }
 
+  function productArtwork(product, isVideo) {
+    const fallback = isVideo ? "assets/images/hkw-video-thumbnail.svg" : "assets/images/hkw-pdf-cover.svg";
+    const slug = typeof product.id === "string" && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(product.id)
+      ? product.id
+      : "";
+    return { src: slug ? "assets/images/products/" + slug + ".svg" : fallback, fallback };
+  }
+
   function createProductCard(product) {
     const isVideo = product.content_type === "digital_video";
     const isBundle = product.content_type === "digital_bundle";
@@ -17,8 +25,13 @@
 
     const cover = document.createElement("img");
     cover.className = "digital-card__cover";
-    cover.src = isVideo ? "assets/images/hkw-video-thumbnail.svg" : "assets/images/hkw-pdf-cover.svg";
-    cover.alt = isVideo ? "Healthy Kids World video preview artwork" : "Healthy Kids World PDF guide cover artwork";
+    const artwork = productArtwork(product, isVideo);
+    cover.src = artwork.src;
+    cover.onerror = function () {
+      cover.onerror = null;
+      cover.src = artwork.fallback;
+    };
+    cover.alt = (product.name || "Healthy Kids World") + (isVideo ? " video thumbnail" : " PDF cover");
     cover.loading = "lazy";
     cover.decoding = "async";
     card.appendChild(cover);
