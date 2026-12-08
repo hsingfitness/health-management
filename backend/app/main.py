@@ -56,7 +56,9 @@ async def add_security_headers(request, call_next):
         # Includes account, order, and one-off health-assessment responses.
         response.headers["Cache-Control"] = "no-store"
 
-    if settings.APP_ENV == "production":
+    # Render terminates TLS at its edge and forwards the original scheme.
+    # Emit HSTS for HTTPS requests even if APP_ENV was not explicitly set.
+    if request.url.scheme == "https":
         response.headers.setdefault("Strict-Transport-Security", "max-age=31536000")
 
     return response
