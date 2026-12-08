@@ -80,7 +80,7 @@
 
             <section id="local-health-intake" class="admin-form" hidden>
                 <h2>Local Health Submission Receiver</h2>
-                <p>Keep this admin dashboard open to receive one-off health submissions. The API temporarily holds each submission in process memory while it is relayed; it does not create a health-history database record or persistent queue. Data is protected in transit by HTTPS/WSS, then encrypted by this browser before the local file download. This is not end-to-end encryption: the API process temporarily handles the submitted content in memory.</p>
+                <p>Keep this admin dashboard open to receive one-off health submissions. The API temporarily holds each submission in process memory while it is relayed; it does not create a health-history database record or persistent queue. Data is protected in transit by HTTPS/WSS, then encrypted by this browser before the primary and backup files are saved locally. This is not end-to-end encryption: the API process temporarily handles the submitted content in memory.</p>
                 <p><strong>Receiver status:</strong> <span id="local-health-receiver-status">Connecting…</span></p>
                 <p><strong>Automatic local backup:</strong> <span id="local-health-backup-status">Choose a separate backup folder before saving submissions.</span></p>
                 <button type="button" class="button button-secondary" id="local-health-backup-folder">Choose backup folder</button>
