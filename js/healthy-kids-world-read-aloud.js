@@ -76,6 +76,7 @@
 
     function updateControls() {
       playButton.disabled = active;
+      playButton.textContent = currentIndex > 0 && currentIndex < sections.length ? "▶ Play selected section" : "▶ Play from start";
       previousButton.disabled = currentIndex <= 0;
       pauseButton.disabled = !active || paused;
       resumeButton.disabled = !active || !paused;
@@ -130,7 +131,7 @@
     }
 
     playButton.addEventListener("click", function () {
-      startAt(0);
+      startAt(currentIndex >= sections.length ? 0 : currentIndex);
     });
 
     previousButton.addEventListener("click", function () {
