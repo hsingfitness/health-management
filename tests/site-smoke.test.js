@@ -1020,7 +1020,7 @@ test("Healthy Kids World production tracker records all five projects and shared
     const trackerScript = fs.readFileSync(path.join(ROOT, "js/hkw-production-tracker.js"), "utf8");
     assert.match(trackerScript, /localStorage/);
     assert.match(trackerScript, /window\.addEventListener\("storage"/);
-    assert.match(trackerScript, /storageUnavailable/);
+    assert.match(trackerScript, /storageAvailable/);
     assert.doesNotMatch(trackerScript, /fetch\s*\(|XMLHttpRequest|sendBeacon|document\.cookie/);
 });
 
