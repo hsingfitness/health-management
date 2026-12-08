@@ -7,7 +7,7 @@
 The production application uses Supabase PostgreSQL and Supabase Storage. The current Storage bucket discovered during the review is private and named `hkw-private`. The workflow reads the bucket list from PostgreSQL on every run so future buckets are included automatically.
 
 This backup contains:
-- A PostgreSQL custom-format dump, including database schemas, rows and Storage metadata.
+- A PostgreSQL custom-format dump, including database schemas, rows, Storage metadata, and object-level grants/ACLs.
 - The actual files in every Supabase Storage bucket.
 - A manifest with the project reference, bucket names, file count and backup timestamp.
 
@@ -115,12 +115,12 @@ tar -xzf hkw-backup.tar.gz
 Create or select an isolated test project. Obtain its database connection string and project reference. Never use the production connection string for a test restore.
 
 ```bash
-pg_restore --no-owner --no-acl \
+pg_restore --no-owner \
   --dbname="YOUR_NEW_TEST_PROJECT_DATABASE_URL" \
   hkw-backup/database.dump
 ```
 
-The target must be a clean, compatible Supabase project. Review restore output for platform-managed roles/extensions and resolve any version-specific issues before calling the restore successful.
+The target must be a clean, compatible Supabase project. Review restore output for platform-managed roles/extensions and resolve any version-specific issues before calling the restore successful. The backup preserves object grants so the restored project does not silently inherit broader target defaults; verify the resulting `anon`, `authenticated`, and `service_role` privileges before exposing the project.
 
 ### 3. Restore Storage files
 
