@@ -47,3 +47,12 @@ def test_backup_workflow_never_deletes_remote_backups_or_restores_production():
     assert "pg_restore --dbname" not in workflow
     assert "B2_BUCKET" in workflow
     assert "health-kids-world/" in workflow
+
+
+def test_backup_workflow_validates_b2_endpoint_and_checksums_storage_files():
+    workflow = BACKUP_WORKFLOW.read_text(encoding="utf-8")
+
+    assert 'B2_ENDPOINT" != "https://s3.$B2_REGION.backblazeb2.com"' in workflow
+    assert 'B2_BUCKET" =~ ^[a-z0-9]' in workflow
+    assert 'storage-files.sha256' in workflow
+    assert 'sha256sum' in workflow
