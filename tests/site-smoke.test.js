@@ -803,7 +803,7 @@ test("Healthy Kids World provides five original animation storyboards and produc
         ["healthy-kids-world-video-nutrition.html", "The Rainbow Lunchbox Mission", "Nutrition"]
     ];
     assert.match(overview, /healthy-kids-world-videos\.html/);
-    assert.match(library, /Five Animated Learning Videos/);
+    assert.match(library, /Five Animation Scripts &amp; Previews/);
     assert.match(library, /scripts and storyboards prepared/);
     for (const [page, title] of pages) {
         const html = fs.readFileSync(path.join(ROOT, page), "utf8");
