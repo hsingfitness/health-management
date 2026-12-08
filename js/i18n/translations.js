@@ -533,7 +533,7 @@ window.I18N = {
 
         "education.oral.title": "口腔健康管理",
 
-        "education.detox.title": "体内清除与解毒机制",
+        "education.detox.title": "身体系统",
 
         "education.foundation.eyebrow": "学习方法",
         "education.foundation.title": "一个相互连接的健康框架",
@@ -1067,7 +1067,7 @@ window.I18N = {
 
         "education.oral.title": "口腔ヘルスケア",
 
-        "education.detox.title": "体内の処理・排出と解毒",
+        "education.detox.title": "身体のしくみ",
 
         "education.foundation.eyebrow": "学習方法",
         "education.foundation.title": "つながりのある健康フレームワーク",
@@ -1601,7 +1601,7 @@ window.I18N = {
 
         "education.oral.title": "구강 건강 관리",
 
-        "education.detox.title": "체내 처리·배출 및 해독",
+        "education.detox.title": "신체 시스템",
 
         "education.foundation.eyebrow": "학습 방법",
         "education.foundation.title": "서로 연결된 건강 프레임워크",
