@@ -177,7 +177,8 @@ test("production tracker exposes accessible controls and never sends checklist d
   assert.match(html, /data-hkw-production-tracker/);
   assert.match(html, /data-tracker-progress/);
   assert.match(html, /data-tracker-reset/);
-  assert.match(html, /role="status" aria-live="polite"/);
+  assert.match(html, /role="status" aria-live="polite" tabindex="-1"/);
+  assert.match(html, /healthy-kids-world-captions\.html/);
   assert.match(script, /aria-label", "Mark complete: "/);
   assert.match(script, /aria-valuetext/);
   assert.doesNotMatch(script, /fetch\s*\(|XMLHttpRequest|sendBeacon|document\.cookie/);
