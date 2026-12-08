@@ -889,3 +889,30 @@ test("Healthy Kids World provides an accessible first animation preview", () => 
     const sitemap = fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8");
     assert.match(sitemap, /healthy-kids-world-animation-preview\.html/);
 });
+
+test("Healthy Kids World offers five topic-specific accessible animation previews", () => {
+    const topics = [
+        ["oral-health", "healthy-kids-world-animation-oral-health.html", "healthy-kids-world-video-oral-health.html"],
+        ["body-systems", "healthy-kids-world-animation-body-systems.html", "healthy-kids-world-video-body-systems.html"],
+        ["fitness", "healthy-kids-world-animation-fitness.html", "healthy-kids-world-video-fitness.html"],
+        ["nutrition", "healthy-kids-world-animation-nutrition.html", "healthy-kids-world-video-nutrition.html"]
+    ];
+    const library = fs.readFileSync(path.join(ROOT, "healthy-kids-world-videos.html"), "utf8");
+    const sitemap = fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8");
+    const player = fs.readFileSync(path.join(ROOT, "js/hkw-animation-preview.js"), "utf8");
+    for (const [topic, file, storyboard] of topics) {
+        const html = fs.readFileSync(path.join(ROOT, file), "utf8");
+        assert.match(html, new RegExp('data-topic="' + topic + '"'));
+        assert.match(html, /aria-live="polite"/);
+        assert.match(html, /prefers-reduced-motion/);
+        assert.match(html, /Read the complete narration transcript/);
+        assert.match(html, new RegExp(file.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
+        assert.match(html, new RegExp(storyboard));
+        assert.match(library, new RegExp(file));
+        assert.match(sitemap, new RegExp(file));
+    }
+    for (const topic of ["oral-health", "body-systems", "fitness", "nutrition", "food-safety"]) {
+        assert.match(player, new RegExp('"' + topic + '"'));
+    }
+    assert.doesNotMatch(player, /fetch\\s*\\(|XMLHttpRequest|sendBeacon/);
+});
