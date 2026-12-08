@@ -74,14 +74,14 @@ test("five plain-text transcripts contain draft warnings and all five scene labe
 test("each caption cue boundary exactly matches its storyboard scene timing", () => {
   videos.forEach((video) => {
     const storyboard = fs.readFileSync(path.join(ROOT, video.page), "utf8");
-    const storyboardRanges = [...storyboard.matchAll(/<tr><th scope="row">(\\d{2}:\\d{2})–(\\d{2}:\\d{2})<\\/th>/g)]
+    const storyboardRanges = [...storyboard.matchAll(/<tr><th scope="row">(\d{2}:\d{2})–(\d{2}:\d{2})<\/th>/g)]
       .map((match) => [match[1], match[2]]);
     const caption = fs.readFileSync(path.join(ROOT, "assets", "hkw", "captions", video.slug + ".vtt"), "utf8");
-    const cueBlocks = caption.trim().split(/\\n\\n+/).filter((block) => /^\\d+\\n/.test(block));
+    const cueBlocks = caption.trim().split(/\n\n+/).filter((block) => /^\d+\n/.test(block));
     assert.equal(storyboardRanges.length, 5, video.slug + " storyboard must define five timed scenes");
     assert.equal(cueBlocks.length, storyboardRanges.length, video.slug + " must have one caption cue per storyboard scene");
     cueBlocks.forEach((block, index) => {
-      const timing = block.split("\\n")[1].match(/^(\\d{2}):(\\d{2}):(\\d{2})\\.\\d{3} --> (\\d{2}):(\\d{2}):(\\d{2})\\.\\d{3}$/);
+      const timing = block.split("\n")[1].match(/^(\d{2}):(\d{2}):(\d{2})\.\d{3} --> (\d{2}):(\d{2}):(\d{2})\.\d{3}$/);
       assert.ok(timing, video.slug + " cue " + (index + 1) + " must use valid WebVTT timing");
       const start = timing[1] + ":" + timing[2];
       const end = timing[5] + ":" + timing[6];
