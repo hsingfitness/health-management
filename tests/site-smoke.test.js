@@ -756,3 +756,19 @@ test("Healthy Kids World worksheet printout retains adult guidance and has four 
     assert.match(pack, /Write 1, 2, 3 and 4 in the boxes/);
     assert.equal((pack.match(/<div><strong>STEP ___<\/strong>/g) || []).length, 4);
 });
+
+
+test("Healthy Kids World certificate is linked throughout the family and classroom resource journey", () => {
+    for (const page of [
+        "healthy-kids-world.html",
+        "healthy-kids-world-worksheets.html",
+        "healthy-kids-world-teacher-resources.html",
+        "healthy-kids-world-parent-guide.html",
+        "healthy-kids-world-assessment-pack.html"
+    ]) {
+        const html = fs.readFileSync(path.join(ROOT, page), "utf8");
+        assert.match(html, /healthy-kids-world-certificate\.html/, page + " should link to the completion certificate");
+    }
+    const sitemap = fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8");
+    assert.match(sitemap, /healthy-kids-world-certificate\.html/);
+});
