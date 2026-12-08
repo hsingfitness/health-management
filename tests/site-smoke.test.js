@@ -719,3 +719,38 @@ test("Healthy Kids World assessment pack covers five subjects and provides print
     }
     assert.ok(!/fetch\s*\(|XMLHttpRequest|sendBeacon/.test(pack));
 });
+
+
+test("Healthy Kids World completion certificate uses private local progress and a print-only award", () => {
+    const overview = fs.readFileSync(path.join(ROOT, "healthy-kids-world.html"), "utf8");
+    const assessment = fs.readFileSync(path.join(ROOT, "healthy-kids-world-assessment-pack.html"), "utf8");
+    const certificate = fs.readFileSync(path.join(ROOT, "healthy-kids-world-certificate.html"), "utf8");
+    const script = fs.readFileSync(path.join(ROOT, "js/hkw-certificate.js"), "utf8");
+    assert.match(overview, /healthy-kids-world-certificate\.html/);
+    assert.match(assessment, /healthy-kids-world-certificate\.html/);
+    assert.match(certificate, /property="og:url" content="https:\/\/hsingfitness\.github\.io\/health-management\/healthy-kids-world-certificate\.html"/);
+    assert.match(certificate, /@media print/);
+    assert.match(certificate, /id="hkw-certificate-name"/);
+    assert.match(certificate, /id="hkw-print-certificate"/);
+    assert.match(certificate, /Progress is stored only in this browser/);
+    assert.match(script, /hkw\.learning-progress\.v1/);
+    assert.match(script, /window\.localStorage/);
+    assert.match(script, /20 lessons/);
+    assert.match(script, /window\.print\(\)/);
+    assert.doesNotMatch(script, /fetch\s*\(|XMLHttpRequest|sendBeacon|document\.cookie/);
+});
+
+test("Healthy Kids World certificate is linked throughout the family and classroom resource journey", () => {
+    for (const page of [
+        "healthy-kids-world.html",
+        "healthy-kids-world-worksheets.html",
+        "healthy-kids-world-teacher-resources.html",
+        "healthy-kids-world-parent-guide.html",
+        "healthy-kids-world-assessment-pack.html"
+    ]) {
+        const html = fs.readFileSync(path.join(ROOT, page), "utf8");
+        assert.match(html, /healthy-kids-world-certificate\.html/, page + " should link to the completion certificate");
+    }
+    const sitemap = fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8");
+    assert.match(sitemap, /healthy-kids-world-certificate\.html/);
+});
