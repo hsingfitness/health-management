@@ -23,7 +23,7 @@ test("all five animation storyboards link to caption and transcript handoff", ()
   const library = fs.readFileSync(path.join(ROOT, "healthy-kids-world-videos.html"), "utf8");
   const audio = fs.readFileSync(path.join(ROOT, "healthy-kids-world-audio-production.html"), "utf8");
   const sitemap = fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8");
-  assert.match(page, /DRAFT STATUS/);
+  assert.match(page, /Important production status/);
   assert.match(page, /Re-time every cue against the final edited audio/);
   assert.match(library, /healthy-kids-world-captions\.html/);
   assert.match(audio, /healthy-kids-world-captions\.html/);
