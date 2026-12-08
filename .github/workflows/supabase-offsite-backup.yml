@@ -56,6 +56,14 @@ jobs:
             echo "::error::B2_REGION has an unexpected format."
             exit 1
           fi
+          if [[ "$B2_ENDPOINT" != "https://s3.$B2_REGION.backblazeb2.com" ]]; then
+            echo "::error::B2_REGION does not match B2_S3_ENDPOINT."
+            exit 1
+          fi
+          if [[ ! "$B2_BUCKET" =~ ^[a-z0-9][a-z0-9.-]{4,61}[a-z0-9]$ ]]; then
+            echo "::error::B2_BUCKET does not look like a valid B2 bucket name."
+            exit 1
+          fi
 
       - name: Install backup tools
         run: |
@@ -114,6 +122,7 @@ jobs:
           done < "$work/buckets.tsv"
 
           storage_file_count="$(find "$work/storage" -type f | wc -l | tr -d ' ')"
+          (cd "$work" && find storage -type f -print0 | sort -z | xargs -0 -r sha256sum > storage-files.sha256)
           bucket_manifest="$(cut -d '|' -f1 "$work/buckets.tsv" | jq -R . | jq -s .)"
           cat > "$work/manifest.json" <<EOF
           {
