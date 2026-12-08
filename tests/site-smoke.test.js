@@ -978,6 +978,8 @@ test("Healthy Kids World presents the former detoxification topic accurately as 
     const topic = fs.readFileSync(path.join(ROOT, "healthy-kids-world-internal-detoxification.html"), "utf8");
     const education = fs.readFileSync(path.join(ROOT, "education.html"), "utf8");
     const navigation = fs.readFileSync(path.join(ROOT, "js/main.js"), "utf8");
+    const progressScript = fs.readFileSync(path.join(ROOT, "js/hkw-progress.js"), "utf8");
+    const store = fs.readFileSync(path.join(ROOT, "healthy-kids-world-store.html"), "utf8");
     const translations = fs.readFileSync(path.join(ROOT, "js/i18n/translations.js"), "utf8");
     assert.ok(overview.includes("<h2>Body Systems</h2>"));
     assert.ok(topic.includes("<title>Body Systems | Healthy Kids World</title>"));
@@ -988,7 +990,9 @@ test("Healthy Kids World presents the former detoxification topic accurately as 
     assert.ok(translations.includes('"education.detox.title": "身体系统"'));
     assert.ok(translations.includes('"education.detox.title": "身体のしくみ"'));
     assert.ok(translations.includes('"education.detox.title": "신체 시스템"'));
-    assert.doesNotMatch(overview + topic + education + navigation, /Internal Detoxification/);
+    assert.doesNotMatch(overview + topic + education + navigation + progressScript + store, /Internal Detoxification/);
+    assert.ok(progressScript.includes('title: "Body Systems"'));
+    assert.ok(store.includes("<h2>Body Systems</h2>"));
 });
 
 
