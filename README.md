@@ -118,16 +118,19 @@ Never print or expose the values of secrets when diagnosing configuration. Repor
 
 The health submission endpoint depends on an online, authenticated super-admin browser receiver; API health alone does not prove that submissions can be accepted. Before enabling public submissions:
 
-1. Sign in to the admin dashboard using the designated super-admin account.
-2. Confirm the local health inbox reports **Connected — ready to receive**.
+1. Sign in to the admin dashboard using the designated super-admin account over HTTPS.
+2. Confirm the local health inbox reports **Connected — ready to receive**; the browser uses a secure WebSocket (WSS) to the HTTPS API.
 3. Use a dedicated test submission containing synthetic data only (never a real person's symptoms, identity, or medical history).
-4. Confirm the receiver displays the submission and can initiate the encrypted file download with a strong passphrase.
-5. Confirm the submission request completes successfully and the user-facing page displays the one-off general wellness response.
-6. Confirm the receiver disconnect/reconnect path behaves as expected and that submissions fail with a clear unavailable message when no receiver is connected.
-7. Verify that no health submission has been added to application database tables, logs, analytics, or browser storage. The intended design is an ephemeral relay and an operator-initiated encrypted local download, not a server-side health-history store.
-8. Document who is responsible for keeping the receiver online, handling encrypted files, securely storing backups, and deleting files when no longer needed.
+4. Confirm the receiver encrypts the submission in the browser using AES-256-GCM and a strong, unique passphrase.
+5. Where supported, save through the browser's secure file-save picker; the application sends its saved acknowledgement only after the file write is closed successfully. In browsers without that API, the operator must explicitly confirm that the downloaded encrypted file was saved.
+6. Confirm the patient-facing request succeeds only after that acknowledgement. If the receiver is offline, disconnects, or does not confirm within 120 seconds, the request must fail rather than report success.
+7. Confirm temporary plaintext is held only in browser memory, cleared after encryption, and the inbox item is removed after the 120-second handling window. The backend keeps only an in-memory acknowledgement waiter and removes it on success, timeout, or disconnect.
+8. Verify that no health submission has been added to application database tables, logs, analytics, localStorage, or sessionStorage. The intended design is an ephemeral relay and operator-managed encrypted file, not a server-side health-history store.
+9. Document who is responsible for the encrypted files, access to the decryption passphrase, encrypted backups, retention periods, and secure deletion when records are no longer legally or operationally required.
 
-The receiver's acknowledgement confirms that the browser initiated the encrypted download flow; it cannot prove that the user subsequently stored the file safely. Treat that as a separate operational responsibility.
+The acknowledgement confirms a completed browser file write where the secure file-save API is available. In fallback browsers, it records the operator's explicit confirmation; neither mechanism independently proves that a later backup exists or that the file can be decrypted. Test recovery from a backup before relying on it.
+
+Public frontend and API traffic must use HTTPS; the admin receiver must use WSS. GitHub Pages and Render provide managed TLS termination, and the API advertises HSTS in production. No AWS backup service is configured by this change. Keep the optional AWS-based off-site backup workflow disabled unless the owner explicitly chooses to configure AWS.
 
 A deployment being live does not mean the platform is ready to accept public health submissions or live payments. Launch readiness requires the checks above to pass.
 
