@@ -145,7 +145,9 @@ npx --yes supabase@3.5.0 storage cp \
   --recursive --experimental --remote="YOUR_NEW_TEST_PROJECT_REF"
 ```
 
-Repeat for each bucket listed in `hkw-backup/manifest.json`. Do not upload test data into production.
+Repeat for each bucket listed in `hkw-backup/manifest.json`, substituting that bucket's local folder and destination. Do not upload test data into production.
+
+**Metadata limitation:** The database dump contains the original Storage metadata, but uploading files through the Storage API can update per-object metadata such as content type, cache control, and user metadata. Verify these fields during the restore drill if the application depends on them. Exact metadata fidelity is not yet proven by this workflow.
 
 ### 4. Verify restored data
 
