@@ -29,9 +29,30 @@ def test_api_responses_include_baseline_security_and_no_store_headers(monkeypatc
     assert "strict-transport-security" not in response.headers
 
 
-def test_hsts_is_added_only_when_production_mode_is_enabled(monkeypatch):
+def test_hsts_is_sent_for_https_in_production_mode(monkeypatch):
     monkeypatch.setattr(settings, "APP_ENV", "production")
-    response = client.get("/")
+    response = TestClient(app, base_url="https://testserver").get("/")
 
     assert response.status_code == 200
     assert response.headers["strict-transport-security"] == "max-age=31536000"
+
+def test_hsts_is_sent_for_https_even_when_environment_flag_is_not_set(monkeypatch):
+    monkeypatch.setattr(settings, "APP_ENV", "development")
+    response = TestClient(app, base_url="https://testserver").get("/")
+
+    assert response.status_code == 200
+    assert response.headers["strict-transport-security"] == "max-age=31536000"
+
+
+def test_oversized_json_request_is_rejected_before_route_processing():
+    response = client.post(
+        "/api/reports/generate",
+        content="{}",
+        headers={
+            "content-type": "application/json",
+            "content-length": str(2 * 1024 * 1024 + 1),
+        },
+    )
+
+    assert response.status_code == 413
+    assert response.json()["detail"] == "JSON request body is too large."

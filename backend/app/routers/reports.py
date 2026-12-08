@@ -50,6 +50,16 @@ _pending_submissions: dict[str, asyncio.Future] = {}
 _receiver_lock = asyncio.Lock()
 
 
+def _is_active_super_admin_token(token: str) -> bool:
+    """Validate the token and current database role for privileged socket access."""
+    user_id = decode_access_token(token or "")
+    if not user_id:
+        return False
+    with SessionLocal() as db:
+        user = db.query(User).filter(User.id == user_id).first()
+        return bool(user and user.role == "super_admin")
+
+
 def _contains_any(text: str, terms: tuple[str, ...]) -> bool:
     normalized = text.lower()
     return any(term in normalized for term in terms)
@@ -231,15 +241,9 @@ async def local_receiver(websocket: WebSocket):
     try:
         auth_message = await asyncio.wait_for(websocket.receive_json(), timeout=10)
         token = auth_message.get("token") if isinstance(auth_message, dict) else None
-        user_id = decode_access_token(token or "")
-        if not user_id:
+        if not await run_in_threadpool(_is_active_super_admin_token, token or ""):
             await websocket.close(code=1008)
             return
-        with SessionLocal() as db:
-            user = db.query(User).filter(User.id == user_id).first()
-            if user is None or user.role != "super_admin":
-                await websocket.close(code=1008)
-                return
 
         async with _receiver_lock:
             previous = _active_receiver
@@ -252,7 +256,22 @@ async def local_receiver(websocket: WebSocket):
 
         await websocket.send_json({"type": "receiver_connected"})
         while True:
-            message = await websocket.receive_json()
+            try:
+                message = await asyncio.wait_for(websocket.receive_json(), timeout=30)
+            except asyncio.TimeoutError:
+                # Revalidate idle connections too: an expired token or revoked
+                # admin role must not keep a privileged receiver alive forever.
+                if not await run_in_threadpool(_is_active_super_admin_token, token):
+                    await websocket.close(code=1008)
+                    return
+                continue
+
+            # Re-check every inbound message so demotion/deletion/expiry takes
+            # effect without waiting for the socket to be reconnected.
+            if not await run_in_threadpool(_is_active_super_admin_token, token):
+                await websocket.close(code=1008)
+                return
+
             if not isinstance(message, dict):
                 continue
             if message.get("type") == "ack":

@@ -1,4 +1,5 @@
 from fastapi import Depends, FastAPI, HTTPException
+from fastapi.responses import JSONResponse
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 from fastapi.middleware.cors import CORSMiddleware
@@ -26,6 +27,32 @@ with SessionLocal() as _db:
     reorganize_into_health_goals(_db)
 
 app = FastAPI(title="Health Management API")
+
+# The largest supported JSON payload is the 1 MB supplier CSV import, with
+# headroom for JSON overhead. File uploads use signed Storage URLs instead.
+MAX_JSON_REQUEST_BYTES = 2 * 1024 * 1024
+
+@app.middleware("http")
+async def limit_json_request_size(request, call_next):
+    if (
+        request.method in {"POST", "PUT", "PATCH"}
+        and request.headers.get("content-type", "").split(";", 1)[0].strip().lower() == "application/json"
+    ):
+        raw_length = request.headers.get("content-length")
+        if raw_length is None:
+            return JSONResponse(
+                status_code=411,
+                content={"detail": "A Content-Length header is required for JSON requests."},
+            )
+        try:
+            content_length = int(raw_length)
+        except (TypeError, ValueError):
+            return JSONResponse(status_code=400, content={"detail": "Invalid Content-Length header."})
+        if content_length < 0:
+            return JSONResponse(status_code=400, content={"detail": "Invalid Content-Length header."})
+        if content_length > MAX_JSON_REQUEST_BYTES:
+            return JSONResponse(status_code=413, content={"detail": "JSON request body is too large."})
+    return await call_next(request)
 
 origins = (
     ["*"]
@@ -56,7 +83,9 @@ async def add_security_headers(request, call_next):
         # Includes account, order, and one-off health-assessment responses.
         response.headers["Cache-Control"] = "no-store"
 
-    if settings.APP_ENV == "production":
+    # Render terminates TLS at its edge and forwards the original scheme.
+    # Emit HSTS for HTTPS requests even if APP_ENV was not explicitly set.
+    if request.url.scheme == "https":
         response.headers.setdefault("Strict-Transport-Security", "max-age=31536000")
 
     return response
