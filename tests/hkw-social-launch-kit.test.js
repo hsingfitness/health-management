@@ -21,7 +21,7 @@ test("social launch kit provides five topic packs for adult-managed publishing",
   assert.match(page, /final animation, narration, sound mix, captions, health review and rights checks/);
   assert.match(page, /healthy-kids-world-production-tracker\.html/);
   assert.match(page, /healthy-kids-world-captions\.html/);
-  assert.doesNotMatch(page, /\\son[a-z]+\\s*=/i);
+  assert.doesNotMatch(page, /\son[a-z]+\s*=/i);
 });
 
 test("social launch kit print behaviour stays in an external script", () => {
