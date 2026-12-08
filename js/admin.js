@@ -1432,7 +1432,7 @@
                     "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
                 window.location.href = mailto;
                 const status = row.querySelector(".admin-shipment-save-status");
-                if (status) status.textContent = "Email draft opened in your email app. Review it before sending.";
+                if (status) status.textContent = "Your email app should open with a draft. Review it before sending.";
             });
         });
 
