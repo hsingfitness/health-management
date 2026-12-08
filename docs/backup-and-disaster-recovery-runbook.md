@@ -10,6 +10,7 @@ This backup contains:
 - A PostgreSQL custom-format dump, including database schemas, rows, Storage metadata, and object-level grants/ACLs.
 - The actual files in every Supabase Storage bucket.
 - A manifest with the project reference, bucket names, file count and backup timestamp.
+- A SHA-256 checksum list for every downloaded Storage file, in addition to the encrypted archive checksum.
 
 It does not back up:
 - GitHub repository contents (those are version-controlled separately).
@@ -47,7 +48,7 @@ In Backblaze: **B2 Cloud Storage → Application Keys → Add a New Application 
 
 - Restrict access to the dedicated backup bucket.
 - Restrict the file name prefix to `health-kids-world/`.
-- Grant only `listFiles` and `writeFiles`; add `listAllBucketNames` only if required for S3 compatibility.
+- Grant `listFiles` and `writeFiles`. Backblaze documents that a bucket-restricted S3 key may also need `listAllBucketNames` for S3 `List Buckets` / `Head Bucket` compatibility; grant that capability only if the actual upload requires it.
 - Do not grant `deleteFiles`, bucket configuration, or account administration.
 - Set an expiry and rotation reminder where practical.
 
@@ -92,7 +93,7 @@ After configuration, set `BACKUP_ENABLED=true` as the final activation step.
 1. Open **Actions → Supabase encrypted off-site backup**.
 2. Select **Run workflow** on `main`.
 3. Confirm the job completes successfully.
-4. Confirm two files appear under `health-kids-world/<timestamp>-run-<id>/` in B2: the encrypted archive and its SHA-256 checksum.
+4. Confirm two files appear under `health-kids-world/<timestamp>-run-<id>/` in B2: the encrypted archive and its SHA-256 checksum. The archive also contains a per-file SHA-256 list for the downloaded Storage objects.
 5. Confirm the bucket remains private and the backup key cannot delete objects.
 6. Record the backup timestamp and object key in the operations log.
 
@@ -119,6 +120,7 @@ sha256sum --check hkw-backup.tar.gz.age.sha256
 age --decrypt --identity hkw-backup-identity.txt \
   --output hkw-backup.tar.gz hkw-backup.tar.gz.age
 tar -xzf hkw-backup.tar.gz
+(cd hkw-backup && sha256sum --check storage-files.sha256)
 ```
 
 ### 2. Restore into a NEW Supabase project
@@ -135,7 +137,7 @@ The target must be a clean, compatible Supabase project. Review restore output f
 
 ### 3. Restore Storage files
 
-The database dump restores Storage bucket and object metadata. Upload the actual files after the database restore, using the test project's Supabase CLI credentials:
+The database dump restores Storage bucket and object metadata. Upload the actual files after the database restore, using the test project's Supabase CLI credentials. The CLI copy operation uploads into the existing object paths; confirm the CLI reports success for every file. Then verify the restored file count and contents against `storage-files.sha256` before declaring the drill successful:
 
 ```bash
 npx --yes supabase@3.5.0 storage cp \
