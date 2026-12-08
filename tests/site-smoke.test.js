@@ -1017,3 +1017,20 @@ test("Healthy Kids World production tracker records all five projects and shared
     assert.match(sitemap, /healthy-kids-world-production-tracker\.html/);
     assert.doesNotMatch(tracker, /onclick\s*=|fetch\s*\(|XMLHttpRequest|sendBeacon|localStorage|document\.cookie/i);
 });
+
+
+test("Healthy Kids World overview card styles use valid CSS line breaks", () => {
+    const overview = fs.readFileSync(path.join(ROOT, "healthy-kids-world.html"), "utf8");
+    const css = overview.match(/<style>([\s\S]*?)<\/style>/)?.[1] || "";
+    assert.match(css, /\.kids-world-card p \{[^}]+\}\s+\.kids-world-card \{ display:block;/);
+    assert.match(css, /\.kids-world-card:hover,\.kids-world-card:focus-visible/);
+    assert.doesNotMatch(css, /\\n\s*\.kids-world-card/);
+});
+
+test("All five animation previews are directly discoverable from the video library", () => {
+    const library = fs.readFileSync(path.join(ROOT, "healthy-kids-world-videos.html"), "utf8");
+    const cards = Array.from(library.matchAll(/<article class="video-card">([\s\S]*?)<\/article>/g), match => match[1]);
+    assert.equal(cards.length, 5);
+    assert.match(cards[0], /healthy-kids-world-animation-preview\.html/);
+    assert.match(library, /healthy-kids-world-animation-(oral-health|body-systems|fitness|nutrition)\.html/);
+});
