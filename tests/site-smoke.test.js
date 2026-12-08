@@ -914,5 +914,5 @@ test("Healthy Kids World offers five topic-specific accessible animation preview
     for (const topic of ["oral-health", "body-systems", "fitness", "nutrition", "food-safety"]) {
         assert.match(player, new RegExp('"' + topic + '"'));
     }
-    assert.doesNotMatch(player, /fetch\\s*\\(|XMLHttpRequest|sendBeacon/);
+    assert.doesNotMatch(player, /fetch\s*\(|XMLHttpRequest|sendBeacon/);
 });
