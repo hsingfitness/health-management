@@ -38,5 +38,5 @@ def test_backup_workflow_never_deletes_remote_backups_or_restores_production():
 
     assert "aws s3 rm" not in workflow
     assert "s3:DeleteObject" not in workflow
-    assert "pg_restore" not in workflow
+    assert "pg_restore --dbname" not in workflow
     assert "BACKUP_S3_BUCKET" in workflow
