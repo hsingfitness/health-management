@@ -72,7 +72,7 @@ jobs:
               pg_restore --list /backup/database.dump > /backup/database.dump.list
               psql "$SUPABASE_DB_URL" --no-psqlrc --tuples-only --no-align \
                 --set=ON_ERROR_STOP=1 \
-                --field-separator="$(printf "\\t")" \
+                --field-separator="|" \
                 --command="SELECT b.id, count(o.id) FROM storage.buckets b LEFT JOIN storage.objects o ON o.bucket_id = b.id GROUP BY b.id ORDER BY b.id" \
                 > /backup/buckets.tsv
             '
@@ -82,7 +82,7 @@ jobs:
             exit 1
           fi
 
-          while IFS=$'\t' read -r bucket object_count; do
+          while IFS='|' read -r bucket object_count; do
             if [[ ! "$bucket" =~ ^[A-Za-z0-9._-]+$ ]]; then
               echo "::error::Unexpected Storage bucket identifier; refusing unsafe path."
               exit 1
@@ -102,7 +102,7 @@ jobs:
           done < "$work/buckets.tsv"
 
           storage_file_count="$(find "$work/storage" -type f | wc -l | tr -d ' ')"
-          bucket_manifest="$(cut -f1 "$work/buckets.tsv" | jq -R . | jq -s .)"
+          bucket_manifest="$(cut -d '|' -f1 "$work/buckets.tsv" | jq -R . | jq -s .)"
           cat > "$work/manifest.json" <<EOF
           {
             "created_at_utc": "$(date -u +%Y-%m-%dT%H:%M:%SZ)",
