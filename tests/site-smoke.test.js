@@ -790,3 +790,37 @@ test("Healthy Kids World publishes five original, printable e-books with child-s
     for (const [page] of books) assert.ok(sitemap.includes(page), "Sitemap missing " + page);
     assert.ok(sitemap.includes("healthy-kids-world-ebooks.html"));
 });
+
+
+test("Healthy Kids World provides five original animation storyboards and production scripts", () => {
+    const overview = fs.readFileSync(path.join(ROOT, "healthy-kids-world.html"), "utf8");
+    const library = fs.readFileSync(path.join(ROOT, "healthy-kids-world-videos.html"), "utf8");
+    const pages = [
+        ["healthy-kids-world-video-food-safety.html", "The Picnic Patrol", "Food Preservation &amp; Safety Control"],
+        ["healthy-kids-world-video-oral-health.html", "Captain Tooth and the Plaque Patrol", "Oral Healthcare"],
+        ["healthy-kids-world-video-body-systems.html", "The Body Systems Team", "Body Systems"],
+        ["healthy-kids-world-video-fitness.html", "The Move-and-Play Adventure", "Fitness"],
+        ["healthy-kids-world-video-nutrition.html", "The Rainbow Lunchbox Mission", "Nutrition"]
+    ];
+    assert.match(overview, /healthy-kids-world-videos\.html/);
+    assert.match(library, /Five Animated Learning Videos/);
+    assert.match(library, /scripts and storyboards prepared/);
+    for (const [page, title] of pages) {
+        const html = fs.readFileSync(path.join(ROOT, page), "utf8");
+        assert.ok(html.includes(title), page + " should contain its original title");
+        assert.match(html, /Scene-by-scene storyboard and narration/);
+        assert.match(html, /Learning objective/);
+        assert.match(html, /Production and safety notes/);
+        assert.match(html, /@media print/);
+        assert.match(html, /data-print-script/);
+        assert.match(html, /js\/hkw-video-print\.js/);
+        assert.doesNotMatch(html, /onclick\s*=/i);
+        assert.doesNotMatch(html, /fetch\s*\(|XMLHttpRequest|sendBeacon/);
+        assert.ok((html.match(/<tr>/g) || []).length >= 5, page + " should contain five storyboard scenes");
+    }
+    const printScript = fs.readFileSync(path.join(ROOT, "js/hkw-video-print.js"), "utf8");
+    assert.match(printScript, /addEventListener\("click"/);
+    const sitemap = fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8");
+    assert.ok(sitemap.includes("healthy-kids-world-videos.html"));
+    for (const [page] of pages) assert.ok(sitemap.includes(page), "Sitemap missing " + page);
+});
