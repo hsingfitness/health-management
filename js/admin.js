@@ -334,6 +334,7 @@
     function renderLocalHealthSubmission(message, inbox, socket) {
         const empty = inbox.querySelector(".admin-muted");
         if (empty) empty.remove();
+
         const card = document.createElement("div");
         card.className = "admin-form";
         const heading = document.createElement("p");
@@ -341,63 +342,126 @@
         const save = document.createElement("button");
         save.type = "button";
         save.className = "button button-primary";
-        save.textContent = "Download encrypted file to this computer";
-        save.addEventListener("click", async () => {
-            const passphrase = document.getElementById("local-health-passphrase").value;
-            if (passphrase.length < 16) {
-                alert("Enter a unique passphrase of at least 16 characters before saving.");
-                return;
-            }
-            if (!window.crypto || !window.crypto.subtle) {
-                alert("This browser does not support secure local file encryption. The submission has not been acknowledged.");
-                return;
-            }
+        save.textContent = "Encrypt and save submission";
+
+        // Health answers exist only in this page's memory while the operator
+        // handles the submission. Never put them in localStorage/sessionStorage.
+        const TEMPORARY_INTAKE_TTL_MS = 120000;
+        let encryptedFile = null;
+        let emailSent = false;
+        let fileSaved = false;
+        let awaitingManualSaveConfirmation = false;
+        let processing = false;
+
+        const expiryTimer = setTimeout(() => {
+            message.data = null;
+            encryptedFile = null;
             save.disabled = true;
-            save.textContent = "Encrypting…";
-            try {
-                const file = {
-                    submission_id: message.submission_id,
-                    received_at: message.received_at,
-                    tier: message.tier,
-                    data: message.data
-                };
-                const encoder = new TextEncoder();
-                const salt = crypto.getRandomValues(new Uint8Array(16));
-                const iv = crypto.getRandomValues(new Uint8Array(12));
-                const material = await crypto.subtle.importKey("raw", encoder.encode(passphrase), "PBKDF2", false, ["deriveKey"]);
-                const key = await crypto.subtle.deriveKey(
-                    { name: "PBKDF2", salt, iterations: 310000, hash: "SHA-256" },
-                    material,
-                    { name: "AES-GCM", length: 256 },
-                    false,
-                    ["encrypt"]
-                );
-                const ciphertext = await crypto.subtle.encrypt(
-                    { name: "AES-GCM", iv },
-                    key,
-                    encoder.encode(JSON.stringify(file))
-                );
-                const toBase64 = (value) => {
-                    const bytes = value instanceof ArrayBuffer ? new Uint8Array(value) : value;
-                    let binary = "";
-                    bytes.forEach((byte) => { binary += String.fromCharCode(byte); });
-                    return btoa(binary);
-                };
-                const encryptedFile = {
-                    format: "HM-ENCRYPTED-HEALTH-SUBMISSION",
-                    version: 1,
-                    cipher: "AES-256-GCM",
-                    kdf: "PBKDF2-SHA256",
-                    iterations: 310000,
-                    salt: toBase64(salt),
-                    iv: toBase64(iv),
-                    ciphertext: toBase64(ciphertext)
-                };
-                if (socket.readyState !== WebSocket.OPEN) {
-                    throw new Error("The receiver connection closed before the submission could be acknowledged. Reconnect and try again.");
+            save.textContent = "Temporary submission expired — no receipt was confirmed";
+            setTimeout(() => card.remove(), 5000);
+        }, TEMPORARY_INTAKE_TTL_MS);
+
+        function confirmSavedReceipt() {
+            if (socket.readyState !== WebSocket.OPEN) {
+                throw new Error("The secure receiver connection is offline. The file may be saved, but receipt has not been confirmed.");
+            }
+            socket.send(JSON.stringify({
+                type: "ack",
+                submission_id: message.submission_id,
+                receipt: "saved"
+            }));
+            clearTimeout(expiryTimer);
+            message.data = null;
+            encryptedFile = null;
+            save.disabled = true;
+            save.textContent = "Encrypted file saved — receipt confirmed";
+        }
+
+        save.addEventListener("click", async () => {
+            if (processing || save.disabled) return;
+
+            if (awaitingManualSaveConfirmation) {
+                try {
+                    // Browsers without the File System Access API cannot tell
+                    // whether a download reached durable storage. Ask the
+                    // operator to confirm manually instead of claiming success.
+                    fileSaved = true;
+                    confirmSavedReceipt();
+                } catch (err) {
+                    fileSaved = false;
+                    alert(err.message || "The receipt could not be confirmed.");
                 }
+                return;
+            }
+
+            if (fileSaved) {
+                try {
+                    confirmSavedReceipt();
+                } catch (err) {
+                    alert(err.message || "The receipt could not be confirmed.");
+                }
+                return;
+            }
+
+            processing = true;
+            save.disabled = true;
+            save.textContent = encryptedFile ? "Preparing secure file…" : "Encrypting…";
+
+            try {
+                if (!encryptedFile) {
+                    const passphrase = document.getElementById("local-health-passphrase").value;
+                    if (passphrase.length < 16) {
+                        throw new Error("Enter a unique passphrase of at least 16 characters before saving.");
+                    }
+                    if (!window.crypto || !window.crypto.subtle) {
+                        throw new Error("This browser does not support secure local file encryption.");
+                    }
+
+                    const file = {
+                        submission_id: message.submission_id,
+                        received_at: message.received_at,
+                        tier: message.tier,
+                        data: message.data
+                    };
+                    const encoder = new TextEncoder();
+                    const salt = crypto.getRandomValues(new Uint8Array(16));
+                    const iv = crypto.getRandomValues(new Uint8Array(12));
+                    const material = await crypto.subtle.importKey("raw", encoder.encode(passphrase), "PBKDF2", false, ["deriveKey"]);
+                    const key = await crypto.subtle.deriveKey(
+                        { name: "PBKDF2", salt, iterations: 310000, hash: "SHA-256" },
+                        material,
+                        { name: "AES-GCM", length: 256 },
+                        false,
+                        ["encrypt"]
+                    );
+                    const ciphertext = await crypto.subtle.encrypt(
+                        { name: "AES-GCM", iv },
+                        key,
+                        encoder.encode(JSON.stringify(file))
+                    );
+                    const toBase64 = (value) => {
+                        const bytes = value instanceof ArrayBuffer ? new Uint8Array(value) : value;
+                        let binary = "";
+                        bytes.forEach((byte) => { binary += String.fromCharCode(byte); });
+                        return btoa(binary);
+                    };
+                    encryptedFile = {
+                        format: "HM-ENCRYPTED-HEALTH-SUBMISSION",
+                        version: 1,
+                        cipher: "AES-256-GCM",
+                        kdf: "PBKDF2-SHA256",
+                        iterations: 310000,
+                        salt: toBase64(salt),
+                        iv: toBase64(iv),
+                        ciphertext: toBase64(ciphertext)
+                    };
+                    // Drop the plaintext reference as soon as encryption completes.
+                    message.data = null;
+                    document.getElementById("local-health-passphrase").value = "";
+                }
+
                 const emailCopy = document.getElementById("local-health-email-copy");
-                if (emailCopy && emailCopy.checked) {
+                if (emailCopy && emailCopy.checked && !emailSent) {
                     save.textContent = "Sending encrypted email copy…";
                     await authedRequest("/reports/email-encrypted", {
                         method: "POST",
@@ -406,28 +470,53 @@
                             encrypted_file: encryptedFile
                         })
                     });
+                    emailSent = true;
                 }
-                const blob = new Blob([JSON.stringify(encryptedFile, null, 2)], { type: "application/json" });
-                const url = URL.createObjectURL(blob);
-                const link = document.createElement("a");
-                link.href = url;
-                link.download = "health-submission-" + message.submission_id + ".encrypted.json";
-                document.body.appendChild(link);
-                link.click();
-                link.remove();
-                setTimeout(() => URL.revokeObjectURL(url), 1000);
-                socket.send(JSON.stringify({ type: "ack", submission_id: message.submission_id }));
-                message.data = null;
-                document.getElementById("local-health-passphrase").value = "";
-                save.textContent = emailCopy && emailCopy.checked
-                    ? "Encrypted email sent and local download initiated — verify that the file was saved"
-                    : "Download initiated and receipt acknowledged — verify that the encrypted file was saved";
+
+                const serialized = JSON.stringify(encryptedFile, null, 2);
+                if (typeof window.showSaveFilePicker === "function") {
+                    // A completed writable.close() is a stronger acknowledgement
+                    // than merely triggering a browser download.
+                    const handle = await window.showSaveFilePicker({
+                        suggestedName: "health-submission-" + message.submission_id + ".encrypted.json",
+                        types: [{
+                            description: "Encrypted health submission",
+                            accept: { "application/json": [".json"] }
+                        }]
+                    });
+                    const writable = await handle.createWritable();
+                    await writable.write(serialized);
+                    await writable.close();
+                    fileSaved = true;
+                    save.textContent = "File saved — confirming receipt…";
+                    confirmSavedReceipt();
+                } else {
+                    // Fallback browsers: initiate a download, then require an
+                    // explicit operator confirmation before sending the ACK.
+                    const blob = new Blob([serialized], { type: "application/json" });
+                    const url = URL.createObjectURL(blob);
+                    const link = document.createElement("a");
+                    link.href = url;
+                    link.download = "health-submission-" + message.submission_id + ".encrypted.json";
+                    document.body.appendChild(link);
+                    link.click();
+                    link.remove();
+                    setTimeout(() => URL.revokeObjectURL(url), 30000);
+                    awaitingManualSaveConfirmation = true;
+                    save.disabled = false;
+                    save.textContent = "I have saved the encrypted file — confirm receipt";
+                }
             } catch (err) {
-                alert("The encrypted download or server acknowledgement could not be completed. The submission was not confirmed. " + (err.message || ""));
+                alert("The encrypted file was not confirmed as saved. " + (err.message || ""));
                 save.disabled = false;
-                save.textContent = "Try encrypted download again";
+                save.textContent = fileSaved
+                    ? "Retry receipt confirmation"
+                    : (encryptedFile ? "Retry secure save" : "Try encrypted save again");
+            } finally {
+                processing = false;
             }
         });
+
         card.appendChild(heading);
         card.appendChild(save);
         inbox.prepend(card);
