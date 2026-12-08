@@ -696,3 +696,26 @@ test("Healthy Kids World parent guide supports practical, safe family learning",
     assert.ok(!guide.includes("fetch(") && !guide.includes("XMLHttpRequest") && !guide.includes("sendBeacon"));
 });
 
+test("Healthy Kids World assessment pack covers five subjects and provides printable answer guidance", () => {
+    const overview = fs.readFileSync(path.join(ROOT, "healthy-kids-world.html"), "utf8");
+    const worksheets = fs.readFileSync(path.join(ROOT, "healthy-kids-world-worksheets.html"), "utf8");
+    const teacher = fs.readFileSync(path.join(ROOT, "healthy-kids-world-teacher-resources.html"), "utf8");
+    const parent = fs.readFileSync(path.join(ROOT, "healthy-kids-world-parent-guide.html"), "utf8");
+    const pack = fs.readFileSync(path.join(ROOT, "healthy-kids-world-assessment-pack.html"), "utf8");
+    const printScript = fs.readFileSync(path.join(ROOT, "js/hkw-assessment-pack.js"), "utf8");
+
+    for (const page of [overview, worksheets, teacher, parent]) {
+        assert.ok(page.includes("healthy-kids-world-assessment-pack.html"));
+    }
+    assert.ok(pack.includes('property="og:url" content="https://hsingfitness.github.io/health-management/healthy-kids-world-assessment-pack.html"'));
+    assert.ok(pack.includes("@media print"));
+    assert.ok(pack.includes('id="hkw-print-assessment"'));
+    assert.ok(printScript.includes("window.print()"));
+    for (const id of ["check-food", "check-oral", "check-body", "check-fitness", "check-nutrition", "adult-answer-guide"]) {
+        assert.ok(pack.includes('id="' + id + '"'), "Assessment pack missing " + id);
+    }
+    for (const phrase of ["cross-contamination", "Lungs", "Kidneys", "Dancing", "different nutrients", "not to rank children"]) {
+        assert.ok(pack.toLowerCase().includes(phrase.toLowerCase()), "Assessment pack missing " + phrase);
+    }
+    assert.ok(!/fetch\s*\(|XMLHttpRequest|sendBeacon/.test(pack));
+});
