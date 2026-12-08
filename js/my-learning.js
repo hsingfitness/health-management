@@ -57,7 +57,7 @@
         player.focus();
         button.textContent = "Play video";
       } else {
-        let link = container.querySelector('[data-pdf-asset="' + CSS.escape(asset.id) + '"]');
+        let link = Array.from(container.querySelectorAll(".learning-pdf-link")).find((item) => item.dataset.pdfAsset === asset.id);
         if (!link) {
           link = document.createElement("a");
           link.className = "learning-pdf-link";
