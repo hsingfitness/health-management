@@ -275,10 +275,30 @@
 
     let localHealthSocket = null;
     let localHealthReconnectTimer = null;
+    // Directory permission stays in this tab's memory; no patient data or
+    // filesystem handle is persisted in browser storage.
+    let localHealthBackupDirectory = null;
 
     function initLocalHealthReceiver() {
         const status = document.getElementById("local-health-receiver-status");
         const inbox = document.getElementById("local-health-inbox");
+        const backupStatus = document.getElementById("local-health-backup-status");
+        const backupButton = document.getElementById("local-health-backup-folder");
+        if (backupButton) {
+            if (typeof window.showDirectoryPicker !== "function") {
+                backupButton.disabled = true;
+                backupStatus.textContent = "Automatic folder backup is not supported in this browser. Use the manual two-copy save procedure.";
+            } else {
+                backupButton.addEventListener("click", async () => {
+                    try {
+                        localHealthBackupDirectory = await window.showDirectoryPicker({ mode: "readwrite" });
+                        backupStatus.textContent = "Backup folder selected for this browser session.";
+                    } catch (err) {
+                        if (err.name !== "AbortError") backupStatus.textContent = "Backup folder not selected. " + (err.message || "");
+                    }
+                });
+            }
+        }
         const connect = () => {
             if (!getToken()) return;
             const wsBase = API_BASE.replace(/^http:/, "ws:").replace(/^https:/, "wss:");
@@ -386,7 +406,7 @@
                 receipt: "saved"
             }));
             save.disabled = false;
-            save.textContent = "File saved — waiting for server confirmation (tap to retry)";
+            save.textContent = "Encrypted copies saved — waiting for server confirmation (tap to retry)";
         }
 
         save.addEventListener("click", async () => {
@@ -486,9 +506,10 @@
                 }
 
                 const serialized = JSON.stringify(encryptedFile, null, 2);
-                if (typeof window.showSaveFilePicker === "function") {
-                    // A completed writable.close() is a stronger acknowledgement
-                    // than merely triggering a browser download.
+                if (typeof window.showSaveFilePicker === "function" && typeof window.showDirectoryPicker === "function") {
+                    if (!localHealthBackupDirectory) {
+                        throw new Error("Choose the automatic backup folder first. The submission will not be acknowledged until both encrypted copies are saved.");
+                    }
                     const handle = await window.showSaveFilePicker({
                         suggestedName: "health-submission-" + message.submission_id + ".encrypted.json",
                         types: [{
@@ -499,12 +520,17 @@
                     const writable = await handle.createWritable();
                     await writable.write(serialized);
                     await writable.close();
+
+                    const backupName = "backup-health-submission-" + message.submission_id + ".encrypted.json";
+                    const backupHandle = await localHealthBackupDirectory.getFileHandle(backupName, { create: true });
+                    const backupWritable = await backupHandle.createWritable();
+                    await backupWritable.write(serialized);
+                    await backupWritable.close();
+
                     fileSaved = true;
-                    save.textContent = "File saved — confirming receipt…";
+                    save.textContent = "Primary and backup copies saved — confirming receipt…";
                     confirmSavedReceipt();
                 } else {
-                    // Fallback browsers: initiate a download, then require an
-                    // explicit operator confirmation before sending the ACK.
                     const blob = new Blob([serialized], { type: "application/json" });
                     const url = URL.createObjectURL(blob);
                     const link = document.createElement("a");
@@ -516,7 +542,7 @@
                     setTimeout(() => URL.revokeObjectURL(url), 30000);
                     awaitingManualSaveConfirmation = true;
                     save.disabled = false;
-                    save.textContent = "I have saved the encrypted file — confirm receipt";
+                    save.textContent = "I saved both encrypted copies — confirm receipt";
                 }
             } catch (err) {
                 alert("The encrypted file was not confirmed as saved. " + (err.message || ""));
