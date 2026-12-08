@@ -165,3 +165,19 @@ test("read-aloud gracefully explains when speech synthesis is unavailable", () =
   assert.match(h.controls.status.textContent, /not available in this browser/i);
   assert.equal(h.controls.play.disabled, true);
 });
+
+
+test("all five Healthy Kids World e-books load the shared read-aloud controls", () => {
+  const pages = [
+    "healthy-kids-world-ebook-food-safety.html",
+    "healthy-kids-world-ebook-oral-health.html",
+    "healthy-kids-world-ebook-body-systems.html",
+    "healthy-kids-world-ebook-fitness.html",
+    "healthy-kids-world-ebook-nutrition.html"
+  ];
+  pages.forEach((page) => {
+    const html = fs.readFileSync(path.join(ROOT, page), "utf8");
+    assert.match(html, /js\/healthy-kids-world-read-aloud\.js/);
+    assert.match(html, /class="ebook-wrap"/);
+  });
+});
