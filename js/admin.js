@@ -520,12 +520,20 @@
                     const writable = await handle.createWritable();
                     await writable.write(serialized);
                     await writable.close();
+                    const primaryVerification = await handle.getFile();
+                    if (await primaryVerification.text() !== serialized) {
+                        throw new Error("The primary encrypted file could not be verified after saving.");
+                    }
 
                     const backupName = "backup-health-submission-" + message.submission_id + ".encrypted.json";
                     const backupHandle = await localHealthBackupDirectory.getFileHandle(backupName, { create: true });
                     const backupWritable = await backupHandle.createWritable();
                     await backupWritable.write(serialized);
                     await backupWritable.close();
+                    const backupVerification = await backupHandle.getFile();
+                    if (await backupVerification.text() !== serialized) {
+                        throw new Error("The secondary encrypted backup could not be verified after saving.");
+                    }
 
                     fileSaved = true;
                     save.textContent = "Primary and backup copies saved — confirming receipt…";
