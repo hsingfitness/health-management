@@ -8,20 +8,33 @@ const start = adminJs.indexOf("function renderLocalHealthSubmission");
 const end = adminJs.indexOf("function initTabs", start);
 const intakeHandler = adminJs.slice(start, end);
 
-test("health intake checks the receiver before download and acknowledgement", () => {
+test("health intake acknowledges only after saved-file confirmation", () => {
     const socketGuard = intakeHandler.indexOf("socket.readyState !== WebSocket.OPEN");
-    const downloadRequest = intakeHandler.indexOf("link.click()");
-    const acknowledgement = intakeHandler.indexOf('socket.send(JSON.stringify({ type: "ack"');
-    const clearPayload = intakeHandler.indexOf("message.data = null");
+    const fileWrite = intakeHandler.indexOf("await writable.close()");
+    const manualConfirmation = intakeHandler.indexOf("awaitingManualSaveConfirmation = true");
+    const acknowledgement = intakeHandler.indexOf('receipt: "saved"');
 
     assert.notEqual(socketGuard, -1);
-    assert.ok(socketGuard < downloadRequest);
-    assert.ok(downloadRequest < acknowledgement);
-    assert.ok(acknowledgement < clearPayload);
+    assert.notEqual(fileWrite, -1);
+    assert.notEqual(manualConfirmation, -1);
+    assert.notEqual(acknowledgement, -1);
+    assert.ok(fileWrite < acknowledgement);
+    assert.ok(manualConfirmation < acknowledgement);
+    assert.match(intakeHandler, /confirmSavedReceipt\(\)/);
 });
 
-test("health intake never claims that the encrypted file was safely saved", () => {
-    assert.match(intakeHandler, /Download initiated and receipt acknowledged — verify that the encrypted file was saved/);
-    assert.match(intakeHandler, /submission was not confirmed/i);
-    assert.doesNotMatch(intakeHandler, /receipt confirmed|file saved successfully/i);
+test("health intake clears temporary plaintext and expires unconfirmed inbox items", () => {
+    assert.match(intakeHandler, /const TEMPORARY_INTAKE_TTL_MS = 120000/);
+    assert.match(intakeHandler, /message\.data = null/);
+    assert.match(intakeHandler, /encryptedFile = null/);
+    assert.match(intakeHandler, /Temporary submission expired/);
+    assert.doesNotMatch(intakeHandler, /localStorage\.setItem\([^\n]*(health|submission)/i);
+    assert.doesNotMatch(intakeHandler, /sessionStorage\.setItem\([^\n]*(health|submission)/i);
+});
+
+test("health intake never claims that a download-start event proves durable storage", () => {
+    assert.match(intakeHandler, /I have saved the encrypted file — confirm receipt/);
+    assert.match(intakeHandler, /The file may be saved, but receipt has not been confirmed/);
+    assert.doesNotMatch(intakeHandler, /Download initiated and receipt acknowledged/);
+    assert.doesNotMatch(intakeHandler, /file saved successfully/i);
 });
