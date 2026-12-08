@@ -1382,7 +1382,7 @@
                             <input class="admin-tracking-number" aria-label="Tracking number" placeholder="Tracking number" value="${escapeHtml(o.tracking_number || "")}">
                             <input class="admin-tracking-url" aria-label="Tracking URL" placeholder="HTTPS tracking URL" value="${escapeHtml(o.tracking_url || "")}">
                             <button type="button" class="button button-outline admin-save-shipment-btn">Save shipment</button>
-                            <button type="button" class="button button-outline admin-customer-update-btn" data-customer-email="${escapeHtml(o.customer_email || "")}" ${canPrepareCustomerEmail ? "" : "disabled"} title="${canPrepareCustomerEmail ? "Opens a draft in your email app; review before sending." : "Available for shipped or delivered orders with a customer email on file."}">Prepare customer email</button>
+                            <button type="button" class="button button-outline admin-customer-update-btn" data-customer-email="${escapeHtml(o.customer_email || "")}" data-delivery-status="${escapeHtml(o.delivery_status || "pending")}" ${canPrepareCustomerEmail ? "" : "disabled"} title="${canPrepareCustomerEmail ? "Opens a draft in your email app; review before sending." : "Available for shipped or delivered orders with a customer email on file."}">Prepare customer email</button>
                             <span class="admin-shipment-save-status" role="status" aria-live="polite"></span>
                         </div>
                         ${o.shipped_at ? '<small class="admin-muted">Shipped: ' + new Date(o.shipped_at).toLocaleString() + '</small>' : ''}
@@ -1398,7 +1398,7 @@
             button.addEventListener("click", (e) => {
                 const row = e.target.closest("tr");
                 const email = button.dataset.customerEmail || "";
-                const deliveryStatus = row.querySelector(".admin-delivery-select").value;
+                const deliveryStatus = button.dataset.deliveryStatus || "pending";
                 if (!email || !["shipped", "delivered"].includes(deliveryStatus)) return;
                 const orderId = row.dataset.id;
                 const carrier = row.querySelector(".admin-shipping-carrier").value.trim();
@@ -1456,7 +1456,8 @@
                     });
                     const emailButton = row.querySelector(".admin-customer-update-btn");
                     if (emailButton) {
-                        const canPrepare = ["shipped", "delivered"].includes(savedOrder.delivery_status) &&
+                        emailButton.dataset.deliveryStatus = savedOrder.delivery_status || "pending";
+                        const canPrepare = ["shipped", "delivered"].includes(emailButton.dataset.deliveryStatus) &&
                             typeof emailButton.dataset.customerEmail === "string" &&
                             /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailButton.dataset.customerEmail);
                         emailButton.disabled = !canPrepare;
