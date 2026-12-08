@@ -75,7 +75,10 @@
 
     function applyCompletedTasks(taskIds) {
       completed.clear();
-      taskIds.forEach((id) => completed.add(id));
+      const validIds = new Set(controls.map((control) => control.id));
+      taskIds.forEach((id) => {
+        if (validIds.has(id)) completed.add(id);
+      });
       controls.forEach((control) => {
         control.input.checked = completed.has(control.id);
       });
