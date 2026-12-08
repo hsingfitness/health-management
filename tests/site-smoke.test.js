@@ -754,3 +754,39 @@ test("Healthy Kids World certificate is linked throughout the family and classro
     const sitemap = fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8");
     assert.match(sitemap, /healthy-kids-world-certificate\.html/);
 });
+
+
+test("Healthy Kids World publishes five original, printable e-books with child-safe guidance", () => {
+    const overview = fs.readFileSync(path.join(ROOT, "healthy-kids-world.html"), "utf8");
+    const library = fs.readFileSync(path.join(ROOT, "healthy-kids-world-ebooks.html"), "utf8");
+    const books = [
+        ["healthy-kids-world-ebook-food-safety.html", "The Picnic Puzzle", "Food Preservation &amp; Safety Control"],
+        ["healthy-kids-world-ebook-oral-health.html", "The Two-Minute Smile Mission", "Oral Healthcare"],
+        ["healthy-kids-world-ebook-body-systems.html", "The Body's Busy Team", "Body Systems"],
+        ["healthy-kids-world-ebook-fitness.html", "Move, Play, Rest", "Fitness"],
+        ["healthy-kids-world-ebook-nutrition.html", "The Rainbow Lunchbox", "Nutrition"]
+    ];
+
+    assert.match(overview, /healthy-kids-world-ebooks\.html/);
+    assert.match(library, /Five Original E-books/);
+    assert.match(library, /healthy-kids-world-ebook-food-safety\.html/);
+    for (const [page, title] of books) {
+        const html = fs.readFileSync(path.join(ROOT, page), "utf8");
+        assert.ok(html.includes(title), page + " should include its original title");
+        assert.match(html, /<link rel="canonical"/);
+        assert.match(html, /property="og:url"/);
+        assert.match(html, /@media print/);
+        assert.match(html, /YOUR TURN/);
+        assert.match(html, /QUICK CHECK/);
+        assert.match(html, /healthy-kids-world-ebooks\.html/);
+        assert.doesNotMatch(html, /fetch\s*\(|XMLHttpRequest|sendBeacon/);
+        assert.ok((html.match(/class="chapter"/g) || []).length >= 4, page + " should contain four chapters");
+    }
+    assert.match(books.map(([page]) => fs.readFileSync(path.join(ROOT, page), "utf8")).join("\n"), /does not make food sterile/);
+    assert.match(fs.readFileSync(path.join(ROOT, "healthy-kids-world-ebook-body-systems.html"), "utf8"), /not magic cleaning machines/);
+    assert.match(fs.readFileSync(path.join(ROOT, "healthy-kids-world-ebook-fitness.html"), "utf8"), /Stop activity if you feel unwell/);
+    assert.match(fs.readFileSync(path.join(ROOT, "healthy-kids-world-ebook-nutrition.html"), "utf8"), /Never share food when allergies/);
+    const sitemap = fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8");
+    for (const [page] of books) assert.ok(sitemap.includes(page), "Sitemap missing " + page);
+    assert.ok(sitemap.includes("healthy-kids-world-ebooks.html"));
+});
