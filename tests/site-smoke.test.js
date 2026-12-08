@@ -836,7 +836,7 @@ test("Healthy Kids World visual production guide defines continuity, accessibili
         assert.ok(guide.toLowerCase().includes(phrase.toLowerCase()), "Visual production guide missing " + phrase);
     }
     assert.match(guide, /@media print/);
-    assert.match(guide, /scripts and storyboards are prepared|scripts and storyboards are prepared/i);
+    assert.match(guide, /five subjects have silent browser-based animation previews/i);
     assert.match(sitemap, /healthy-kids-world-visual-production\.html/);
     assert.doesNotMatch(guide, /onclick\s*=|fetch\s*\(|XMLHttpRequest|sendBeacon/i);
 });
