@@ -104,8 +104,8 @@ test("Healthy Kids World catalogue exposes video and PDF learning formats withou
   assert.ok(landing.includes('href="healthy-kids-world-store.html"'));
   assert.match(store, /data-filter="video"/);
   assert.match(store, /data-filter="pdf"/);
-  assert.match(store, /Animation video/);
-  assert.match(store, /Illustrated PDF/);
+  assert.match(store, /Storyboard \+ silent preview/);
+  assert.match(store, /Story-based e-book/);\n  assert.match(store, /Printable worksheet/);\n  assert.match(store, /full narrated videos are still in production/i);\n  assert.doesNotMatch(store, /Illustrated PDF|5 original animation videos|5 children.s workbooks/);
   assert.match(store, /sales are not open yet/i);
   assert.match(store, /account-authorised downloads/i);
   assert.ok(sitemap.includes("healthy-kids-world-store.html"));
