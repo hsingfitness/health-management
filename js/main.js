@@ -20,7 +20,9 @@ document.addEventListener("DOMContentLoaded", function () {
 
         const listItem = document.createElement("li");
         const storeLink = document.createElement("a");
-        storeLink.href = /\\/(fitness|legal)\\//.test(currentPath) ? "../education.html" : "education.html";
+        storeLink.href = currentPath.includes("/fitness/") || currentPath.includes("/legal/")
+            ? "../education.html"
+            : "education.html";
         storeLink.textContent = "Digital Store";
         listItem.appendChild(storeLink);
         item.replaceWith(listItem);
