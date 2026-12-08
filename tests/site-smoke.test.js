@@ -840,3 +840,34 @@ test("Healthy Kids World visual production guide defines continuity, accessibili
     assert.match(sitemap, /healthy-kids-world-visual-production\.html/);
     assert.doesNotMatch(guide, /onclick\s*=|fetch\s*\(|XMLHttpRequest|sendBeacon/i);
 });
+
+test("Healthy Kids World interactive quiz contains 20 accessible questions and private client-side learning feedback", () => {
+    const overview = fs.readFileSync(path.join(ROOT, "healthy-kids-world.html"), "utf8");
+    const pack = fs.readFileSync(path.join(ROOT, "healthy-kids-world-assessment-pack.html"), "utf8");
+    const worksheets = fs.readFileSync(path.join(ROOT, "healthy-kids-world-worksheets.html"), "utf8");
+    const teacher = fs.readFileSync(path.join(ROOT, "healthy-kids-world-teacher-resources.html"), "utf8");
+    const parent = fs.readFileSync(path.join(ROOT, "healthy-kids-world-parent-guide.html"), "utf8");
+    const quiz = fs.readFileSync(path.join(ROOT, "healthy-kids-world-quiz.html"), "utf8");
+    const script = fs.readFileSync(path.join(ROOT, "js/hkw-quiz.js"), "utf8");
+    const sitemap = fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8");
+    for (const page of [overview, pack, worksheets, teacher, parent]) {
+        assert.match(page, /healthy-kids-world-quiz\.html/);
+    }
+    assert.match(quiz, /property="og:url" content="https:\/\/hsingfitness\.github\.io\/health-management\/healthy-kids-world-quiz\.html"/);
+    assert.match(quiz, /id="hkw-quiz-begin"/);
+    assert.match(quiz, /id="hkw-quiz-progress"/);
+    assert.match(quiz, /aria-live="polite"/);
+    assert.match(quiz, /@media print/);
+    assert.match(script, /questions\.length!==20/);
+    assert.equal((script.match(/\{topic:"/g) || []).length, 20, "Quiz must include 20 questions");
+    for (const topic of ["Food Preservation & Safety Control", "Oral Healthcare", "Body Systems", "Fitness", "Nutrition"]) {
+        assert.ok(script.includes(topic), "Quiz missing topic " + topic);
+    }
+    for (const phrase of ["cross-contamination", "kidneys", "trusted adult", "Water is a useful everyday drink", "different cultures"]) {
+        assert.ok(script.toLowerCase().includes(phrase.toLowerCase()), "Quiz missing learning explanation " + phrase);
+    }
+    assert.match(script, /Practise missed questions|retry-missed/);
+    assert.match(script, /window\.print\(\)/);
+    assert.doesNotMatch(quiz + script, /onclick\s*=|fetch\s*\(|XMLHttpRequest|sendBeacon|document\.cookie|localStorage/i);
+    assert.match(sitemap, /healthy-kids-world-quiz\.html/);
+});
