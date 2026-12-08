@@ -318,7 +318,7 @@ async def local_receiver(websocket: WebSocket):
 
 @router.get("/intake-version")
 def intake_version():
-    return {"version": 2, "delivery": "ephemeral-local-relay"}
+    return {"version": 3, "delivery": "ephemeral-local-relay"}
 
  
 @router.get("/capacity")
