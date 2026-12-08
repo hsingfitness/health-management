@@ -1,16 +1,92 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="theme-color" content="#087F70"><meta name="description" content="Structured learning resources in fitness, nutrition, human biology, food safety, recovery and health systems."><title>Learning Resources | Health Management</title><link rel="icon" href="favicon.svg"><link rel="stylesheet" href="assets/css/style.css"><link rel="stylesheet" href="assets/css/site-visual-layer.css"><link rel="stylesheet" href="assets/css/site-wide-refresh.css"><link rel="stylesheet" href="assets/css/education-visual-system.css">  <meta name="robots" content="noindex, nofollow">
-    <link rel="stylesheet" href="assets/css/accessibility-navigation.css">
-</head><body>
-<a class="skip-link" href="#education-content" data-i18n="a11y.skipToMain">Skip to main content</a>
-<header><div class="container nav-container"><a href="index.html" class="brand"><span class="brand-logo">✚</span><span class="brand-name" data-i18n="brand.name">Health Management</span></a><button type="button" class="nav-toggle" aria-label="Toggle navigation menu" aria-expanded="false"><span></span><span></span><span></span></button><div class="nav-right"><nav><ul><li><a href="index.html" data-i18n="nav.home">Home</a></li><li><a href="marketplace.html" data-i18n="nav.marketplace">Marketplace</a></li><li class="dropdown">
-<a href="education.html" data-i18n="nav.education" aria-haspopup="true">Education</a>
-<div class="dropdown-menu education-mega-menu" aria-label="Education subjects">
-  <a href="education.html#food-preservation" data-i18n="education.foodSafety.title">Food Preservation &amp; Safety Control</a>
-  <a href="education.html#oral-healthcare" data-i18n="education.oral.title">Oral Healthcare</a>
-  <a href="education.html#internal-detoxification" data-i18n="education.detox.title">Body Systems</a>
-  <div class="education-submenu-category"><a href="#" data-i18n="education.fitness.title" aria-haspopup="true">Fitness</a><div class="education-submenu-flyout"><a href="fitness/strength.html" data-i18n="nav.strength">Strength</a><a href="fitness/control.html" data-i18n="nav.control">Control</a><a href="fitness/power.html" data-i18n="nav.power">Power</a></div></div>
-  <a href="education.html#nutrition" data-i18n="education.nutrition.title">Nutrition</a>
-</div></li><li><a href="contact.html" data-i18n="nav.contact">Contact</a></li></ul></nav><div class="nav-actions"><a href="marketplace.html" class="btn-cart" aria-label="Shopping cart">🛒</a><span id="nav-auth-slot"><a href="login.html" class="btn-login">Log In</a></span><div class="language-dropdown"><button class="btn-language">🌐 EN</button><div class="language-menu"><a href="#">🇺🇸 English</a><a href="#">🇨🇳 中文</a><a href="#">🇯🇵 日本語</a><a href="#">🇰🇷 한국어</a></div></div></div></div></div></header>
-<main id="education-content" tabindex="-1" class="learning-path-page education-content" data-education-slug="education"><section class="section-heading"><div class="container"><p class="eyebrow">MEMBERS ONLY</p><h1>Learning Resources</h1><p>Checking Education membership access…</p><div hidden aria-hidden="true"><span id="food-preservation"></span><span id="oral-healthcare"></span><span id="internal-detoxification"></span><span id="fitness"></span><span id="nutrition"></span></div></div></section></main>
-<footer><div class="container"><p data-i18n="footer.copyright">© 2026 Health Management. All Rights Reserved.</p><p><a href="legal/privacy-policy.html" data-i18n="footer.privacy">Privacy Policy</a> | <a href="legal/terms-of-service.html" data-i18n="footer.terms">Terms of Service</a> | <a href="legal/disclaimer.html" data-i18n="footer.disclaimer">Disclaimer</a></p></div></footer><script src="js/cart.js"></script><script src="js/auth.js"></script><script src="js/i18n/translations.js"></script><script src="js/i18n.js"></script><script src="js/main.js"></script><script src="js/education-access.js"></script>
-</body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#087F70">
+  <meta name="description" content="Browse practical digital resources from Healthy Kids World. Purchase downloadable PDF products and video products in one simple store.">
+  <link rel="canonical" href="https://hsingfitness.github.io/health-management/education.html">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="PDF & Video Store | Healthy Kids World">
+  <meta property="og:description" content="A simple digital shop for practical PDF resources and video products.">
+  <meta property="og:url" content="https://hsingfitness.github.io/health-management/education.html">
+  <meta name="twitter:card" content="summary">
+  <title>PDF & Video Store | Healthy Kids World</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/site-visual-layer.css">
+  <link rel="stylesheet" href="assets/css/site-wide-refresh.css">
+  <link rel="stylesheet" href="assets/css/accessibility-navigation.css">
+  <style>
+    .digital-hero{padding:clamp(3rem,7vw,5.5rem) 0;background:linear-gradient(135deg,#e8f7f2,#f2f7ff)}
+    .digital-hero .eyebrow,.digital-eyebrow{color:#087f70;font-size:.78rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+    .digital-hero h1{max-width:780px;font-size:clamp(2.3rem,5vw,4rem);line-height:1.08;margin:.65rem 0 1rem}
+    .digital-hero p{max-width:700px;font-size:1.08rem;line-height:1.75;color:#435650}
+    .digital-wrap{padding:2.8rem 0 4rem}
+    .digital-section{margin:0 0 3.2rem}
+    .digital-section h2{font-size:clamp(1.6rem,3vw,2.2rem);margin:.35rem 0 .5rem}
+    .digital-section-intro{max-width:680px;color:#52615d;line-height:1.65}
+    .digital-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:1.15rem;margin-top:1.35rem}
+    .digital-card{display:flex;flex-direction:column;min-height:260px;padding:1.45rem;border:1px solid #dce9e5;border-radius:18px;background:#fff;box-shadow:0 8px 24px rgba(18,55,48,.05)}
+    .digital-card__icon{display:grid;place-items:center;width:54px;height:54px;border-radius:15px;background:#edf7f3;color:#087f70;font-size:1.65rem}
+    .digital-card__type{margin:1rem 0 .25rem;color:#087f70;font-size:.75rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+    .digital-card h3{font-size:1.25rem;line-height:1.3;margin:.3rem 0 .55rem}
+    .digital-card p{color:#52615d;line-height:1.6;margin:0 0 1rem}
+    .digital-card__price{font-size:1.15rem;font-weight:800;color:#183f37;margin-top:auto;padding:.5rem 0 1rem}
+    .digital-buy{display:inline-flex;justify-content:center;align-items:center;min-height:46px;padding:.7rem 1.1rem;border:0;border-radius:10px;background:#087f70;color:#fff;font-weight:800;cursor:pointer}
+    .digital-buy:hover{background:#06685d}
+    .digital-buy:disabled{opacity:.65;cursor:wait}
+    .digital-status{margin-top:1rem;padding:1rem 1.1rem;border-radius:12px;background:#f4f8f6;color:#52615d;line-height:1.6}
+    .digital-about{padding:1.5rem 0;border-top:1px solid #e3ece8;color:#52615d;line-height:1.7}
+    .digital-about h2{color:#183f37}
+    @media(max-width:600px){.digital-card{min-height:0}}
+  </style>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<header>
+  <div class="container nav-container">
+    <a href="index.html" class="brand"><span class="brand-logo">✚</span><span class="brand-name">Healthy Kids World</span></a>
+    <button type="button" class="nav-toggle" aria-label="Toggle navigation menu" aria-expanded="false"><span></span><span></span><span></span></button>
+    <div class="nav-right">
+      <nav><ul>
+        <li><a href="index.html">Home</a></li>
+        <li><a href="education.html" aria-current="page">Digital Store</a></li>
+        <li><a href="contact.html">Contact</a></li>
+      </ul></nav>
+      <div class="nav-actions"><span id="nav-auth-slot"><a href="login.html" class="btn-login">Log In</a></span></div>
+    </div>
+  </div>
+</header>
+<main id="main-content" tabindex="-1">
+  <section class="digital-hero"><div class="container">
+    <p class="eyebrow">HEALTHY KIDS WORLD · DIGITAL PRODUCTS</p>
+    <h1>Useful learning resources. Simple to buy.</h1>
+    <p>Browse practical PDF resources and video products. Choose a product, review its details and price, then complete secure checkout.</p>
+  </div></section>
+  <section class="container digital-wrap">
+    <section class="digital-section" aria-labelledby="pdf-heading">
+      <p class="digital-eyebrow">Downloadable resources</p>
+      <h2 id="pdf-heading">PDF Products</h2>
+      <p class="digital-section-intro">Printable guides, activity sheets and concise reference materials.</p>
+      <div id="pdf-products" class="digital-grid" aria-live="polite"></div>
+      <p id="pdf-empty" class="digital-status" hidden>No PDF products are available yet. New products will appear here when published.</p>
+    </section>
+    <section class="digital-section" aria-labelledby="video-heading">
+      <p class="digital-eyebrow">Watch online</p>
+      <h2 id="video-heading">Video Products</h2>
+      <p class="digital-section-intro">Short, practical videos designed to explain useful topics clearly.</p>
+      <div id="video-products" class="digital-grid" aria-live="polite"></div>
+      <p id="video-empty" class="digital-status" hidden>No video products are available yet. New products will appear here when published.</p>
+    </section>
+    <section class="digital-about" aria-labelledby="about-heading">
+      <h2 id="about-heading">About Healthy Kids World</h2>
+      <p>Healthy Kids World creates clear, practical digital resources for families and curious learners. We keep the store focused on two formats: PDF and video.</p>
+    </section>
+    <p id="digital-store-status" class="digital-status" role="status" aria-live="polite">Loading products…</p>
+  </section>
+</main>
+<footer><div class="container"><p>© 2026 Healthy Kids World. All Rights Reserved.</p><p><a href="legal/privacy-policy.html">Privacy Policy</a> | <a href="legal/terms-of-service.html">Terms of Service</a> | <a href="legal/disclaimer.html">Disclaimer</a></p></div></footer>
+<script src="js/auth.js"></script><script src="js/main.js"></script><script src="js/healthy-kids-store.js"></script>
+</body>
+</html>
