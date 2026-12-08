@@ -26,7 +26,7 @@ It does not back up:
 - Restore model: restore into a new, isolated Supabase project first. Do not point a restore command at production.
 - Retention: configure S3 lifecycle retention deliberately (suggested starting point: 90 days). Enable bucket versioning and block all public access. Consider S3 Object Lock if immutable retention is required.
 
-The workflow uploads only; its AWS role should not have permissions to delete objects or change bucket policy/versioning.
+The workflow uploads only; its AWS role should not have permissions to delete objects or change bucket policy/versioning. The scheduled job is skipped unless the repository variable `BACKUP_ENABLED` is exactly `true`, so merging the workflow before setup will not create repeated failed runs.
 
 ## One-time setup
 
@@ -73,6 +73,7 @@ Add these repository secrets:
 - `SUPABASE_ACCESS_TOKEN`: a narrowly controlled Supabase personal access token with access to this project. Do not put it in code or a public variable.
 
 Add these repository variables:
+- `BACKUP_ENABLED`: set to `false` initially; change to `true` only after the S3 bucket, OIDC role, secrets and encryption recipient are configured and verified.
 - `SUPABASE_PROJECT_REF`: the project reference.
 - `BACKUP_AGE_RECIPIENT`: the age public recipient only.
 - `BACKUP_AWS_ROLE_ARN`: the restricted AWS OIDC role ARN.
@@ -83,7 +84,8 @@ Use GitHub's environment protection / required reviewer controls if available. D
 
 ### 5. Run and verify the first backup
 
-After configuration:
+After configuration, set `BACKUP_ENABLED=true` as the final activation step.
+
 1. Open **Actions → Supabase encrypted off-site backup**.
 2. Select **Run workflow** on `main`.
 3. Confirm the job completes successfully.
