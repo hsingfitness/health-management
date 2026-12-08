@@ -12,7 +12,6 @@ concurrency:
 
 permissions:
   contents: read
-  id-token: write
 
 jobs:
   backup:
@@ -47,6 +46,14 @@ jobs:
           done
           if [[ ! "$BACKUP_AGE_RECIPIENT" =~ ^age1[0-9a-z]+$ ]]; then
             echo "::error::BACKUP_AGE_RECIPIENT does not look like an age public recipient."
+            exit 1
+          fi
+          if [[ ! "$B2_ENDPOINT" =~ ^https://s3\.[a-z0-9-]+\.backblazeb2\.com$ ]]; then
+            echo "::error::B2_S3_ENDPOINT must be the HTTPS S3 endpoint for the Backblaze region."
+            exit 1
+          fi
+          if [[ ! "$B2_REGION" =~ ^[a-z0-9-]+$ ]]; then
+            echo "::error::B2_REGION has an unexpected format."
             exit 1
           fi
 
@@ -142,7 +149,7 @@ jobs:
           prefix="s3://$B2_BUCKET/health-kids-world/$stamp-run-$GITHUB_RUN_ID"
           aws s3 cp "$RUNNER_TEMP/hkw-backup.tar.gz.age" \
             "$prefix/hkw-backup.tar.gz.age" \
-            --endpoint-url "$B2_ENDPOINT" --checksum-algorithm SHA256 --no-progress
+            --endpoint-url "$B2_ENDPOINT" --no-progress
           aws s3 cp "$RUNNER_TEMP/hkw-backup.tar.gz.age.sha256" \
             "$prefix/hkw-backup.tar.gz.age.sha256" \
             --endpoint-url "$B2_ENDPOINT" --no-progress
