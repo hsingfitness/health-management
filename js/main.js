@@ -11,6 +11,21 @@ document.addEventListener("DOMContentLoaded", function () {
     const currentPath = window.location.pathname;
     const currentPage = currentPath.split("/").pop() || "index.html";
 
+    // Replace legacy Education mega-menus with one direct Digital Store link.
+    // This keeps older pages consistent without retaining the learning-platform navigation.
+    document.querySelectorAll("nav li.dropdown").forEach(function (item) {
+        const trigger = item.querySelector(":scope > a[href*='education.html']");
+        const menu = item.querySelector(":scope > .education-mega-menu");
+        if (!trigger || !menu) return;
+
+        const listItem = document.createElement("li");
+        const storeLink = document.createElement("a");
+        storeLink.href = /\\/(fitness|legal)\\//.test(currentPath) ? "../education.html" : "education.html";
+        storeLink.textContent = "Digital Store";
+        listItem.appendChild(storeLink);
+        item.replaceWith(listItem);
+    });
+
     // Give the Education dropdown one clearly named destination for the members' learning area.
     const educationMegaMenu = document.querySelector("nav .education-mega-menu");
     if (educationMegaMenu) {
