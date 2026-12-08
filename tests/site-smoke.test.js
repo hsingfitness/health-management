@@ -693,6 +693,6 @@ test("Healthy Kids World parent guide supports practical, safe family learning",
     assert.ok(guide.includes("Children do not need cleanses, detox products or fasting routines"));
     assert.ok(guide.includes("Do not require tasting foods"));
     assert.ok(guide.includes("does not ask for a child's name, health details or online account"));
-    assert.ok(!/fetch\\s*\\(|XMLHttpRequest|sendBeacon/.test(guide));
+    assert.ok(!guide.includes("fetch(") && !guide.includes("XMLHttpRequest") && !guide.includes("sendBeacon"));
 });
 
