@@ -16,7 +16,7 @@ test("health intake requires both encrypted copies before acknowledgement in sup
     assert.match(adminJs, /window\.showDirectoryPicker/);
     assert.match(adminJs, /let localHealthBackupDirectory = null/);
     assert.match(intakeHandler, /Choose the automatic backup folder first/);
-    assert.match(intakeHandler, /await writable\.close\(\);[\s\S]*?await backupWritable\.close\(\);[\s\S]*?confirmSavedReceipt\(\);/);
+    assert.match(intakeHandler, /await writable\.close\(\);[\s\S]*?primaryVerification\.text\(\)[\s\S]*?await backupWritable\.close\(\);[\s\S]*?backupVerification\.text\(\)[\s\S]*?confirmSavedReceipt\(\);/);
     assert.match(adminJs, /message\.type === "ack_received"/);
     assert.match(adminJs, /Server confirmed receipt/);
     assert.match(adminHtml, /local-health-backup-folder/);
