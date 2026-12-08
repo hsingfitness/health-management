@@ -718,5 +718,5 @@ test("Healthy Kids World assessment pack covers five subjects and provides print
     for (const phrase of ["cross-contamination", "Lungs", "Kidneys", "Dancing", "different nutrients", "not to rank children"]) {
         assert.ok(pack.toLowerCase().includes(phrase.toLowerCase()), "Assessment pack missing " + phrase);
     }
-    assert.ok(!/fetch\\s*\\(|XMLHttpRequest|sendBeacon/.test(pack));
+    assert.ok(!/fetch\s*\(|XMLHttpRequest|sendBeacon/.test(pack));
 });
