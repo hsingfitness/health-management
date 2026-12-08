@@ -19,7 +19,7 @@ def test_backup_workflow_uses_least_privilege_oidc_and_no_checkout_token():
     assert "contents: read" in workflow
     assert "id-token: write" in workflow
     assert "persist-credentials: false" in workflow
-    assert "aws-actions/configure-aws-credentials@v4" in workflow
+    assert "aws-actions/configure-aws-credentials@b47578312673ae6fa5b5096b330d9fbac3d116df" in workflow
     assert "role-to-assume:" in workflow
 
 
