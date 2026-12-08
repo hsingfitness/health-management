@@ -21,3 +21,28 @@ test("shipment save prevents duplicate clicks and reports result accessibly", ()
     assert.match(adminJs, /status\.textContent = "Save failed: "/);
     assert.match(adminJs, /finally \{\s*button\.disabled = false;/);
 });
+
+
+test("customer shipment email is a manual email-app draft, never an automatic send", () => {
+    assert.match(adminJs, /admin-customer-update-btn/);
+    assert.match(adminJs, /window\.location\.href = mailto/);
+    assert.match(adminJs, /Your email app should open with a draft\. Review it before sending\./);
+    assert.match(adminJs, /encodeURIComponent\(email\)/);
+    assert.match(adminJs, /parsed\.protocol === "https:"/);
+    assert.match(adminJs, /!parsed\.username && !parsed\.password/);
+    assert.doesNotMatch(adminJs, /fetch\([^)]*customer.*email/i);
+});
+
+test("customer email draft is unavailable without a customer email or shipment status", () => {
+    assert.match(adminJs, /\["shipped", "delivered"\]\.includes\(o\.delivery_status\)/);
+    assert.match(adminJs, /typeof o\.customer_email === "string"/);
+    assert.match(adminJs, /emailButton\.disabled = !canPrepare/);
+});
+
+
+test("customer email draft uses only the saved delivery status, not an unsaved dropdown selection", () => {
+    assert.match(adminJs, /data-delivery-status="\$\{escapeHtml\(o\.delivery_status \|\| "pending"\)\}"/);
+    assert.match(adminJs, /const deliveryStatus = button\.dataset\.deliveryStatus \|\| "pending"/);
+    assert.match(adminJs, /emailButton\.dataset\.deliveryStatus = savedOrder\.delivery_status \|\| "pending"/);
+    assert.doesNotMatch(adminJs, /const deliveryStatus = row\.querySelector\("\.admin-delivery-select"\)\.value/);
+});

@@ -1578,6 +1578,8 @@
                 const options = DELIVERY_OPTIONS.map(
                     (opt) => `<option value="${opt}" ${o.delivery_status === opt ? "selected" : ""}>${opt}</option>`
                 ).join("");
+                const canPrepareCustomerEmail = ["shipped", "delivered"].includes(o.delivery_status) &&
+                    typeof o.customer_email === "string" && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(o.customer_email);
 
                 return `
                 <tr data-id="${escapeHtml(o.id)}">
@@ -1599,6 +1601,7 @@
                             <input class="admin-tracking-number" aria-label="Tracking number" placeholder="Tracking number" value="${escapeHtml(o.tracking_number || "")}">
                             <input class="admin-tracking-url" aria-label="Tracking URL" placeholder="HTTPS tracking URL" value="${escapeHtml(o.tracking_url || "")}">
                             <button type="button" class="button button-outline admin-save-shipment-btn">Save shipment</button>
+                            <button type="button" class="button button-outline admin-customer-update-btn" data-customer-email="${escapeHtml(o.customer_email || "")}" data-delivery-status="${escapeHtml(o.delivery_status || "pending")}" ${canPrepareCustomerEmail ? "" : "disabled"} title="${canPrepareCustomerEmail ? "Opens a draft in your email app; review before sending." : "Available for shipped or delivered orders with a customer email on file."}">Prepare customer email</button>
                             <span class="admin-shipment-save-status" role="status" aria-live="polite"></span>
                         </div>
                         ${o.shipped_at ? '<small class="admin-muted">Shipped: ' + new Date(o.shipped_at).toLocaleString() + '</small>' : ''}
@@ -1610,6 +1613,48 @@
 
         // Save delivery status and tracking details together in one PATCH.
         // Saving the dropdown immediately would race with the shipment-details save.
+        tbody.querySelectorAll(".admin-customer-update-btn").forEach((button) => {
+            button.addEventListener("click", (e) => {
+                const row = e.target.closest("tr");
+                const email = button.dataset.customerEmail || "";
+                const deliveryStatus = button.dataset.deliveryStatus || "pending";
+                if (!email || !["shipped", "delivered"].includes(deliveryStatus)) return;
+                const orderId = row.dataset.id;
+                const carrier = row.querySelector(".admin-shipping-carrier").value.trim();
+                const trackingNumber = row.querySelector(".admin-tracking-number").value.trim();
+                const rawTrackingUrl = row.querySelector(".admin-tracking-url").value.trim();
+                let trackingUrl = "";
+                if (rawTrackingUrl) {
+                    try {
+                        const parsed = new URL(rawTrackingUrl);
+                        if (
+                            parsed.protocol === "https:" && parsed.hostname &&
+                            !parsed.username && !parsed.password &&
+                            !/[\\s\\u0000-\\u001f]/.test(rawTrackingUrl)
+                        ) trackingUrl = parsed.href;
+                    } catch (_) { /* Leave an invalid optional link out of the draft. */ }
+                }
+                const statusLabel = deliveryStatus === "delivered" ? "delivered" : "shipped";
+                const subject = "Health Management order update — #" + orderId.slice(0, 8).toUpperCase();
+                const body = [
+                    "Hello,",
+                    "",
+                    "Your Health Management order #" + orderId.slice(0, 8).toUpperCase() + " has been " + statusLabel + ".",
+                    carrier ? "Carrier: " + carrier : "",
+                    trackingNumber ? "Tracking number: " + trackingNumber : "",
+                    trackingUrl ? "Track your delivery: " + trackingUrl : "",
+                    "",
+                    "Thank you,",
+                    "Health Management"
+                ].filter(Boolean).join("\n");
+                const mailto = "mailto:" + encodeURIComponent(email) +
+                    "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
+                window.location.href = mailto;
+                const status = row.querySelector(".admin-shipment-save-status");
+                if (status) status.textContent = "Your email app should open with a draft. Review it before sending.";
+            });
+        });
+
         tbody.querySelectorAll(".admin-save-shipment-btn").forEach((button) => {
             button.addEventListener("click", async (e) => {
                 const row = e.target.closest("tr");
@@ -1625,9 +1670,17 @@
                 button.textContent = "Saving…";
                 if (status) status.textContent = "";
                 try {
-                    await authedRequest("/admin/orders/" + encodeURIComponent(id) + "/delivery", {
+                    const savedOrder = await authedRequest("/admin/orders/" + encodeURIComponent(id) + "/delivery", {
                         method: "PATCH", body: JSON.stringify(payload)
                     });
+                    const emailButton = row.querySelector(".admin-customer-update-btn");
+                    if (emailButton) {
+                        emailButton.dataset.deliveryStatus = savedOrder.delivery_status || "pending";
+                        const canPrepare = ["shipped", "delivered"].includes(emailButton.dataset.deliveryStatus) &&
+                            typeof emailButton.dataset.customerEmail === "string" &&
+                            /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailButton.dataset.customerEmail);
+                        emailButton.disabled = !canPrepare;
+                    }
                     button.textContent = "Saved";
                     if (status) status.textContent = "Shipment details saved.";
                     setTimeout(() => { button.textContent = "Save shipment"; }, 1600);
