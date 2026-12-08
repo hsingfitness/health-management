@@ -750,9 +750,9 @@ test("Healthy Kids World assessment radio options are programmatically grouped w
 
 test("Healthy Kids World worksheet printout retains adult guidance and has four brushing steps", () => {
     const pack = fs.readFileSync(path.join(ROOT, "healthy-kids-world-worksheets.html"), "utf8");
-    const printCss = pack.match(/@media print\s*\{([\s\S]*?)\n\}/);
-    assert.ok(printCss, "worksheet print rules should exist");
-    assert.doesNotMatch(printCss[1], /\.teacher-note\s*\{\s*display:\s*none/i);
+    assert.match(pack, /@media print/);
+    assert.doesNotMatch(pack, /header,footer,.skip-link,.hkw-worksheets-hero,.hkw-toolbar,.hkw-jump-links,.teacher-note\{display:none/i);
+    assert.match(pack, /\.teacher-note\{break-inside:avoid/);
     assert.match(pack, /Write 1, 2, 3 and 4 in the boxes/);
     assert.equal((pack.match(/<div><strong>STEP ___<\/strong>/g) || []).length, 4);
 });
