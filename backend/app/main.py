@@ -83,9 +83,10 @@ async def add_security_headers(request, call_next):
         # Includes account, order, and one-off health-assessment responses.
         response.headers["Cache-Control"] = "no-store"
 
-    # Render terminates TLS at its edge and forwards the original scheme.
-    # Emit HSTS for HTTPS requests even if APP_ENV was not explicitly set.
-    if request.url.scheme == "https":
+    # GitHub Pages and Render terminate public TLS at their managed edges.
+    # Render may forward an internal HTTP request to the ASGI process even when
+    # the visitor used HTTPS, so production responses must still advertise HSTS.
+    if settings.APP_ENV == "production" or request.url.scheme == "https":
         response.headers.setdefault("Strict-Transport-Security", "max-age=31536000")
 
     return response
