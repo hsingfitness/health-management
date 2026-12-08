@@ -4,7 +4,7 @@
   var topics = [
     { id: "food-safety", title: "Food Preservation & Safety Control", href: "healthy-kids-world-food-safety.html" },
     { id: "oral-healthcare", title: "Oral Healthcare", href: "healthy-kids-world-oral-healthcare.html" },
-    { id: "internal-detoxification", title: "Internal Detoxification", href: "healthy-kids-world-internal-detoxification.html" },
+    { id: "internal-detoxification", title: "Body Systems", href: "healthy-kids-world-internal-detoxification.html" },
     { id: "fitness", title: "Fitness", href: "healthy-kids-world-fitness.html" },
     { id: "nutrition", title: "Nutrition", href: "healthy-kids-world-nutrition.html" }
   ];
