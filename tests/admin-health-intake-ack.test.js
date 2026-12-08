@@ -9,17 +9,10 @@ const end = adminJs.indexOf("function initTabs", start);
 const intakeHandler = adminJs.slice(start, end);
 
 test("health intake acknowledges only after saved-file confirmation", () => {
-    const socketGuard = intakeHandler.indexOf("socket.readyState !== WebSocket.OPEN");
-    const fileWrite = intakeHandler.indexOf("await writable.close()");
-    const manualConfirmation = intakeHandler.indexOf("awaitingManualSaveConfirmation = true");
-    const acknowledgement = intakeHandler.indexOf('receipt: "saved"');
-
-    assert.notEqual(socketGuard, -1);
-    assert.notEqual(fileWrite, -1);
-    assert.notEqual(manualConfirmation, -1);
-    assert.notEqual(acknowledgement, -1);
-    assert.ok(fileWrite < acknowledgement);
-    assert.ok(manualConfirmation < acknowledgement);
+    assert.match(intakeHandler, /socket.readyState !== WebSocket.OPEN/);
+    assert.match(intakeHandler, /receipt: "saved"/);
+    assert.match(intakeHandler, /await writable.close\(\);[\s\S]*?confirmSavedReceipt\(\);/);
+    assert.match(intakeHandler, /awaitingManualSaveConfirmation = true;[\s\S]*?I have saved the encrypted file — confirm receipt/);
     assert.match(intakeHandler, /confirmSavedReceipt\(\)/);
 });
 
