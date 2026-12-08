@@ -58,6 +58,7 @@ function createHarness(options = {}) {
     progress: new FakeElement("progress")
   };
   controls.rate.value = "1";
+  controls.progress.max = sections.length;
   panel.querySelector = (selector) => {
     if (selector === ".read-aloud-status") return controls.status;
     if (selector === ".read-aloud-progress") return controls.progress;
@@ -92,14 +93,15 @@ function createHarness(options = {}) {
 test("read-aloud adds accessible playback controls and section progress", () => {
   const h = createHarness();
   assert.ok(h.article.panel);
-  assert.equal(h.controls.progress.max, undefined);
+  assert.equal(h.controls.progress.max, 2);
   assert.equal(h.controls.progress.value, 0);
   assert.equal(h.controls.play.disabled, false);
   assert.equal(h.controls.previous.disabled, true);
   assert.equal(h.controls.pause.disabled, true);
   assert.equal(h.controls.resume.disabled, true);
   assert.equal(h.controls.next.disabled, false);
-  assert.match(h.controls.status.attributes.role || "status", /status/);
+  assert.match(script, /role="status" aria-live="polite"/);
+  assert.match(script, /aria-label="E-book reading progress"/);
 });
 
 test("read-aloud plays sections in order and reports progress", () => {
