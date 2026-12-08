@@ -953,3 +953,21 @@ test("Healthy Kids World audio production guide covers recording, scene cues and
     assert.match(sitemap, /healthy-kids-world-audio-production\.html/);
     assert.doesNotMatch(guide, /onclick\s*=|fetch\s*\(|XMLHttpRequest|sendBeacon/i);
 });
+
+
+test("Healthy Kids World character design bible defines original character continuity and production hand-off", () => {
+    const bible = fs.readFileSync(path.join(ROOT, "healthy-kids-world-character-bible.html"), "utf8");
+    const visual = fs.readFileSync(path.join(ROOT, "healthy-kids-world-visual-production.html"), "utf8");
+    const videos = fs.readFileSync(path.join(ROOT, "healthy-kids-world-videos.html"), "utf8");
+    const sitemap = fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8");
+    assert.match(bible, /property="og:url" content="https:\/\/hsingfitness\.github\.io\/health-management\/healthy-kids-world-character-bible\.html"/);
+    for (const phrase of ["Mia", "Max", "Captain Tooth", "Ari", "Jo", "Lee", "Turnaround views", "Expression set", "Asset naming and hand-off", "No personal"]) {
+        assert.ok(bible.toLowerCase().includes(phrase.toLowerCase()), "Character bible missing " + phrase);
+    }
+    assert.match(bible, /front, side, back and three-quarter views/i);
+    assert.match(bible, /@media print/);
+    assert.match(visual, /healthy-kids-world-character-bible\.html/);
+    assert.match(videos, /healthy-kids-world-character-bible\.html/);
+    assert.match(sitemap, /healthy-kids-world-character-bible\.html/);
+    assert.doesNotMatch(bible, /onclick\s*=|fetch\s*\(|XMLHttpRequest|sendBeacon/i);
+});
