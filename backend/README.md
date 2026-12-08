@@ -45,6 +45,17 @@ validated clinical model or AI model. Do not market this feature as medical
 risk prediction, diagnosis, or personalised clinical assessment.
 All assessment submissions are one-off. The backend relays the submitted information in memory to the connected super-admin browser for encrypted local download; it does not save health answers or report history in the application database. The receiver must be online, and a submission fails rather than being queued when it is unavailable.
 
+## Health-intake transport, acknowledgement, and retention
+
+- Public frontend and API endpoints use HTTPS. GitHub Pages and Render provide managed TLS certificates/termination; the admin browser connects to the receiver using WSS. Production API responses advertise HSTS.
+- The relay is memory-only. It does not place health answers in a database queue, disk spool, localStorage, or sessionStorage.
+- The server waits up to 120 seconds for an explicit `saved` acknowledgement. A generic delivery or download-start event is not accepted as confirmation.
+- On browsers that support the File System Access API, the receiver acknowledges only after the encrypted file write has closed successfully. Other browsers initiate an encrypted download and require the operator to confirm that the file was saved.
+- Plaintext references are cleared from the receiver page after encryption. Unhandled inbox entries expire after 120 seconds; the server removes pending acknowledgement state on success, timeout, or disconnect.
+- The saved file is encrypted in the browser with AES-256-GCM. Keep its passphrase separate from the file and do not send the passphrase by email alongside the attachment.
+- The operator is responsible for access control, encrypted backups, periodic restore/decryption tests, and a documented retention/deletion schedule. Do not automatically delete a record that must be retained under the operator's applicable legal or professional obligations. Whether a submission is a regulated medical record depends on the service being provided and the operator's role; obtain appropriate Australian privacy/health-records advice before public clinical use.
+- This change does not configure AWS or any other off-site backup provider. The repository's optional AWS backup workflow remains disabled unless explicitly enabled and configured by the owner. Do not enable it for this project without a separate decision.
+
 ## Local development
 
 ```bash
