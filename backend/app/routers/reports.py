@@ -302,11 +302,16 @@ async def local_receiver(websocket: WebSocket):
             if not isinstance(message, dict):
                 continue
             if message.get("type") == "ack":
-                _resolve_pending_submission_ack(
-                    message.get("submission_id"),
+                submission_id = message.get("submission_id")
+                if _resolve_pending_submission_ack(
+                    submission_id,
                     message.get("receipt"),
                     websocket,
-                )
+                ):
+                    await websocket.send_json({
+                        "type": "ack_received",
+                        "submission_id": submission_id,
+                    })
     except (WebSocketDisconnect, asyncio.TimeoutError):
         pass
     finally:
