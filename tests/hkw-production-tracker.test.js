@@ -182,3 +182,16 @@ test("production tracker exposes accessible controls and never sends checklist d
   assert.match(script, /aria-valuetext/);
   assert.doesNotMatch(script, /fetch\s*\(|XMLHttpRequest|sendBeacon|document\.cookie/);
 });
+
+
+test("production tracker ignores stale task IDs left by removed checklist items", () => {
+  const validId = taskId("Video One", "Approve the first storyboard.");
+  const harness = createHarness({ storedValue: JSON.stringify(["task-stale000", validId]) });
+  assert.equal(harness.items[0].children[0].children[0].checked, true);
+  assert.equal(harness.items[1].children[0].children[0].checked, false);
+  const secondInput = harness.items[1].children[0].children[0];
+  secondInput.checked = true;
+  secondInput.listeners.change();
+  const saved = JSON.parse(harness.saved.get("hkw_production_tracker_v1"));
+  assert.deepEqual(saved, [validId, taskId("Video One", "Record the approved narration.")]);
+});
