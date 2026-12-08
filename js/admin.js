@@ -296,6 +296,12 @@
                     status.style.color = "#16834a";
                 } else if (message.type === "health_submission") {
                     renderLocalHealthSubmission(message, inbox, socket);
+                } else if (message.type === "ack_received") {
+                    const acknowledgedCard = Array.from(inbox.querySelectorAll("[data-submission-id]"))
+                        .find((item) => item.dataset.submissionId === message.submission_id);
+                    if (acknowledgedCard && typeof acknowledgedCard.confirmServerAck === "function") {
+                        acknowledgedCard.confirmServerAck();
+                    }
                 }
             });
             socket.addEventListener("close", () => {
@@ -337,6 +343,7 @@
 
         const card = document.createElement("div");
         card.className = "admin-form";
+        card.dataset.submissionId = message.submission_id;
         const heading = document.createElement("p");
         heading.textContent = "New submission received: " + new Date(message.received_at).toLocaleString() + " (" + message.tier + ")";
         const save = document.createElement("button");
@@ -361,6 +368,14 @@
             setTimeout(() => card.remove(), 5000);
         }, TEMPORARY_INTAKE_TTL_MS);
 
+        card.confirmServerAck = () => {
+            clearTimeout(expiryTimer);
+            message.data = null;
+            encryptedFile = null;
+            save.disabled = true;
+            save.textContent = "Server confirmed receipt";
+        };
+
         function confirmSavedReceipt() {
             if (socket.readyState !== WebSocket.OPEN) {
                 throw new Error("The secure receiver connection is offline. The file may be saved, but receipt has not been confirmed.");
@@ -370,11 +385,8 @@
                 submission_id: message.submission_id,
                 receipt: "saved"
             }));
-            clearTimeout(expiryTimer);
-            message.data = null;
-            encryptedFile = null;
-            save.disabled = true;
-            save.textContent = "Encrypted file saved — receipt confirmed";
+            save.disabled = false;
+            save.textContent = "File saved — waiting for server confirmation (tap to retry)";
         }
 
         save.addEventListener("click", async () => {
