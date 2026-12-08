@@ -23,7 +23,7 @@
     if (!token) {
       const redirect = encodeURIComponent("my-learning.html");
       window.location.href = "login.html?redirect=" + redirect;
-      throw new Error("Please log in to view your learning library.");
+      throw new Error("Please log in to view your purchase library.");
     }
     const response = await fetch(API_BASE + path, {
       ...options,
@@ -34,7 +34,7 @@
     });
     let payload = {};
     try { payload = await response.json(); } catch (_) {}
-    if (!response.ok) throw new Error(payload.detail || "The learning library could not be loaded.");
+    if (!response.ok) throw new Error(payload.detail || "The purchase library could not be loaded.");
     return payload;
   }
 
@@ -84,7 +84,7 @@
     if (product.description) addText(card, "p", product.description);
 
     if (!product.assets || product.assets.length === 0) {
-      addText(card, "p", "Your purchase is recorded. Learning files are being prepared.");
+      addText(card, "p", "Your purchase is recorded. Your digital files are being prepared.");
       return card;
     }
 
@@ -93,7 +93,7 @@
       row.className = "learning-asset";
       const label = document.createElement("div");
       addText(label, "strong", asset.title);
-      addText(label, "small", asset.asset_type === "video" ? "Animation video" : "PDF learning resource");
+      addText(label, "small", asset.asset_type === "video" ? "Video product" : "PDF product");
       const button = document.createElement("button");
       button.type = "button";
       button.className = "learning-action";
