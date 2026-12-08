@@ -36,7 +36,7 @@ test("Healthy Kids World overview lists the current complete learning resource s
   assert.match(overview, /Browser-local progress dashboard and completion certificate/);
   assert.match(overview, /A six-step family learning journey/);
   assert.equal((overview.match(/class="kids-world-step"/g) || []).length, 6);
-  assert.match(overview, /STEP 01[\\s\\S]*STEP 06/);
+  assert.match(overview, /STEP 01[\s\S]*STEP 06/);
   assert.match(overview, /Try an activity/);
   assert.match(overview, /Recognise progress/);
 });
