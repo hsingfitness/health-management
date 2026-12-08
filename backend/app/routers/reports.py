@@ -29,6 +29,7 @@ from ..intake_capacity import (
 router = APIRouter(prefix="/reports", tags=["reports"])
 
 CONSENT_VERSION = "health-review-2026-12-06-v1"
+PENDING_ACK_TIMEOUT_SECONDS = 120
 
 DISCLAIMER = (
     "This is general wellness information, not a medical assessment or diagnosis. "
@@ -58,6 +59,17 @@ def _is_active_super_admin_token(token: str) -> bool:
     with SessionLocal() as db:
         user = db.query(User).filter(User.id == user_id).first()
         return bool(user and user.role == "super_admin")
+
+
+def _resolve_pending_submission_ack(submission_id: Any, receipt: Any) -> bool:
+    """Resolve only an explicit operator confirmation that the encrypted file was saved."""
+    if not isinstance(submission_id, str) or receipt != "saved":
+        return False
+    future = _pending_submissions.get(submission_id)
+    if future is None or future.done():
+        return False
+    future.set_result(True)
+    return True
 
 
 def _contains_any(text: str, terms: tuple[str, ...]) -> bool:
@@ -204,11 +216,11 @@ async def _deliver_to_local_receiver(submission_id: str, payload: ReportRequest,
                 },
             },
         })
-        await asyncio.wait_for(future, timeout=60)
+        await asyncio.wait_for(future, timeout=PENDING_ACK_TIMEOUT_SECONDS)
     except asyncio.TimeoutError:
         raise HTTPException(
             status_code=status.HTTP_504_GATEWAY_TIMEOUT,
-            detail="The local receiver did not acknowledge receipt within the time limit. No health-history record was created.",
+            detail="The local receiver did not confirm that the encrypted file was saved before the temporary relay expired. No health-history record was created.",
         )
     except HTTPException:
         raise
@@ -275,10 +287,10 @@ async def local_receiver(websocket: WebSocket):
             if not isinstance(message, dict):
                 continue
             if message.get("type") == "ack":
-                submission_id = message.get("submission_id")
-                future = _pending_submissions.get(submission_id)
-                if future is not None and not future.done():
-                    future.set_result(True)
+                _resolve_pending_submission_ack(
+                    message.get("submission_id"),
+                    message.get("receipt"),
+                )
     except (WebSocketDisconnect, asyncio.TimeoutError):
         pass
     finally:
