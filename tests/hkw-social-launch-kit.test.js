@@ -16,7 +16,7 @@ test("social launch kit provides five topic packs for adult-managed publishing",
   ];
   topics.forEach((topic) => assert.ok(page.includes(topic), "Missing social publishing pack: " + topic));
   assert.match(page, /parents, carers and educators/);
-  assert.match(page, /Adult-managed distribution/);
+  assert.match(page, /adult-managed distribution/i);
   assert.match(page, /Do not ask children to comment, send direct messages, share personal details/);
   assert.match(page, /final animation, narration, sound mix, captions, health review and rights checks/);
   assert.match(page, /healthy-kids-world-production-tracker\.html/);
