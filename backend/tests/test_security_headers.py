@@ -29,9 +29,9 @@ def test_api_responses_include_baseline_security_and_no_store_headers(monkeypatc
     assert "strict-transport-security" not in response.headers
 
 
-def test_hsts_is_added_only_when_production_mode_is_enabled(monkeypatch):
+def test_hsts_is_sent_for_https_in_production_mode(monkeypatch):
     monkeypatch.setattr(settings, "APP_ENV", "production")
-    response = client.get("/")
+    response = client.get("/", base_url="https://testserver")
 
     assert response.status_code == 200
     assert response.headers["strict-transport-security"] == "max-age=31536000"
