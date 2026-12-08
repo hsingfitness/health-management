@@ -6,7 +6,6 @@ const root = path.resolve(__dirname, "..");
 
 test("Education and Fitness pages contain only access shells, not course bodies", () => {
   const pages = [
-    ["education.html", "education"],
     ["fitness/index.html", "fitness-index"],
     ["fitness/strength.html", "fitness-strength"],
     ["fitness/control.html", "fitness-control"],
@@ -27,14 +26,13 @@ test("Public translation files do not contain the protected Fitness course copy"
   assert.doesNotMatch(translations, /fitness\.power\.whatBody1/);
 });
 
-test("Education membership is a separate, non-indexed subscription page", () => {
+test("Education membership route now redirects to the digital store", () => {
   const html = fs.readFileSync(path.join(root, "education-membership.html"), "utf8");
-  assert.match(html, /<meta name="robots" content="noindex, nofollow">/);
-  assert.match(html, /education-checkout/);
-  assert.match(html, /education-portal/);
-  assert.match(html, /education-membership\.js/);
-  assert.match(html, /Marketplace purchases and one-off assessment plans/);
+  assert.match(html, /<meta name="robots" content="noindex,follow">/);
+  assert.match(html, /url=education\.html/);
+  assert.match(html, /location\.replace\("education\.html"\)/);
 });
+
 
 test("Education access client sends the bearer token before requesting protected content", () => {
   const script = fs.readFileSync(path.join(root, "js/education-access.js"), "utf8");
@@ -46,7 +44,7 @@ test("Education access client sends the bearer token before requesting protected
 
 test("Education search index is generated only after protected course HTML is returned", () => {
   const script = fs.readFileSync(path.join(root, "js/education-access.js"), "utf8");
-  const page = fs.readFileSync(path.join(root, "education.html"), "utf8");
+  const page = fs.readFileSync(path.join(root, "fitness/index.html"), "utf8");
   const contentMount = script.indexOf("mount.innerHTML = content.html;");
   const indexBuild = script.indexOf("window.setTimeout(buildEducationIndex, 0);", contentMount);
   assert.ok(contentMount >= 0 && indexBuild > contentMount);
