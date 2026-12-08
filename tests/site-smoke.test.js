@@ -990,3 +990,30 @@ test("Healthy Kids World presents the former detoxification topic accurately as 
     assert.ok(translations.includes('"education.detox.title": "신체 시스템"'));
     assert.doesNotMatch(overview + topic + education + navigation, /Internal Detoxification/);
 });
+
+
+test("Healthy Kids World production tracker records all five projects and shared release gates", () => {
+    const tracker = fs.readFileSync(path.join(ROOT, "healthy-kids-world-production-tracker.html"), "utf8");
+    const videos = fs.readFileSync(path.join(ROOT, "healthy-kids-world-videos.html"), "utf8");
+    const visual = fs.readFileSync(path.join(ROOT, "healthy-kids-world-visual-production.html"), "utf8");
+    const audio = fs.readFileSync(path.join(ROOT, "healthy-kids-world-audio-production.html"), "utf8");
+    const bible = fs.readFileSync(path.join(ROOT, "healthy-kids-world-character-bible.html"), "utf8");
+    const sitemap = fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8");
+    assert.match(tracker, /Five-Animation Production Tracker/);
+    for (const title of ["The Picnic Patrol", "Captain Tooth and the Plaque Patrol", "The Body Systems Team", "The Move-and-Play Adventure", "The Rainbow Lunchbox Mission"]) {
+        assert.ok(tracker.includes(title), "Production tracker missing " + title);
+    }
+    for (const gate of ["G1 · Content approved", "G2 · Design approved", "G3 · Animation approved", "G4 · Sound and access approved", "G5 · Release approved"]) {
+        assert.ok(tracker.includes(gate), "Production tracker missing " + gate);
+    }
+    for (const phrase of ["prototype only", "recorded narration", "captions", "transcript", "licence", "children's personal information"]) {
+        assert.ok(tracker.toLowerCase().includes(phrase.toLowerCase()), "Production tracker missing " + phrase);
+    }
+    assert.match(tracker, /@media print/);
+    assert.match(videos, /healthy-kids-world-production-tracker\.html/);
+    assert.match(visual, /healthy-kids-world-production-tracker\.html/);
+    assert.match(audio, /healthy-kids-world-production-tracker\.html/);
+    assert.match(bible, /healthy-kids-world-production-tracker\.html/);
+    assert.match(sitemap, /healthy-kids-world-production-tracker\.html/);
+    assert.doesNotMatch(tracker, /onclick\s*=|fetch\s*\(|XMLHttpRequest|sendBeacon|localStorage|document\.cookie/i);
+});
