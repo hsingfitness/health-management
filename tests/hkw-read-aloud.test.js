@@ -66,6 +66,8 @@ function createHarness(options = {}) {
     return match ? controls[match[1]] : null;
   };
   const utterances = [];
+  let printCount = 0;
+  const printButton = new FakeElement("button");
   const speechSynthesis = {
     speak(utterance) { utterances.push(utterance); },
     cancel() {},
@@ -78,16 +80,17 @@ function createHarness(options = {}) {
   const window = {
     speechSynthesis,
     SpeechSynthesisUtterance: FakeUtterance,
-    addEventListener() {}
+    addEventListener() {},
+    print() { printCount += 1; }
   };
   const document = {
     readyState: "complete",
     head: { appendChild() {} },
-    querySelector: (selector) => selector === "main .ebook-wrap" ? article : null,
+    querySelector: (selector) => selector === "main .ebook-wrap" ? article : selector.indexOf("print-book") !== -1 ? printButton : null,
     createElement: (tag) => tag === "section" ? panel : new FakeElement(tag)
   };
   vm.runInNewContext(script, { document, window, Array, Number, Math });
-  return { article, panel, controls, sections, utterances };
+  return { article, panel, controls, sections, utterances, printButton, getPrintCount: () => printCount };
 }
 
 test("read-aloud adds accessible playback controls and section progress", () => {
@@ -179,5 +182,28 @@ test("all five Healthy Kids World e-books load the shared read-aloud controls", 
     const html = fs.readFileSync(path.join(ROOT, page), "utf8");
     assert.match(html, /js\/healthy-kids-world-read-aloud\.js/);
     assert.match(html, /class="container ebook-wrap"/);
+  });
+});
+
+test("print action opens the browser print dialog without changing reading progress", () => {
+  const h = createHarness();
+  h.printButton.listeners.click();
+  assert.equal(h.getPrintCount(), 1);
+  assert.equal(h.controls.progress.value, 0);
+});
+
+test("all five story-based e-books expose a print and save as PDF action", () => {
+  const pages = [
+    "healthy-kids-world-ebook-food-safety.html",
+    "healthy-kids-world-ebook-oral-health.html",
+    "healthy-kids-world-ebook-body-systems.html",
+    "healthy-kids-world-ebook-fitness.html",
+    "healthy-kids-world-ebook-nutrition.html"
+  ];
+  pages.forEach((file) => {
+    const page = fs.readFileSync(path.join(ROOT, file), "utf8");
+    assert.match(page, /data-action="print-book"/);
+    assert.match(page, /Print \/ Save as PDF/);
+    assert.match(page, /select “Print \/ Save as PDF”/);
   });
 });
