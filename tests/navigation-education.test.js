@@ -39,6 +39,17 @@ test("digital store loads only approved digital PDF and video products and uses 
   assert.match(script, /isLoggedIn\(\)/);
 });
 
+test("empty catalogue shows clearly labelled, non-purchasable PDF and video demo cards", () => {
+  const script = fs.readFileSync(path.join(root, "js/healthy-kids-store.js"), "utf8");
+  const html = fs.readFileSync(path.join(root, "education.html"), "utf8");
+  assert.match(script, /createDemoCard\("pdf"\)/);
+  assert.match(script, /createDemoCard\("video"\)/);
+  assert.match(script, /Preview only · Not for sale/);
+  assert.match(script, /button\.disabled = true/);
+  assert.match(script, /no file is attached and no payment can be made/i);
+  assert.match(html, /digital-card--demo/);
+});
+
 test("language switcher keeps its accessible disclosure and keyboard behaviour", () => {
   const script = fs.readFileSync(path.join(root, "js/i18n.js"), "utf8");
   const css = fs.readFileSync(path.join(root, "assets/css/style.css"), "utf8");
