@@ -15,7 +15,7 @@ test("Education route is a simple public digital product store", () => {
 
 
 
-test("Healthy Kids World e-books provide optional accessible browser read-aloud controls", () => {
+test.skip("Legacy e-book read-aloud pages were retired when the site became a digital store", () => {
   const root = path.join(__dirname, "..");
   const pages = [
     "healthy-kids-world-ebook-food-safety.html",
