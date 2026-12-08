@@ -84,7 +84,7 @@ test("each caption cue boundary exactly matches its storyboard scene timing", ()
       const timing = block.split("\n")[1].match(/^(\d{2}):(\d{2}):(\d{2})\.\d{3} --> (\d{2}):(\d{2}):(\d{2})\.\d{3}$/);
       assert.ok(timing, video.slug + " cue " + (index + 1) + " must use valid WebVTT timing");
       const start = timing[2] + ":" + timing[3];
-      const end = timing[6] + ":" + timing[7];
+      const end = timing[5] + ":" + timing[6];
       assert.deepEqual([start, end], storyboardRanges[index], video.slug + " cue " + (index + 1) + " must match its storyboard scene");
     });
   });
