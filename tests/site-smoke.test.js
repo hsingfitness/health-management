@@ -871,3 +871,21 @@ test("Healthy Kids World interactive quiz contains 20 accessible questions and p
     assert.doesNotMatch(quiz + script, /onclick\s*=|fetch\s*\(|XMLHttpRequest|sendBeacon|document\.cookie|localStorage/i);
     assert.match(sitemap, /healthy-kids-world-quiz\.html/);
 });
+
+test("Healthy Kids World provides an accessible first animation preview", () => {
+    const preview = fs.readFileSync(path.join(ROOT, "healthy-kids-world-animation-preview.html"), "utf8");
+    const player = fs.readFileSync(path.join(ROOT, "js/hkw-animation-preview.js"), "utf8");
+    const videoLibrary = fs.readFileSync(path.join(ROOT, "healthy-kids-world-videos.html"), "utf8");
+    assert.match(preview, /The Picnic Patrol/);
+    assert.match(preview, /aria-live="polite"/);
+    assert.match(preview, /prefers-reduced-motion/);
+    assert.match(preview, /Read the complete narration transcript/);
+    assert.match(preview, /js\/hkw-animation-preview\.js/);
+    assert.match(player, /addEventListener\("click"/);
+    assert.match(player, /setInterval/);
+    assert.match(videoLibrary, /healthy-kids-world-animation-preview\.html/);
+    assert.doesNotMatch(player, /fetch\s*\(|XMLHttpRequest|sendBeacon/);
+    assert.doesNotMatch(preview, /on(click|load|error)=/i);
+    const sitemap = fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8");
+    assert.match(sitemap, /healthy-kids-world-animation-preview\.html/);
+});
