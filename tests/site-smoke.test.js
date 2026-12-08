@@ -824,3 +824,19 @@ test("Healthy Kids World provides five original animation storyboards and produc
     assert.ok(sitemap.includes("healthy-kids-world-videos.html"));
     for (const [page] of pages) assert.ok(sitemap.includes(page), "Sitemap missing " + page);
 });
+
+
+test("Healthy Kids World visual production guide defines continuity, accessibility and safe release standards", () => {
+    const library = fs.readFileSync(path.join(ROOT, "healthy-kids-world-videos.html"), "utf8");
+    const guide = fs.readFileSync(path.join(ROOT, "healthy-kids-world-visual-production.html"), "utf8");
+    const sitemap = fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8");
+    assert.match(library, /healthy-kids-world-visual-production\.html/);
+    assert.match(guide, /property="og:url" content="https:\/\/hsingfitness\.github\.io\/health-management\/healthy-kids-world-visual-production\.html"/);
+    for (const phrase of ["Mia, Max", "Captain Tooth", "Ari", "Jo", "Lee", "16:9 landscape", "captions", "transcript", "subject reviewer", "No personal health information"]) {
+        assert.ok(guide.toLowerCase().includes(phrase.toLowerCase()), "Visual production guide missing " + phrase);
+    }
+    assert.match(guide, /@media print/);
+    assert.match(guide, /scripts and storyboards are prepared|scripts and storyboards are prepared/i);
+    assert.match(sitemap, /healthy-kids-world-visual-production\.html/);
+    assert.doesNotMatch(guide, /onclick\s*=|fetch\s*\(|XMLHttpRequest|sendBeacon/i);
+});
