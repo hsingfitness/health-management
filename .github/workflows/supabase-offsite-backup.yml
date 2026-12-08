@@ -127,7 +127,7 @@ jobs:
             > "$RUNNER_TEMP/hkw-backup.tar.gz.age.sha256"
 
       - name: Configure AWS credentials using GitHub OIDC
-        uses: aws-actions/configure-aws-credentials@v4
+        uses: aws-actions/configure-aws-credentials@b47578312673ae6fa5b5096b330d9fbac3d116df # v4.2.1
         with:
           role-to-assume: ${{ vars.BACKUP_AWS_ROLE_ARN }}
           aws-region: ${{ vars.BACKUP_AWS_REGION }}
