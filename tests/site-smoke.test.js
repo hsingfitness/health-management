@@ -720,3 +720,39 @@ test("Healthy Kids World assessment pack covers five subjects and provides print
     }
     assert.ok(!/fetch\s*\(|XMLHttpRequest|sendBeacon/.test(pack));
 });
+
+
+test("Healthy Kids World completion certificate uses private local progress and a print-only award", () => {
+    const overview = fs.readFileSync(path.join(ROOT, "healthy-kids-world.html"), "utf8");
+    const assessment = fs.readFileSync(path.join(ROOT, "healthy-kids-world-assessment-pack.html"), "utf8");
+    const certificate = fs.readFileSync(path.join(ROOT, "healthy-kids-world-certificate.html"), "utf8");
+    const script = fs.readFileSync(path.join(ROOT, "js/hkw-certificate.js"), "utf8");
+    assert.match(overview, /healthy-kids-world-certificate\.html/);
+    assert.match(assessment, /healthy-kids-world-certificate\.html/);
+    assert.match(certificate, /property="og:url" content="https:\/\/hsingfitness\.github\.io\/health-management\/healthy-kids-world-certificate\.html"/);
+    assert.match(certificate, /@media print/);
+    assert.match(certificate, /id="hkw-certificate-name"/);
+    assert.match(certificate, /id="hkw-print-certificate"/);
+    assert.match(certificate, /Progress is stored only in this browser/);
+    assert.match(script, /hkw\.learning-progress\.v1/);
+    assert.match(script, /window\.localStorage/);
+    assert.match(script, /20 lessons/);
+    assert.match(script, /window\.print\(\)/);
+    assert.doesNotMatch(script, /fetch\s*\(|XMLHttpRequest|sendBeacon|document\.cookie/);
+});
+
+test("Healthy Kids World assessment radio options are programmatically grouped with their question", () => {
+    const pack = fs.readFileSync(path.join(ROOT, "healthy-kids-world-assessment-pack.html"), "utf8");
+    assert.match(pack, /role="group" aria-labelledby="hkw-assess-question-1"/);
+    assert.match(pack, /id="hkw-assess-question-1"/);
+    assert.match(pack, /aria-labelledby="hkw-assess-question-/);
+});
+
+test("Healthy Kids World worksheet printout retains adult guidance and has four brushing steps", () => {
+    const pack = fs.readFileSync(path.join(ROOT, "healthy-kids-world-worksheets.html"), "utf8");
+    const printCss = pack.match(/@media print\s*\{([\s\S]*?)\n\}/);
+    assert.ok(printCss, "worksheet print rules should exist");
+    assert.doesNotMatch(printCss[1], /\.teacher-note\s*\{\s*display:\s*none/i);
+    assert.match(pack, /Write 1, 2, 3 and 4 in the boxes/);
+    assert.equal((pack.match(/<div><strong>STEP ___<\/strong>/g) || []).length, 4);
+});
