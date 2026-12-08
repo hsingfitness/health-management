@@ -68,7 +68,7 @@ jobs:
             -e SUPABASE_DB_URL \
             -v "$work:/backup" \
             postgres:17-alpine sh -euc '
-              pg_dump --format=custom --no-owner --no-acl \
+              pg_dump --format=custom --no-owner \
                 --file=/backup/database.dump "$SUPABASE_DB_URL"
               pg_restore --list /backup/database.dump > /backup/database.dump.list
               psql "$SUPABASE_DB_URL" --no-psqlrc --tuples-only --no-align \
