@@ -1,0 +1,27 @@
+title = "Health Management secret scanning"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Synthetic Stripe test placeholders in historical unit-test commits; not usable credentials."
+targetRules = ["stripe-access-token"]
+condition = "AND"
+regexTarget = "secret"
+regexes = ['''^sk_test_\d{11}$''']
+paths = [
+  '''backend/tests/test_admin_dashboard_flows\.py$''',
+  '''backend/tests/test_product_publication\.py$''',
+]
+
+[[allowlists]]
+description = "Browser localStorage namespace for saved products; not an API credential."
+targetRules = ["generic-api-key"]
+condition = "AND"
+regexTarget = "secret"
+regexes = ['''^hm_marketplace_saved_v1$''']
+paths = [
+  '''js/marketplace\.js$''',
+  '''tests/marketplace-saved-products\.test\.js$''',
+  '''tests/marketplace-saved-products-regression\.test\.js$''',
+]
