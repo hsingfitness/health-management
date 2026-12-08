@@ -26,7 +26,7 @@ test("shipment save prevents duplicate clicks and reports result accessibly", ()
 test("customer shipment email is a manual email-app draft, never an automatic send", () => {
     assert.match(adminJs, /admin-customer-update-btn/);
     assert.match(adminJs, /window\.location\.href = mailto/);
-    assert.match(adminJs, /Email draft opened in your email app\. Review it before sending\./);
+    assert.match(adminJs, /Your email app should open with a draft\. Review it before sending\./);
     assert.match(adminJs, /encodeURIComponent\(email\)/);
     assert.match(adminJs, /parsed\.protocol === "https:"/);
     assert.match(adminJs, /!parsed\.username && !parsed\.password/);
