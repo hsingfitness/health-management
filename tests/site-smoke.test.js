@@ -633,3 +633,22 @@ test("Healthy Kids World lesson progress is browser-local and available on all f
     assert.match(overview, /id="hkw-overview-progress"/);
     assert.match(overview, /not sent to an account or shared with the website/i);
 });
+
+
+test("Healthy Kids World offers five printable, child-friendly activity worksheets", () => {
+    const overview = fs.readFileSync(path.join(ROOT, "healthy-kids-world.html"), "utf8");
+    const worksheets = fs.readFileSync(path.join(ROOT, "healthy-kids-world-worksheets.html"), "utf8");
+    const printScript = fs.readFileSync(path.join(ROOT, "js/hkw-worksheets.js"), "utf8");
+
+    assert.match(overview, /healthy-kids-world-worksheets\.html/);
+    assert.match(printScript, /window\.print\(\)/);
+    assert.match(worksheets, /@media print/);
+    assert.match(worksheets, /id="food-safety"/);
+    assert.match(worksheets, /id="oral-care"/);
+    assert.match(worksheets, /id="body-systems"/);
+    assert.match(worksheets, /id="movement"/);
+    assert.match(worksheets, /id="nutrition"/);
+    assert.match(worksheets, /Parent and teacher note/);
+    assert.match(worksheets, /does not recommend cleanses, fasting or detox products/);
+    assert.doesNotMatch(worksheets, /fetch\s*\(|XMLHttpRequest|sendBeacon/);
+});
