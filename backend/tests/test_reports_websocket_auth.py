@@ -1,3 +1,4 @@
+import asyncio
 import os
 import sys
 from pathlib import Path
@@ -75,3 +76,36 @@ def test_receiver_rejects_expired_or_invalid_token_without_database_lookup(monke
     monkeypatch.setattr(reports_router, "SessionLocal", no_database)
 
     assert reports_router._is_active_super_admin_token("expired") is False
+
+
+def test_submission_ack_requires_explicit_saved_receipt(monkeypatch):
+    loop = asyncio.new_event_loop()
+    try:
+        future = loop.create_future()
+        monkeypatch.setattr(reports_router, "_pending_submissions", {"submission-1": future})
+
+        assert reports_router._resolve_pending_submission_ack("submission-1", "download_started") is False
+        assert future.done() is False
+
+        assert reports_router._resolve_pending_submission_ack("submission-1", "saved") is True
+        assert future.done() is True
+        assert future.result() is True
+    finally:
+        loop.close()
+
+
+def test_submission_ack_rejects_unknown_or_malformed_ids(monkeypatch):
+    loop = asyncio.new_event_loop()
+    try:
+        future = loop.create_future()
+        monkeypatch.setattr(reports_router, "_pending_submissions", {"submission-1": future})
+
+        assert reports_router._resolve_pending_submission_ack(None, "saved") is False
+        assert reports_router._resolve_pending_submission_ack("unknown", "saved") is False
+        assert future.done() is False
+    finally:
+        loop.close()
+
+
+def test_health_submission_relay_has_short_bounded_lifetime():
+    assert reports_router.PENDING_ACK_TIMEOUT_SECONDS == 120
