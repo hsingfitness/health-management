@@ -863,7 +863,7 @@ test("Healthy Kids World interactive quiz contains 20 accessible questions and p
     for (const topic of ["Food Preservation & Safety Control", "Oral Healthcare", "Body Systems", "Fitness", "Nutrition"]) {
         assert.ok(script.includes(topic), "Quiz missing topic " + topic);
     }
-    for (const phrase of ["cross-contamination", "kidneys", "trusted adult", "Water is a useful everyday drink", "different cultures"]) {
+    for (const phrase of ["cross-contamination", "kidneys", "trusted adult", "Water is a useful everyday drink", "culture, preferences"]) {
         assert.ok(script.toLowerCase().includes(phrase.toLowerCase()), "Quiz missing learning explanation " + phrase);
     }
     assert.match(script, /Practise missed questions|retry-missed/);
