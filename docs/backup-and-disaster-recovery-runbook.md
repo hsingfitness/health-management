@@ -147,6 +147,18 @@ npx --yes supabase@3.5.0 storage cp \
 
 Repeat for each bucket listed in `hkw-backup/manifest.json`, substituting that bucket's local folder and destination. Do not upload test data into production.
 
+After upload, download the restored objects back from the test project and compare their hashes with the original backup files:
+
+```bash
+mkdir -p restore-check/storage/hkw-private
+npx --yes supabase@3.5.0 storage cp \
+  ss:///hkw-private ./restore-check/storage/hkw-private \
+  --recursive --experimental --remote="YOUR_NEW_TEST_PROJECT_REF"
+(cd restore-check && sha256sum --check ../hkw-backup/storage-files.sha256)
+```
+
+Repeat the download verification for every bucket. The drill passes only when all expected files are present and every checksum matches.
+
 **Metadata limitation:** The database dump contains the original Storage metadata, but uploading files through the Storage API can update per-object metadata such as content type, cache control, and user metadata. Verify these fields during the restore drill if the application depends on them. Exact metadata fidelity is not yet proven by this workflow.
 
 ### 4. Verify restored data
