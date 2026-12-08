@@ -1015,7 +1015,13 @@ test("Healthy Kids World production tracker records all five projects and shared
     assert.match(audio, /healthy-kids-world-production-tracker\.html/);
     assert.match(bible, /healthy-kids-world-production-tracker\.html/);
     assert.match(sitemap, /healthy-kids-world-production-tracker\.html/);
-    assert.doesNotMatch(tracker, /onclick\s*=|fetch\s*\(|XMLHttpRequest|sendBeacon|localStorage|document\.cookie/i);
+    assert.doesNotMatch(tracker, /onclick\s*=|fetch\s*\(|XMLHttpRequest|sendBeacon|document\.cookie/i);
+    assert.match(tracker, /js\/hkw-production-tracker\.js/);
+    const trackerScript = fs.readFileSync(path.join(ROOT, "js/hkw-production-tracker.js"), "utf8");
+    assert.match(trackerScript, /localStorage/);
+    assert.match(trackerScript, /window\.addEventListener\("storage"/);
+    assert.match(trackerScript, /storageUnavailable/);
+    assert.doesNotMatch(trackerScript, /fetch\s*\(|XMLHttpRequest|sendBeacon|document\.cookie/);
 });
 
 
@@ -1033,4 +1039,23 @@ test("All five animation previews are directly discoverable from the video libra
     assert.equal(cards.length, 5);
     assert.match(cards[0], /healthy-kids-world-animation-preview\.html/);
     assert.match(library, /healthy-kids-world-animation-(oral-health|body-systems|fitness|nutrition)\.html/);
+});
+
+
+test("Healthy Kids World production checklist is interactive, accessible and browser-local", () => {
+    const tracker = fs.readFileSync(path.join(ROOT, "healthy-kids-world-production-tracker.html"), "utf8");
+    const script = fs.readFileSync(path.join(ROOT, "js/hkw-production-tracker.js"), "utf8");
+    assert.match(tracker, /data-hkw-production-tracker/);
+    assert.match(tracker, /data-tracker-progress/);
+    assert.match(tracker, /data-tracker-count/);
+    assert.match(tracker, /data-tracker-reset/);
+    assert.match(tracker, /role="status" aria-live="polite"/);
+    assert.match(script, /const STORAGE_KEY = "hkw_production_tracker_v1"/);
+    assert.match(script, /function createTaskId/);
+    assert.match(script, /window\.addEventListener\("storage"/);
+    assert.match(script, /localStorage\.getItem/);
+    assert.match(script, /localStorage\.setItem/);
+    assert.match(script, /function updateProgress/);
+    assert.match(script, /function resetChecklist/);
+    assert.doesNotMatch(script, /fetch\s*\(|XMLHttpRequest|sendBeacon|document\.cookie/);
 });
