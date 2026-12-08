@@ -31,3 +31,9 @@ test("health intake never claims that a download-start event proves durable stor
     assert.doesNotMatch(intakeHandler, /Download initiated and receipt acknowledged/);
     assert.doesNotMatch(intakeHandler, /file saved successfully/i);
 });
+
+
+test("patient form requires the saved-receipt intake protocol version", () => {
+    const assessmentJs = fs.readFileSync(path.join(__dirname, "..", "js", "assessment.js"), "utf8");
+    assert.match(assessmentJs, /capability\.version !== 3/);
+});
