@@ -92,7 +92,7 @@ test("Healthy Kids World is added to the Education dropdown and has a public lan
   assert.match(script, /\.\.\/healthy-kids-world\.html/);
   assert.match(page, /<title>Healthy Kids World \| Health Management<\/title>/);
   assert.match(page, /Programme in development/);
-  assert.match(page, /5 original animations/);
+  assert.match(page, /5 original animation previews and scripts/);
 });
 
 

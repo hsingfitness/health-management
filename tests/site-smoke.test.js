@@ -836,7 +836,7 @@ test("Healthy Kids World visual production guide defines continuity, accessibili
         assert.ok(guide.toLowerCase().includes(phrase.toLowerCase()), "Visual production guide missing " + phrase);
     }
     assert.match(guide, /@media print/);
-    assert.match(guide, /scripts and storyboards are prepared|scripts and storyboards are prepared/i);
+    assert.match(guide, /five subjects have silent browser-based animation previews/i);
     assert.match(sitemap, /healthy-kids-world-visual-production\.html/);
     assert.doesNotMatch(guide, /onclick\s*=|fetch\s*\(|XMLHttpRequest|sendBeacon/i);
 });
@@ -888,4 +888,49 @@ test("Healthy Kids World provides an accessible first animation preview", () => 
     assert.doesNotMatch(preview, /on(click|load|error)=/i);
     const sitemap = fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8");
     assert.match(sitemap, /healthy-kids-world-animation-preview\.html/);
+});
+
+test("Healthy Kids World offers five topic-specific accessible animation previews", () => {
+    const topics = [
+        ["oral-health", "healthy-kids-world-animation-oral-health.html", "healthy-kids-world-video-oral-health.html"],
+        ["body-systems", "healthy-kids-world-animation-body-systems.html", "healthy-kids-world-video-body-systems.html"],
+        ["fitness", "healthy-kids-world-animation-fitness.html", "healthy-kids-world-video-fitness.html"],
+        ["nutrition", "healthy-kids-world-animation-nutrition.html", "healthy-kids-world-video-nutrition.html"]
+    ];
+    const library = fs.readFileSync(path.join(ROOT, "healthy-kids-world-videos.html"), "utf8");
+    const sitemap = fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8");
+    const player = fs.readFileSync(path.join(ROOT, "js/hkw-animation-preview.js"), "utf8");
+    for (const [topic, file, storyboard] of topics) {
+        const html = fs.readFileSync(path.join(ROOT, file), "utf8");
+        assert.match(html, new RegExp('data-topic="' + topic + '"'));
+        assert.match(html, /aria-live="polite"/);
+        assert.match(html, /prefers-reduced-motion/);
+        assert.match(html, /Read the complete narration transcript/);
+        assert.match(html, new RegExp(file.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
+        assert.match(html, new RegExp(storyboard));
+        assert.match(library, new RegExp(file));
+        assert.match(sitemap, new RegExp(file));
+    }
+    for (const topic of ["oral-health", "body-systems", "fitness", "nutrition", "food-safety"]) {
+        assert.match(player, new RegExp('"' + topic + '"'));
+    }
+    const topicDescriptions = {
+        "oral-health": /plaque, gentle brushing, fluoride toothpaste/i,
+        "body-systems": /lungs, heart, digestive system and kidneys/i,
+        "fitness": /warm-ups, movement choices, body signals, coordination and rest/i,
+        "nutrition": /food variety, nutrients, hydration, allergy awareness and respectful eating/i
+    };
+    const fallbackTitles = {
+        "oral-health": "Meet Captain Tooth",
+        "body-systems": "Meet the team",
+        "fitness": "Choose your adventure",
+        "nutrition": "Plan a lunchbox"
+    };
+    for (const [topic, file] of topics) {
+        const html = fs.readFileSync(path.join(ROOT, file), "utf8");
+        assert.match(html, topicDescriptions[topic]);
+        assert.match(html, new RegExp('<h2 id="scene-title">' + fallbackTitles[topic] + '<\\/h2>'));
+        assert.doesNotMatch(html, /food-safety learning story|clean hands, separate foods, temperature and safe storage/i);
+    }
+    assert.doesNotMatch(player, /fetch\s*\(|XMLHttpRequest|sendBeacon/);
 });
