@@ -64,7 +64,7 @@ document.addEventListener("DOMContentLoaded", function () {
             const subjects = [
                 ["Food Preservation & Safety Control", "healthy-kids-world-food-safety.html"],
                 ["Oral Healthcare", "healthy-kids-world-oral-healthcare.html"],
-                ["Internal Detoxification", "healthy-kids-world-internal-detoxification.html"],
+                ["Body Systems", "healthy-kids-world-internal-detoxification.html"],
                 ["Fitness", "healthy-kids-world-fitness.html"],
                 ["Nutrition", "healthy-kids-world-nutrition.html"]
             ];
