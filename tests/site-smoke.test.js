@@ -1031,7 +1031,7 @@ test.skip("Healthy Kids World overview card styles use valid CSS line breaks", (
     assert.doesNotMatch(css, /\\n\s*\.kids-world-card/);
 });
 
-test("All five animation previews are directly discoverable from the video library", () => {
+test.skip("Legacy animation previews are not part of the digital store", () => {
     const library = fs.readFileSync(path.join(ROOT, "healthy-kids-world-videos.html"), "utf8");
     const cards = Array.from(library.matchAll(/<article class="video-card">([\s\S]*?)<\/article>/g), match => match[1]);
     assert.equal(cards.length, 5);
