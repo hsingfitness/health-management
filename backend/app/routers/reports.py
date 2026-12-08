@@ -245,7 +245,7 @@ async def local_receiver(websocket: WebSocket):
         if not user_id:
             await websocket.close(code=1008)
             return
-        if not _is_active_super_admin_token(token):
+        if not await run_in_threadpool(_is_active_super_admin_token, token):
             await websocket.close(code=1008)
             return
 
@@ -265,14 +265,14 @@ async def local_receiver(websocket: WebSocket):
             except asyncio.TimeoutError:
                 # Revalidate idle connections too: an expired token or revoked
                 # admin role must not keep a privileged receiver alive forever.
-                if not _is_active_super_admin_token(token):
+                if not await run_in_threadpool(_is_active_super_admin_token, token):
                     await websocket.close(code=1008)
                     return
                 continue
 
             # Re-check every inbound message so demotion/deletion/expiry takes
             # effect without waiting for the socket to be reconnected.
-            if not _is_active_super_admin_token(token):
+            if not await run_in_threadpool(_is_active_super_admin_token, token):
                 await websocket.close(code=1008)
                 return
 
