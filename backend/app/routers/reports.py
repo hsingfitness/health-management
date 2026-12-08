@@ -48,6 +48,7 @@ MODERATE_TERMS = (
 # In-memory relay only. There is deliberately no database queue or disk spool.
 _active_receiver: WebSocket | None = None
 _pending_submissions: dict[str, asyncio.Future] = {}
+_pending_submission_receivers: dict[str, WebSocket] = {}
 _receiver_lock = asyncio.Lock()
 
 
@@ -61,15 +62,27 @@ def _is_active_super_admin_token(token: str) -> bool:
         return bool(user and user.role == "super_admin")
 
 
-def _resolve_pending_submission_ack(submission_id: Any, receipt: Any) -> bool:
-    """Resolve only an explicit operator confirmation that the encrypted file was saved."""
+def _resolve_pending_submission_ack(submission_id: Any, receipt: Any, receiver: WebSocket) -> bool:
+    """Resolve only the owning receiver's explicit confirmation that the encrypted file was saved."""
     if not isinstance(submission_id, str) or receipt != "saved":
+        return False
+    if _pending_submission_receivers.get(submission_id) is not receiver:
         return False
     future = _pending_submissions.get(submission_id)
     if future is None or future.done():
         return False
     future.set_result(True)
     return True
+
+
+def _fail_pending_submissions_for_receiver(receiver: WebSocket) -> None:
+    """Fail in-flight deliveries immediately when their receiving browser disconnects."""
+    for submission_id, owner in list(_pending_submission_receivers.items()):
+        if owner is not receiver:
+            continue
+        future = _pending_submissions.get(submission_id)
+        if future is not None and not future.done():
+            future.set_exception(ConnectionError("The local receiver disconnected before saving the encrypted file."))
 
 
 def _contains_any(text: str, terms: tuple[str, ...]) -> bool:
@@ -201,6 +214,7 @@ async def _deliver_to_local_receiver(submission_id: str, payload: ReportRequest,
             )
         future = asyncio.get_running_loop().create_future()
         _pending_submissions[submission_id] = future
+        _pending_submission_receivers[submission_id] = receiver
     try:
         await receiver.send_json({
             "type": "health_submission",
@@ -231,6 +245,7 @@ async def _deliver_to_local_receiver(submission_id: str, payload: ReportRequest,
         )
     finally:
         _pending_submissions.pop(submission_id, None)
+        _pending_submission_receivers.pop(submission_id, None)
 
 
 @router.websocket("/local-receiver")
@@ -290,6 +305,7 @@ async def local_receiver(websocket: WebSocket):
                 _resolve_pending_submission_ack(
                     message.get("submission_id"),
                     message.get("receipt"),
+                    websocket,
                 )
     except (WebSocketDisconnect, asyncio.TimeoutError):
         pass
@@ -297,6 +313,7 @@ async def local_receiver(websocket: WebSocket):
         async with _receiver_lock:
             if _active_receiver is websocket:
                 _active_receiver = None
+            _fail_pending_submissions_for_receiver(websocket)
 
 
 @router.get("/intake-version")
