@@ -884,6 +884,24 @@ test("Healthy Kids World provides an accessible first animation preview", () => 
     assert.match(player, /addEventListener\("click"/);
     assert.match(player, /setInterval/);
     assert.match(videoLibrary, /healthy-kids-world-animation-preview\.html/);
+    const topicDescriptions = {
+        "oral-health": /plaque, gentle brushing, fluoride toothpaste/i,
+        "body-systems": /lungs, heart, digestive system and kidneys/i,
+        "fitness": /warm-ups, movement choices, body signals, coordination and rest/i,
+        "nutrition": /food variety, nutrients, hydration, allergy awareness and respectful eating/i
+    };
+    const fallbackTitles = {
+        "oral-health": "Meet Captain Tooth",
+        "body-systems": "Meet the team",
+        "fitness": "Choose your adventure",
+        "nutrition": "Plan a lunchbox"
+    };
+    for (const [topic, file] of topics) {
+        const html = fs.readFileSync(path.join(ROOT, file), "utf8");
+        assert.match(html, topicDescriptions[topic]);
+        assert.match(html, new RegExp('<h2 id="scene-title">' + fallbackTitles[topic] + '<\\/h2>'));
+        assert.doesNotMatch(html, /food-safety learning story|clean hands, separate foods, temperature and safe storage/i);
+    }
     assert.doesNotMatch(player, /fetch\s*\(|XMLHttpRequest|sendBeacon/);
     assert.doesNotMatch(preview, /on(click|load|error)=/i);
     const sitemap = fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8");
