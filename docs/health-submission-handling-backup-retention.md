@@ -22,14 +22,16 @@ Health submission files are encrypted before leaving the browser. No AWS service
 
 For any submission that must be retained:
 
-1. Save the encrypted file to an access-controlled device with full-disk encryption enabled.
-2. Create a second encrypted backup on an independently stored, access-controlled medium if the record's retention and continuity requirements call for one.
-3. Keep the decryption passphrase separately from the encrypted file. Do not put it in the same email, folder, or backup medium.
-4. Restrict access to the file and passphrase to authorised people; do not upload plaintext health data to public drives, source control, analytics, or support tickets.
-5. Periodically test recovery using a synthetic test file. Confirm that the backup can be opened and decrypted before relying on it.
-6. Record who owns the backup, where it is held, who can access it, when it was last restore-tested, and when it is due for review.
+1. In a supported browser, choose a dedicated local backup folder in the admin receiver before processing submissions. The folder handle remains in tab memory only and must be selected again after a page reload.
+2. Save the primary encrypted file to the operator-selected location. The browser then writes a second encrypted copy into the selected backup folder. The API receipt is sent only after both writes close and the server confirms the acknowledgement.
+3. Prefer an independently stored, access-controlled external drive for the backup folder. Two folders on one physical drive protect against some file-level mistakes, but not drive failure, theft, fire, or loss of the whole device.
+4. In browsers without the File System Access API, use the manual two-copy procedure and confirm only after both encrypted copies have been saved.
+5. Keep the decryption passphrase separately from both copies. Do not put it in the same email, folder, or backup medium.
+6. Restrict access to the files and passphrase to authorised people; do not upload plaintext health data to public drives, source control, analytics, or support tickets.
+7. Periodically test recovery using the synthetic test-file generator and offline decryptor described in [the retention policy and restore-test procedure](health-information-retention-policy-template.md). Confirm that the backup can be opened and decrypted before relying on it.
+8. Record who owns the backup, where it is held, who can access it, when it was last restore-tested, and when it is due for review.
 
-The web application does not currently automate these local backup steps. Do not tell patients that their submission is backed up until the operator has verified the backup.
+This browser workflow automates the second local copy only while the admin tab remains open and the selected folder permission is available. It is not a scheduled backup daemon, not an off-site backup, and not protection against whole-device loss. Do not tell patients that their submission is backed up until the operator has verified the backup.
 
 ## Retention and deletion
 
