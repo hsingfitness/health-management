@@ -38,3 +38,11 @@ test("customer email draft is unavailable without a customer email or shipment s
     assert.match(adminJs, /typeof o\.customer_email === "string"/);
     assert.match(adminJs, /emailButton\.disabled = !canPrepare/);
 });
+
+
+test("customer email draft uses only the saved delivery status, not an unsaved dropdown selection", () => {
+    assert.match(adminJs, /data-delivery-status="\$\{escapeHtml\(o\.delivery_status \|\| "pending"\)\}"/);
+    assert.match(adminJs, /const deliveryStatus = button\.dataset\.deliveryStatus \|\| "pending"/);
+    assert.match(adminJs, /emailButton\.dataset\.deliveryStatus = savedOrder\.delivery_status \|\| "pending"/);
+    assert.doesNotMatch(adminJs, /const deliveryStatus = row\.querySelector\("\.admin-delivery-select"\)\.value/);
+});
