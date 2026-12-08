@@ -15,6 +15,8 @@ test("digital store uses dedicated PDF cover and video thumbnail artwork", () =>
   }
   assert.match(script, /hkw-pdf-cover\.svg/);
   assert.match(script, /hkw-video-thumbnail\.svg/);
+  assert.match(script, /assets\/images\/products\//);
+  assert.match(script, /cover\.onerror/);
   assert.match(script, /loading = "lazy"/);
   assert.match(store, /aspect-ratio:16\/10/);
 });
