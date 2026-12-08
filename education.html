@@ -27,7 +27,11 @@
     .digital-section h2{font-size:clamp(1.6rem,3vw,2.2rem);margin:.35rem 0 .5rem}
     .digital-section-intro{max-width:680px;color:#52615d;line-height:1.65}
     .digital-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:1.15rem;margin-top:1.35rem}
-    .digital-card{display:flex;flex-direction:column;min-height:260px;padding:1.45rem;border:1px solid #dce9e5;border-radius:18px;background:#fff;box-shadow:0 8px 24px rgba(18,55,48,.05)}
+    .digital-card{display:flex;flex-direction:column;min-width:0;min-height:100%;padding:1rem;border:1px solid #dce9e5;border-radius:18px;background:#fff;box-shadow:0 8px 24px rgba(18,55,48,.05);overflow:hidden}
+    .digital-card__cover{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:12px;background:#eaf5f1}
+    .digital-card h3{font-size:1.2rem;line-height:1.35;margin:.3rem 0 .55rem;overflow-wrap:anywhere}
+    .digital-card>p:not(.digital-card__type):not(.digital-card__price):not(.digital-card__note):not(.digital-demo-note){display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+    .digital-card__note{margin:.75rem 0 0;color:#71817b;font-size:.78rem;line-height:1.45;text-align:center}
     .digital-card__icon{display:grid;place-items:center;width:54px;height:54px;border-radius:15px;background:#edf7f3;color:#087f70;font-size:1.65rem}
     .digital-card__type{margin:1rem 0 .25rem;color:#087f70;font-size:.75rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
     .digital-card h3{font-size:1.25rem;line-height:1.3;margin:.3rem 0 .55rem}
@@ -41,7 +45,15 @@
     .digital-status{margin-top:1rem;padding:1rem 1.1rem;border-radius:12px;background:#f4f8f6;color:#52615d;line-height:1.6}
     .digital-about{padding:1.5rem 0;border-top:1px solid #e3ece8;color:#52615d;line-height:1.7}
     .digital-about h2{color:#183f37}
-    @media(max-width:600px){.digital-card{min-height:0}}
+    @media(max-width:600px){
+      .digital-card{min-height:0;padding:.85rem}
+      .digital-grid{grid-template-columns:1fr;gap:1rem}
+      .digital-buy{width:100%;min-height:48px}
+      .digital-hero{padding:2.7rem 0}
+      .digital-hero p{font-size:1rem}
+    }
+    @media(min-width:601px) and (max-width:900px){.digital-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media(prefers-reduced-motion:reduce){.digital-buy{transition:none}}
   </style>
 </head>
 <body>
