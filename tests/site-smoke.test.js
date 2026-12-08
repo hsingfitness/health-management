@@ -961,7 +961,7 @@ test("Healthy Kids World character design bible defines original character conti
     const videos = fs.readFileSync(path.join(ROOT, "healthy-kids-world-videos.html"), "utf8");
     const sitemap = fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8");
     assert.match(bible, /property="og:url" content="https:\/\/hsingfitness\.github\.io\/health-management\/healthy-kids-world-character-bible\.html"/);
-    for (const phrase of ["Mia", "Max", "Captain Tooth", "Ari", "Jo", "Lee", "Turnaround views", "Expression set", "Asset naming and hand-off", "No personal"]) {
+    for (const phrase of ["Mia", "Max", "Captain Tooth", "Ari", "Jo", "Lee", "Turnaround views", "Expression set", "Asset naming and hand-off", "personal information"]) {
         assert.ok(bible.toLowerCase().includes(phrase.toLowerCase()), "Character bible missing " + phrase);
     }
     assert.match(bible, /front, side, back and three-quarter views/i);
