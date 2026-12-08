@@ -670,3 +670,28 @@ test("Healthy Kids World teacher resources provide five adaptable lesson guides"
     assert.match(teacher, /Do not require children to handle or taste food/);
     assert.doesNotMatch(teacher, /fetch\s*\(|XMLHttpRequest|sendBeacon/);
 });
+
+
+test("Healthy Kids World parent guide supports practical, safe family learning", () => {
+    const overview = fs.readFileSync(path.join(ROOT, "healthy-kids-world.html"), "utf8");
+    const worksheets = fs.readFileSync(path.join(ROOT, "healthy-kids-world-worksheets.html"), "utf8");
+    const teacher = fs.readFileSync(path.join(ROOT, "healthy-kids-world-teacher-resources.html"), "utf8");
+    const guide = fs.readFileSync(path.join(ROOT, "healthy-kids-world-parent-guide.html"), "utf8");
+    const printScript = fs.readFileSync(path.join(ROOT, "js/hkw-parent-guide.js"), "utf8");
+
+    assert.ok(overview.includes("healthy-kids-world-parent-guide.html"));
+    assert.ok(worksheets.includes("healthy-kids-world-parent-guide.html"));
+    assert.ok(teacher.includes("healthy-kids-world-parent-guide.html"));
+    assert.ok(guide.includes('property="og:url" content="https://hsingfitness.github.io/health-management/healthy-kids-world-parent-guide.html"'));
+    assert.ok(guide.includes("@media print"));
+    assert.ok(guide.includes('id="hkw-print-parent-guide"'));
+    assert.ok(printScript.includes("window.print()"));
+    for (const phrase of ["Food safety", "Oral healthcare", "Body systems", "Fitness and movement", "Nutrition"]) {
+        assert.ok(guide.toLowerCase().includes(phrase.toLowerCase()), "Parent guide missing " + phrase);
+    }
+    assert.ok(guide.includes("Our weekly healthy-habits tracker"));
+    assert.ok(guide.includes("Children do not need cleanses, detox products or fasting routines"));
+    assert.ok(guide.includes("Do not require tasting foods"));
+    assert.ok(guide.includes("does not ask for a child's name, health details or online account"));
+    assert.ok(!/fetch\s*\(|XMLHttpRequest|sendBeacon/.test(guide));
+});
