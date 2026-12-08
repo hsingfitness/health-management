@@ -40,16 +40,16 @@ test("all Healthy Kids World pages keep a consistent accessible document foundat
   pages.forEach((file) => {
     const html = fs.readFileSync(path.join(ROOT, file), "utf8");
     assert.match(html, /<!doctype html>/i, file + " must declare an HTML doctype");
-    assert.match(html, /<html\\b[^>]*\\blang=["'][^"']+["']/i, file + " must declare its document language");
-    assert.match(html, /<meta\\s+name=["']viewport["']/i, file + " must declare a responsive viewport");
-    assert.equal((html.match(/<h1\\b/gi) || []).length, 1, file + " must have exactly one main heading");
-    assert.equal((html.match(/<main\\b/gi) || []).length, 1, file + " must have one main landmark");
-    assert.match(html, /<a\\b[^>]*class=["'][^"']*skip-link[^"']*["'][^>]*href=["']#main-content["']/i, file + " must provide a skip link to main content");
-    assert.match(html, /<main\\b[^>]*id=["']main-content["']/i, file + " skip link target must exist");
-    assert.doesNotMatch(html, /\\son[a-z]+\\s*=/i, file + " must not use inline event handlers");
-    const images = [...html.matchAll(/<img\\b[^>]*>/gi)].map((match) => match[0]);
+    assert.match(html, /<html\b[^>]*\blang=["'][^"']+["']/i, file + " must declare its document language");
+    assert.match(html, /<meta\s+name=["']viewport["']/i, file + " must declare a responsive viewport");
+    assert.equal((html.match(/<h1\b/gi) || []).length, 1, file + " must have exactly one main heading");
+    assert.equal((html.match(/<main\b/gi) || []).length, 1, file + " must have one main landmark");
+    assert.match(html, /<a\b[^>]*class=["'][^"']*skip-link[^"']*["'][^>]*href=["']#main-content["']/i, file + " must provide a skip link to main content");
+    assert.match(html, /<main\b[^>]*id=["']main-content["']/i, file + " skip link target must exist");
+    assert.doesNotMatch(html, /\son[a-z]+\s*=/i, file + " must not use inline event handlers");
+    const images = [...html.matchAll(/<img\b[^>]*>/gi)].map((match) => match[0]);
     images.forEach((image, index) => {
-      assert.match(image, /\\balt=["'][^"']*["']/i, file + " image " + (index + 1) + " must have an alt attribute");
+      assert.match(image, /\balt=["'][^"']*["']/i, file + " image " + (index + 1) + " must have an alt attribute");
     });
   });
 });
