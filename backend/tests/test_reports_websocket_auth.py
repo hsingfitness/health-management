@@ -1,0 +1,77 @@
+import os
+import sys
+from pathlib import Path
+from types import SimpleNamespace
+
+BACKEND_ROOT = Path(__file__).resolve().parents[1]
+if str(BACKEND_ROOT) not in sys.path:
+    sys.path.insert(0, str(BACKEND_ROOT))
+
+os.environ.setdefault("DATABASE_URL", "sqlite:///./reports_websocket_auth_test.sqlite")
+os.environ.setdefault("JWT_SECRET", "reports-websocket-auth-test-secret")
+
+from app.routers import reports as reports_router
+
+
+class FakeQuery:
+    def __init__(self, user):
+        self.user = user
+
+    def filter(self, *_args, **_kwargs):
+        return self
+
+    def first(self):
+        return self.user
+
+
+class FakeSession:
+    def __init__(self, user):
+        self.user = user
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *_args):
+        return False
+
+    def query(self, *_args, **_kwargs):
+        return FakeQuery(self.user)
+
+
+def test_receiver_token_requires_current_super_admin_role(monkeypatch):
+    monkeypatch.setattr(reports_router, "decode_access_token", lambda token: "user-1" if token == "valid" else None)
+    monkeypatch.setattr(
+        reports_router,
+        "SessionLocal",
+        lambda: FakeSession(SimpleNamespace(role="super_admin")),
+    )
+
+    assert reports_router._is_active_super_admin_token("valid") is True
+
+
+def test_receiver_token_is_rejected_after_admin_role_is_revoked(monkeypatch):
+    monkeypatch.setattr(reports_router, "decode_access_token", lambda _token: "user-1")
+    monkeypatch.setattr(
+        reports_router,
+        "SessionLocal",
+        lambda: FakeSession(SimpleNamespace(role="operator")),
+    )
+
+    assert reports_router._is_active_super_admin_token("valid") is False
+
+
+def test_receiver_token_is_rejected_when_user_no_longer_exists(monkeypatch):
+    monkeypatch.setattr(reports_router, "decode_access_token", lambda _token: "user-1")
+    monkeypatch.setattr(reports_router, "SessionLocal", lambda: FakeSession(None))
+
+    assert reports_router._is_active_super_admin_token("valid") is False
+
+
+def test_receiver_rejects_expired_or_invalid_token_without_database_lookup(monkeypatch):
+    def no_database():
+        raise AssertionError("Database must not be queried for an invalid token.")
+
+    monkeypatch.setattr(reports_router, "decode_access_token", lambda _token: None)
+    monkeypatch.setattr(reports_router, "SessionLocal", no_database)
+
+    assert reports_router._is_active_super_admin_token("expired") is False
