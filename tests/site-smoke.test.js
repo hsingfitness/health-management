@@ -934,3 +934,22 @@ test("Healthy Kids World offers five topic-specific accessible animation preview
     }
     assert.doesNotMatch(player, /fetch\s*\(|XMLHttpRequest|sendBeacon/);
 });
+
+
+test("Healthy Kids World audio production guide covers recording, scene cues and accessibility", () => {
+    const guide = fs.readFileSync(path.join(ROOT, "healthy-kids-world-audio-production.html"), "utf8");
+    const videos = fs.readFileSync(path.join(ROOT, "healthy-kids-world-videos.html"), "utf8");
+    const visual = fs.readFileSync(path.join(ROOT, "healthy-kids-world-visual-production.html"), "utf8");
+    const sitemap = fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8");
+    assert.match(guide, /48 kHz, 24-bit/);
+    assert.match(guide, /−12 to −6 dBFS/);
+    assert.match(guide, /Scene recording cue sheets/);
+    assert.match(guide, /Adult voice performers first/);
+    assert.match(guide, /music.*licence|licence.*music/i);
+    assert.match(guide, /captions match the final recorded words/i);
+    assert.match(guide, /@media print/);
+    assert.match(videos, /healthy-kids-world-audio-production\.html/);
+    assert.match(visual, /healthy-kids-world-audio-production\.html/);
+    assert.match(sitemap, /healthy-kids-world-audio-production\.html/);
+    assert.doesNotMatch(guide, /onclick\s*=|fetch\s*\(|XMLHttpRequest|sendBeacon/i);
+});
