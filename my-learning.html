@@ -17,7 +17,12 @@
     .learning-wrap{padding:2.5rem 0 4rem}
     .learning-status{padding:1rem 1.2rem;border-radius:12px;background:#f1f6f4;color:#31574f;margin:1rem 0 1.5rem}
     .learning-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:1rem}
-    .learning-card{border:1px solid #dce9e5;border-radius:16px;background:#fff;padding:1.3rem;box-shadow:0 8px 24px rgba(18,55,48,.05)}
+    .learning-card{min-width:0;border:1px solid #dce9e5;border-radius:16px;background:#fff;padding:1.3rem;box-shadow:0 8px 24px rgba(18,55,48,.05)}
+    .learning-asset{min-width:0;flex-wrap:wrap}
+    .learning-asset>div{min-width:0;overflow-wrap:anywhere}
+    .learning-action{min-height:44px}
+    .learning-pdf-link{display:inline-block;max-width:100%;overflow-wrap:anywhere;color:#087f70}
+    @media(max-width:600px){.learning-grid{grid-template-columns:1fr}.learning-card{padding:1rem}.learning-asset{align-items:flex-start}.learning-action{width:100%}.learning-player{max-height:55vh}}
     .learning-card h2{margin:.3rem 0 .5rem;font-size:1.25rem}
     .learning-card p{line-height:1.55;color:#52615d}
     .learning-asset{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.85rem 0;border-top:1px solid #edf1ef}
