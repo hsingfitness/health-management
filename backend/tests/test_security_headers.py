@@ -56,3 +56,11 @@ def test_oversized_json_request_is_rejected_before_route_processing():
 
     assert response.status_code == 413
     assert response.json()["detail"] == "JSON request body is too large."
+
+
+def test_hsts_is_advertised_in_production_behind_internal_http_proxy(monkeypatch):
+    monkeypatch.setattr(settings, "APP_ENV", "production")
+    response = TestClient(app, base_url="http://testserver").get("/")
+
+    assert response.status_code == 200
+    assert response.headers["strict-transport-security"] == "max-age=31536000"

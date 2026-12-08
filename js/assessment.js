@@ -132,7 +132,7 @@ function initAssessmentForm() {
                 throw new Error("The secure health intake service is still being updated. No information was submitted. Please try again later.");
             }
             const capability = await capabilityResponse.json();
-            if (capability.version !== 2 || capability.delivery !== "ephemeral-local-relay") {
+            if (capability.version !== 3 || capability.delivery !== "ephemeral-local-relay") {
                 throw new Error("The secure health intake service is not ready for this form version. No information was submitted.");
             }
 
