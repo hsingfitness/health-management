@@ -178,6 +178,6 @@ test("all five Healthy Kids World e-books load the shared read-aloud controls", 
   pages.forEach((page) => {
     const html = fs.readFileSync(path.join(ROOT, page), "utf8");
     assert.match(html, /js\/healthy-kids-world-read-aloud\.js/);
-    assert.match(html, /class="ebook-wrap"/);
+    assert.match(html, /class="container ebook-wrap"/);
   });
 });
