@@ -134,6 +134,8 @@ Public frontend and API traffic must use HTTPS; the admin receiver must use WSS.
 
 A deployment being live does not mean the platform is ready to accept public health submissions or live payments. Launch readiness requires the checks above to pass.
 
+For the operator's encrypted-file backup and retention procedure, see [Health submission handling, backup, and retention](docs/health-submission-handling-backup-retention.md).
+
 ## Health information boundary
 
 Content on this website is general education and wellness information. It is not a diagnosis, personalised medical treatment, or emergency service. Users with medical concerns should consult an appropriately qualified healthcare professional. In Australia, call **000** for an emergency.
