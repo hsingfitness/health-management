@@ -50,6 +50,52 @@
     return card;
   }
 
+  function createDemoCard(kind) {
+    const isVideo = kind === "video";
+    const card = document.createElement("article");
+    card.className = "digital-card digital-card--demo";
+
+    const icon = document.createElement("div");
+    icon.className = "digital-card__icon";
+    icon.setAttribute("aria-hidden", "true");
+    icon.textContent = isVideo ? "▶" : "PDF";
+    card.appendChild(icon);
+
+    const type = document.createElement("p");
+    type.className = "digital-card__type";
+    type.textContent = isVideo ? "VIDEO PRODUCT · DEMO" : "PDF PRODUCT · DEMO";
+    card.appendChild(type);
+
+    const title = document.createElement("h3");
+    title.textContent = isVideo ? "Healthy Habits: A 3-Minute Introduction" : "Healthy Habits Starter Guide";
+    card.appendChild(title);
+
+    const description = document.createElement("p");
+    description.textContent = isVideo
+      ? "A sample product listing showing how a short educational video will be presented in the store."
+      : "A sample printable guide listing with a clear description, simple layout and practical family-friendly topic.";
+    card.appendChild(description);
+
+    const note = document.createElement("p");
+    note.className = "digital-card__price";
+    note.textContent = "Preview only · Not for sale";
+    card.appendChild(note);
+
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "digital-buy";
+    button.disabled = true;
+    button.textContent = "Demo — checkout disabled";
+    button.setAttribute("aria-label", "Demo product only. Checkout is disabled.");
+    card.appendChild(button);
+
+    const caption = document.createElement("p");
+    caption.className = "digital-demo-note";
+    caption.textContent = "Sample listing only. No file is attached and no payment can be made.";
+    card.appendChild(caption);
+    return card;
+  }
+
   async function startCheckout(product, button) {
     if (typeof isLoggedIn !== "function" || !isLoggedIn()) {
       window.location.href = "login.html?redirect=" + encodeURIComponent("education.html");
@@ -110,10 +156,14 @@
       pdfEmpty.hidden = pdfProducts.length > 0;
       videoEmpty.hidden = videoProducts.length > 0;
 
-      if (digital.length) {
-        setStatus("Choose a product to continue to secure checkout. Sign-in is required so your digital purchase can be linked to your account.");
+      if (!digital.length) {
+        pdfBox.appendChild(createDemoCard("pdf"));
+        videoBox.appendChild(createDemoCard("video"));
+        pdfEmpty.hidden = true;
+        videoEmpty.hidden = true;
+        setStatus("Demo preview is displayed because no live PDF or video products are published yet. Demo listings cannot be purchased.");
       } else {
-        setStatus("The catalogue is ready for products. No PDF or video products are published for sale yet.");
+        setStatus("Choose a product to continue to secure checkout. Sign-in is required so your digital purchase can be linked to your account.");
       }
     } catch (error) {
       pdfEmpty.hidden = false;
