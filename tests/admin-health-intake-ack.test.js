@@ -14,6 +14,9 @@ test("health intake acknowledges only after saved-file confirmation", () => {
     assert.match(intakeHandler, /await writable.close\(\);[\s\S]*?confirmSavedReceipt\(\);/);
     assert.match(intakeHandler, /awaitingManualSaveConfirmation = true;[\s\S]*?I have saved the encrypted file — confirm receipt/);
     assert.match(intakeHandler, /confirmSavedReceipt\(\)/);
+    assert.match(intakeHandler, /card\.confirmServerAck = \(\) =>/);
+    assert.match(adminJs, /message\.type === "ack_received"/);
+    assert.match(adminJs, /Server confirmed receipt/);
 });
 
 test("health intake clears temporary plaintext and expires unconfirmed inbox items", () => {
