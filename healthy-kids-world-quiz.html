@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#087F70">
+<meta name="description" content="Try a friendly 20-question Healthy Kids World quiz about food safety, oral healthcare, body systems, fitness and nutrition. Get explanations and review topics at your own pace.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Healthy Kids World Interactive Quiz">
+<meta property="og:description" content="Twenty friendly questions across five everyday health topics, with feedback and explanations.">
+<meta property="og:url" content="https://hsingfitness.github.io/health-management/healthy-kids-world-quiz.html">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Healthy Kids World Interactive Quiz">
+<meta name="twitter:description" content="Twenty friendly questions across five everyday health topics, with feedback and explanations.">
+<link rel="canonical" href="https://hsingfitness.github.io/health-management/healthy-kids-world-quiz.html">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="stylesheet" href="assets/css/style.css">
+<link rel="stylesheet" href="assets/css/site-visual-layer.css">
+<link rel="stylesheet" href="assets/css/site-wide-refresh.css">
+<link rel="stylesheet" href="assets/css/accessibility-navigation.css">
+<title>Healthy Kids World Interactive Quiz</title>
+<style>
+.hkw-quiz-hero{padding:clamp(2.2rem,5vw,3.8rem) 0;background:linear-gradient(135deg,#e8f7f2,#f2f7ff)}
+.hkw-quiz-hero h1{font-size:clamp(2rem,5vw,3.2rem);margin:.45rem 0 .8rem}
+.hkw-quiz-hero p{max-width:760px;line-height:1.7}
+.hkw-quiz-wrap{max-width:900px;padding:2rem 0 4rem}
+.hkw-quiz-panel{background:#fff;border:1px solid #dce8e3;border-radius:18px;padding:clamp(1rem,3vw,2rem);box-shadow:0 8px 24px rgba(18,55,48,.05)}
+.hkw-quiz-kicker{color:#087f70;font-size:.78rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+.hkw-quiz-top{display:flex;justify-content:space-between;gap:1rem;align-items:center;flex-wrap:wrap}
+.hkw-quiz-progress{width:100%;height:12px;accent-color:#087f70}
+.hkw-quiz-question{font-size:clamp(1.2rem,3vw,1.65rem);line-height:1.4;margin:1.2rem 0}
+.hkw-quiz-options{display:grid;gap:.7rem}
+.hkw-quiz-option{display:flex;gap:.7rem;align-items:flex-start;border:1px solid #dce8e3;border-radius:12px;padding:.9rem;cursor:pointer;line-height:1.5}
+.hkw-quiz-option:has(input:checked){border-color:#087f70;background:#eff8f4}
+.hkw-quiz-option input{margin-top:.3rem;accent-color:#087f70}
+.hkw-quiz-option:focus-within{outline:3px solid #8bcfc0;outline-offset:2px}
+.hkw-quiz-actions{display:flex;flex-wrap:wrap;gap:.7rem;margin-top:1.3rem}
+.hkw-quiz-actions button,.hkw-quiz-actions a{border:1px solid #087f70;border-radius:999px;padding:.75rem 1.1rem;background:#087f70;color:#fff;font:inherit;font-weight:700;text-decoration:none;cursor:pointer}
+.hkw-quiz-actions button.secondary,.hkw-quiz-actions a.secondary{background:#fff;color:#086b5d}
+.hkw-quiz-actions button:disabled{opacity:.45;cursor:not-allowed}
+.hkw-quiz-feedback{margin-top:1rem;padding:1rem;border-radius:12px;background:#f1f8f5;border-left:4px solid #087f70;line-height:1.6}
+.hkw-quiz-feedback.is-incorrect{background:#fff8ed;border-left-color:#c27b22}
+.hkw-quiz-muted{color:#52615d;font-size:.95rem}
+.hkw-quiz-topic-results{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:.7rem;margin:1rem 0}
+.hkw-quiz-topic-results div{padding:.9rem;border:1px solid #dce8e3;border-radius:12px}
+.hkw-quiz-topic-results strong{display:block}
+.hkw-quiz-review{padding:1rem 0;border-top:1px solid #e4ece8}
+.hkw-quiz-review p{line-height:1.6}
+[hidden]{display:none!important}
+@media print{header,footer,.skip-link,.hkw-quiz-hero,.hkw-quiz-actions,.hkw-quiz-progress,.hkw-quiz-top{display:none!important}body{background:#fff!important;color:#111!important}.hkw-quiz-wrap{padding:0}.hkw-quiz-panel{border:0;box-shadow:none}.hkw-quiz-feedback{background:#fff!important}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<header><div class="container nav-container"><a href="index.html" class="brand"><span class="brand-logo">✚</span><span class="brand-name">Health Management</span></a><button type="button" class="nav-toggle" aria-label="Toggle navigation menu" aria-expanded="false"><span></span><span></span><span></span></button><div class="nav-right"><nav><ul><li><a href="index.html">Home</a></li><li><a href="marketplace.html">Marketplace</a></li><li><a href="health-services.html">Health Services</a></li><li class="dropdown"><a href="education.html" aria-haspopup="true">Education</a><div class="dropdown-menu education-mega-menu" aria-label="Education menu"><a href="education.html">Learning Resources</a><a href="healthy-kids-world.html">Healthy Kids World</a></div></li><li><a href="contact.html">Contact</a></li></ul></nav><div class="nav-actions"><a href="marketplace.html" class="btn-cart" aria-label="Shopping cart">🛒</a><span id="nav-auth-slot"><a href="login.html" class="btn-login">Log In</a></span></div></div></div></header>
+<main id="main-content" tabindex="-1">
+<section class="hkw-quiz-hero"><div class="container"><p class="hkw-quiz-kicker">HEALTHY KIDS WORLD · LEARN BY TRYING</p><h1>The 20-question health quiz</h1><p>Explore five everyday health topics. Choose an answer, check the explanation and move at your own pace. You can stop at any time and try again.</p></div></section>
+<section class="container hkw-quiz-wrap">
+<div class="hkw-quiz-panel">
+<div id="hkw-quiz-start">
+<p class="hkw-quiz-kicker">FIVE TOPICS · FOUR QUESTIONS EACH</p><h2>Ready to explore?</h2>
+<p>Questions cover food safety, oral healthcare, body systems, fitness and nutrition. This is a learning activity, not a competition or a formal test.</p>
+<ul><li>Instant feedback and simple explanations</li><li>A topic-by-topic result at the end</li><li>Retry all questions or practise the ones you missed</li><li>No account, name or personal information needed</li></ul>
+<div class="hkw-quiz-actions"><button type="button" id="hkw-quiz-begin">Start the quiz</button><a class="secondary" href="healthy-kids-world-assessment-pack.html">Open printable revision pack</a></div>
+</div>
+<div id="hkw-quiz-play" hidden>
+<div class="hkw-quiz-top"><p class="hkw-quiz-kicker" id="hkw-quiz-topic">TOPIC</p><p class="hkw-quiz-muted" id="hkw-quiz-count">Question 1 of 20</p></div>
+<progress class="hkw-quiz-progress" id="hkw-quiz-progress" max="20" value="0" aria-label="Quiz progress"></progress>
+<h2 class="hkw-quiz-question" id="hkw-quiz-question"></h2>
+<fieldset style="border:0;padding:0;margin:0"><legend class="hkw-quiz-muted">Choose one answer.</legend><div class="hkw-quiz-options" id="hkw-quiz-options"></div></fieldset>
+<div id="hkw-quiz-feedback" class="hkw-quiz-feedback" role="status" aria-live="polite" hidden></div>
+<div class="hkw-quiz-actions"><button type="button" id="hkw-quiz-check" disabled>Check answer</button><button type="button" id="hkw-quiz-next" hidden>Next question</button><button type="button" id="hkw-quiz-back" class="secondary" hidden>Back to start</button></div>
+</div>
+<div id="hkw-quiz-results" hidden aria-live="polite">
+<p class="hkw-quiz-kicker">YOUR LEARNING SUMMARY</p><h2 id="hkw-quiz-score"></h2><p id="hkw-quiz-message"></p>
+<h3>Results by topic</h3><div class="hkw-quiz-topic-results" id="hkw-quiz-topic-results"></div>
+<h3>Questions to revisit</h3><div id="hkw-quiz-review"></div>
+<div class="hkw-quiz-actions"><button type="button" id="hkw-quiz-retry-missed">Practise missed questions</button><button type="button" id="hkw-quiz-restart" class="secondary">Try all 20 again</button><button type="button" id="hkw-quiz-print" class="secondary">Print results</button><a class="secondary" href="healthy-kids-world.html">Back to Healthy Kids World</a></div>
+</div>
+<p class="hkw-quiz-muted" style="margin-top:1.5rem">This activity is general health education. Answers are designed to encourage discussion, not to rank children or replace advice from qualified health professionals.</p>
+</div>
+</section>
+</main>
+<footer><div class="container"><p>© 2026 Health Management. All Rights Reserved.</p><p><a href="legal/privacy-policy.html">Privacy Policy</a> | <a href="legal/terms-of-service.html">Terms of Service</a> | <a href="legal/disclaimer.html">Disclaimer</a></p></div></footer>
+<script src="js/auth.js"></script><script src="js/main.js"></script><script src="js/hkw-quiz.js"></script>
+</body>
+</html>
