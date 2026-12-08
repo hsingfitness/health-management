@@ -33,7 +33,8 @@ const pages = [
   "healthy-kids-world-character-bible.html",
   "healthy-kids-world-audio-production.html",
   "healthy-kids-world-visual-production.html",
-  "healthy-kids-world-production-tracker.html"
+  "healthy-kids-world-production-tracker.html",
+  "healthy-kids-world-social-launch-kit.html"
 ];
 
 test("all Healthy Kids World pages keep a consistent accessible document foundation", () => {
