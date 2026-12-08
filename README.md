@@ -136,6 +136,12 @@ A deployment being live does not mean the platform is ready to accept public hea
 
 For the operator's encrypted-file backup and retention procedure, see [Health submission handling, backup, and retention](docs/health-submission-handling-backup-retention.md).
 
+Operational documents:
+- [Health submission handling, backup, and retention](docs/health-submission-handling-backup-retention.md)
+- [Health information retention policy template and restore testing](docs/health-information-retention-policy-template.md)
+
+Synthetic backup restore test: run `node tools/create-health-backup-test-file.js`, then use the offline decryptor at `tools/local-health-decrypt.html` to verify the generated file.
+
 ## Health information boundary
 
 Content on this website is general education and wellness information. It is not a diagnosis, personalised medical treatment, or emergency service. Users with medical concerns should consult an appropriately qualified healthcare professional. In Australia, call **000** for an emergency.
