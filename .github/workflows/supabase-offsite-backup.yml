@@ -1,0 +1,132 @@
+name: Supabase encrypted off-site backup
+
+on:
+  schedule:
+    # Every six hours (UTC). Scheduled workflows run from the default branch.
+    - cron: "15 */6 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: supabase-offsite-backup
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  backup:
+    name: Back up database and Storage to private S3
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Validate required configuration
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_PROJECT_REF: ${{ vars.SUPABASE_PROJECT_REF }}
+          BACKUP_AGE_RECIPIENT: ${{ vars.BACKUP_AGE_RECIPIENT }}
+          AWS_ROLE_TO_ASSUME: ${{ vars.BACKUP_AWS_ROLE_ARN }}
+          AWS_REGION: ${{ vars.BACKUP_AWS_REGION }}
+          BACKUP_S3_BUCKET: ${{ vars.BACKUP_S3_BUCKET }}
+        run: |
+          set -euo pipefail
+          for name in SUPABASE_DB_URL SUPABASE_ACCESS_TOKEN SUPABASE_PROJECT_REF BACKUP_AGE_RECIPIENT AWS_ROLE_TO_ASSUME AWS_REGION BACKUP_S3_BUCKET; do
+            if [[ -z "${!name:-}" ]]; then
+              echo "::error::Required GitHub secret/variable is missing: $name"
+              exit 1
+            fi
+          done
+          if [[ ! "$BACKUP_AGE_RECIPIENT" =~ ^age1[0-9a-z]+$ ]]; then
+            echo "::error::BACKUP_AGE_RECIPIENT does not look like an age public recipient."
+            exit 1
+          fi
+
+      - name: Install backup tools
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install --yes postgresql-client age
+
+      - name: Create database and Storage backup
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_PROJECT_REF: ${{ vars.SUPABASE_PROJECT_REF }}
+          BACKUP_AGE_RECIPIENT: ${{ vars.BACKUP_AGE_RECIPIENT }}
+        run: |
+          set -euo pipefail
+          work="$RUNNER_TEMP/hkw-backup"
+          mkdir -p "$work/storage"
+
+          # Custom-format pg_dump is compressed and can be inspected with pg_restore --list.
+          pg_dump --format=custom --no-owner --no-acl \
+            --file="$work/database.dump" "$SUPABASE_DB_URL"
+          pg_restore --list "$work/database.dump" > "$work/database.dump.list"
+
+          # Read every bucket name from the database so newly created buckets are included.
+          mapfile -t buckets < <(
+            psql "$SUPABASE_DB_URL" --no-psqlrc --tuples-only --no-align \
+              --set=ON_ERROR_STOP=1 \
+              --command="SELECT id FROM storage.buckets ORDER BY id"
+          )
+          if [[ "${#buckets[@]}" -eq 0 ]]; then
+            echo "::error::No Supabase Storage buckets were found; refusing to produce a partial backup."
+            exit 1
+          fi
+
+          for bucket in "${buckets[@]}"; do
+            if [[ ! "$bucket" =~ ^[A-Za-z0-9._-]+$ ]]; then
+              echo "::error::Unexpected Storage bucket identifier; refusing unsafe path: $bucket"
+              exit 1
+            fi
+            mkdir -p "$work/storage/$bucket"
+            npx --yes supabase@3.5.0 storage cp \
+              "ss:///$bucket" "$work/storage/$bucket" \
+              --recursive --experimental --remote="$SUPABASE_PROJECT_REF"
+          done
+
+          storage_file_count="$(find "$work/storage" -type f | wc -l | tr -d ' ')"
+          cat > "$work/manifest.json" <<EOF
+          {
+            "created_at_utc": "$(date -u +%Y-%m-%dT%H:%M:%SZ)",
+            "supabase_project_ref": "$SUPABASE_PROJECT_REF",
+            "database_archive": "database.dump",
+            "storage_buckets": $(printf '%s\n' "${buckets[@]}" | jq -R . | jq -s .),
+            "storage_file_count": $storage_file_count,
+            "format": "pg_dump custom + Supabase Storage files",
+            "encrypted_with": "age"
+          }
+          EOF
+
+          tar -czf "$RUNNER_TEMP/hkw-backup.tar.gz" -C "$RUNNER_TEMP" hkw-backup
+          tar -tzf "$RUNNER_TEMP/hkw-backup.tar.gz" > /dev/null
+          age --recipient "$BACKUP_AGE_RECIPIENT" \
+            --output "$RUNNER_TEMP/hkw-backup.tar.gz.age" \
+            "$RUNNER_TEMP/hkw-backup.tar.gz"
+          sha256sum "$RUNNER_TEMP/hkw-backup.tar.gz.age" \
+            > "$RUNNER_TEMP/hkw-backup.tar.gz.age.sha256"
+
+      - name: Configure AWS credentials using GitHub OIDC
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.BACKUP_AWS_ROLE_ARN }}
+          aws-region: ${{ vars.BACKUP_AWS_REGION }}
+
+      - name: Upload encrypted backup to private S3
+        env:
+          BACKUP_S3_BUCKET: ${{ vars.BACKUP_S3_BUCKET }}
+        run: |
+          set -euo pipefail
+          stamp="$(date -u +%Y%m%dT%H%M%SZ)"
+          prefix="s3://$BACKUP_S3_BUCKET/health-kids-world/$stamp-run-$GITHUB_RUN_ID"
+          aws s3 cp "$RUNNER_TEMP/hkw-backup.tar.gz.age" \
+            "$prefix/hkw-backup.tar.gz.age" \
+            --sse AES256 --checksum-algorithm SHA256 --no-progress
+          aws s3 cp "$RUNNER_TEMP/hkw-backup.tar.gz.age.sha256" \
+            "$prefix/hkw-backup.tar.gz.age.sha256" \
+            --sse AES256 --no-progress
+          echo "Encrypted database + Storage backup uploaded to $prefix"
