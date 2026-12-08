@@ -141,3 +141,10 @@ def test_receiver_disconnect_fails_its_pending_submission_immediately(monkeypatc
 
 def test_health_submission_relay_has_short_bounded_lifetime():
     assert reports_router.PENDING_ACK_TIMEOUT_SECONDS == 120
+
+
+def test_intake_version_identifies_saved_receipt_protocol():
+    assert reports_router.intake_version() == {
+        "version": 3,
+        "delivery": "ephemeral-local-relay",
+    }
