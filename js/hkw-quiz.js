@@ -27,19 +27,20 @@ const topic=document.getElementById("hkw-quiz-topic"),count=document.getElementB
 let sequence=[],position=0,answers=new Map(),checked=false;
 const byId=id=>document.getElementById(id);
 function show(view){start.hidden=view!=="start";play.hidden=view!=="play";results.hidden=view!=="results";}
-function begin(indices){sequence=indices.slice();position=0;answers=new Map();render();show("play");}
+function begin(indices){sequence=indices.slice();position=0;answers=new Map();show("play");render();}
 function render(){
  const item=questions[sequence[position]];
  topic.textContent=item.topic.toUpperCase();count.textContent="Question "+(position+1)+" of "+sequence.length;progress.max=sequence.length;progress.value=position;
  question.textContent=item.q;options.replaceChildren();feedback.hidden=true;feedback.textContent="";feedback.classList.remove("is-incorrect");checked=false;
  item.a.forEach((answer,index)=>{const label=document.createElement("label");label.className="hkw-quiz-option";const input=document.createElement("input");input.type="radio";input.name="hkw-quiz-answer";input.value=String(index);input.addEventListener("change",()=>{check.disabled=false;});const span=document.createElement("span");span.textContent=answer;label.append(input,span);options.append(label);});
- check.hidden=false;check.disabled=true;next.hidden=true;back.hidden=true;check.focus();
+ check.hidden=false;check.disabled=true;next.hidden=true;back.hidden=false;check.focus();
 }
 function submitAnswer(){
  if(checked)return;const selected=options.querySelector('input[name="hkw-quiz-answer"]:checked');if(!selected)return;
  const item=questions[sequence[position]],choice=Number(selected.value),correct=choice===item.correct;
  answers.set(sequence[position],choice);checked=true;
  options.querySelectorAll("input").forEach(input=>{input.disabled=true;});
+ progress.value=position+1;
  feedback.hidden=false;feedback.classList.toggle("is-incorrect",!correct);
  const heading=document.createElement("strong");heading.textContent=correct?"That's right!":"Good try — let's learn from it.";
  const detail=document.createElement("p");detail.textContent="Best answer: "+item.a[item.correct]+". "+item.why;
@@ -60,7 +61,7 @@ function finish(){
 byId("hkw-quiz-begin").addEventListener("click",()=>begin(questions.map((_,i)=>i)));
 check.addEventListener("click",submitAnswer);
 next.addEventListener("click",()=>{if(position<sequence.length-1){position+=1;render();}else finish();});
-back.addEventListener("click",()=>show("start"));
+back.addEventListener("click",()=>{show("start");byId("hkw-quiz-begin").focus();});
 byId("hkw-quiz-restart").addEventListener("click",()=>begin(questions.map((_,i)=>i)));
 byId("hkw-quiz-retry-missed").addEventListener("click",()=>begin(sequence.filter(i=>answers.get(i)!==questions[i].correct)));
 byId("hkw-quiz-print").addEventListener("click",()=>window.print());
