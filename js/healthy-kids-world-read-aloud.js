@@ -44,6 +44,13 @@
     document.head.appendChild(style);
     article.insertBefore(panel, article.querySelector(".ebook-nav") || article.firstChild);
 
+    const printButton = document.querySelector("[data-action='print-book']");
+    if (printButton && typeof window.print === "function") {
+      printButton.addEventListener("click", function () {
+        window.print();
+      });
+    }
+
     const status = panel.querySelector(".read-aloud-status");
     const progress = panel.querySelector(".read-aloud-progress");
     const playButton = panel.querySelector('[data-action="play"]');
