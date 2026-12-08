@@ -241,11 +241,7 @@ async def local_receiver(websocket: WebSocket):
     try:
         auth_message = await asyncio.wait_for(websocket.receive_json(), timeout=10)
         token = auth_message.get("token") if isinstance(auth_message, dict) else None
-        user_id = decode_access_token(token or "")
-        if not user_id:
-            await websocket.close(code=1008)
-            return
-        if not await run_in_threadpool(_is_active_super_admin_token, token):
+        if not await run_in_threadpool(_is_active_super_admin_token, token or ""):
             await websocket.close(code=1008)
             return
 
