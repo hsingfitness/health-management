@@ -15,11 +15,13 @@
     const card = document.createElement("article");
     card.className = "digital-card";
 
-    const icon = document.createElement("div");
-    icon.className = "digital-card__icon";
-    icon.setAttribute("aria-hidden", "true");
-    icon.textContent = isVideo ? "▶" : isBundle ? "▤" : "PDF";
-    card.appendChild(icon);
+    const cover = document.createElement("img");
+    cover.className = "digital-card__cover";
+    cover.src = isVideo ? "assets/images/hkw-video-thumbnail.svg" : "assets/images/hkw-pdf-cover.svg";
+    cover.alt = isVideo ? "Healthy Kids World video preview artwork" : "Healthy Kids World PDF guide cover artwork";
+    cover.loading = "lazy";
+    cover.decoding = "async";
+    card.appendChild(cover);
 
     const type = document.createElement("p");
     type.className = "digital-card__type";
@@ -38,15 +40,24 @@
 
     const price = document.createElement("p");
     price.className = "digital-card__price";
-    price.textContent = formatter.format(Number(product.price));
+    const amount = Number(product.price);
+    price.textContent = Number.isFinite(amount) && amount >= 0
+      ? formatter.format(amount)
+      : "Price available at checkout";
     card.appendChild(price);
 
     const button = document.createElement("button");
     button.type = "button";
     button.className = "digital-buy";
     button.textContent = "Buy now";
+    button.setAttribute("aria-label", "Buy " + (product.name || "digital product"));
     button.addEventListener("click", function () { startCheckout(product, button); });
     card.appendChild(button);
+
+    const purchaseNote = document.createElement("p");
+    purchaseNote.className = "digital-card__note";
+    purchaseNote.textContent = "Secure checkout · Access your purchase from My Purchases";
+    card.appendChild(purchaseNote);
     return card;
   }
 
@@ -55,11 +66,13 @@
     const card = document.createElement("article");
     card.className = "digital-card digital-card--demo";
 
-    const icon = document.createElement("div");
-    icon.className = "digital-card__icon";
-    icon.setAttribute("aria-hidden", "true");
-    icon.textContent = isVideo ? "▶" : "PDF";
-    card.appendChild(icon);
+    const cover = document.createElement("img");
+    cover.className = "digital-card__cover";
+    cover.src = isVideo ? "assets/images/hkw-video-thumbnail.svg" : "assets/images/hkw-pdf-cover.svg";
+    cover.alt = isVideo ? "Sample video thumbnail artwork" : "Sample PDF cover artwork";
+    cover.loading = "lazy";
+    cover.decoding = "async";
+    card.appendChild(cover);
 
     const type = document.createElement("p");
     type.className = "digital-card__type";
@@ -121,8 +134,10 @@
       });
       const data = await response.json().catch(function () { return {}; });
       if (!response.ok) throw new Error(data.detail || "Checkout could not be started.");
-      if (!data.checkout_url) throw new Error("The payment provider did not return a checkout link.");
-      window.location.assign(data.checkout_url);
+        if (!data.checkout_url) throw new Error("The payment provider did not return a checkout link.");
+      const checkoutUrl = new URL(data.checkout_url, window.location.origin);
+      if (checkoutUrl.protocol !== "https:") throw new Error("The checkout provider returned an insecure link.");
+      window.location.assign(checkoutUrl.href);
     } catch (error) {
       setStatus(error.message || "Checkout could not be started. Please try again.");
       button.disabled = false;
