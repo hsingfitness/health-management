@@ -91,8 +91,8 @@ test("Healthy Kids World is added to the Education dropdown and has a public lan
   assert.match(script, /Healthy Kids World/);
   assert.match(script, /\.\.\/healthy-kids-world\.html/);
   assert.match(page, /<title>Healthy Kids World \| Health Management<\/title>/);
-  assert.match(page, /Programme in development/);
-  assert.match(page, /5 original animation previews and scripts/);
+  assert.match(page, /Core learning resources available/);
+  assert.match(page, /5 animation storyboards and short silent browser previews/);
 });
 
 
@@ -104,8 +104,11 @@ test("Healthy Kids World catalogue exposes video and PDF learning formats withou
   assert.ok(landing.includes('href="healthy-kids-world-store.html"'));
   assert.match(store, /data-filter="video"/);
   assert.match(store, /data-filter="pdf"/);
-  assert.match(store, /Animation video/);
-  assert.match(store, /Illustrated PDF/);
+  assert.match(store, /Storyboard \+ silent preview/);
+  assert.match(store, /Story-based e-book/);
+  assert.match(store, /Printable worksheet/);
+  assert.match(store, /full narrated videos are still in production/i);
+  assert.doesNotMatch(store, /Illustrated PDF|5 original animation videos|5 children.s workbooks/);
   assert.match(store, /sales are not open yet/i);
   assert.match(store, /account-authorised downloads/i);
   assert.ok(sitemap.includes("healthy-kids-world-store.html"));
