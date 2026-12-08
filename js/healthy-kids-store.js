@@ -1,40 +1,61 @@
 (function () {
   "use strict";
-  const statusBox = document.getElementById("hkw-store-status");
-  const productsBox = document.getElementById("hkw-store-products");
+  const pdfBox = document.getElementById("pdf-products");
+  const videoBox = document.getElementById("video-products");
+  const pdfEmpty = document.getElementById("pdf-empty");
+  const videoEmpty = document.getElementById("video-empty");
+  const statusBox = document.getElementById("digital-store-status");
   const formatter = new Intl.NumberFormat("en-AU", { style: "currency", currency: "AUD" });
 
   function setStatus(message) { statusBox.textContent = message; }
-  function add(parent, tag, text, className) {
-    const node = document.createElement(tag);
-    node.textContent = text || "";
-    if (className) node.className = className;
-    parent.appendChild(node);
-    return node;
-  }
 
-  function renderProduct(product) {
+  function createProductCard(product) {
+    const isVideo = product.content_type === "digital_video";
+    const isBundle = product.content_type === "digital_bundle";
     const card = document.createElement("article");
-    card.className = "hkw-card";
-    add(card, "span", product.content_type === "digital_video" ? "ANIMATION VIDEO" :
-      product.content_type === "digital_pdf" ? "PDF RESOURCE" : "VIDEO + PDF BUNDLE", "unit");
-    add(card, "h2", product.name);
-    if (product.description) add(card, "p", product.description);
-    add(card, "p", formatter.format(Number(product.price)), "hkw-price");
+    card.className = "digital-card";
+
+    const icon = document.createElement("div");
+    icon.className = "digital-card__icon";
+    icon.setAttribute("aria-hidden", "true");
+    icon.textContent = isVideo ? "▶" : isBundle ? "▤" : "PDF";
+    card.appendChild(icon);
+
+    const type = document.createElement("p");
+    type.className = "digital-card__type";
+    type.textContent = isBundle ? "PDF + Video Bundle" : isVideo ? "Video Product" : "PDF Product";
+    card.appendChild(type);
+
+    const title = document.createElement("h3");
+    title.textContent = product.name || "Digital product";
+    card.appendChild(title);
+
+    if (product.description) {
+      const description = document.createElement("p");
+      description.textContent = product.description;
+      card.appendChild(description);
+    }
+
+    const price = document.createElement("p");
+    price.className = "digital-card__price";
+    price.textContent = formatter.format(Number(product.price));
+    card.appendChild(price);
+
     const button = document.createElement("button");
     button.type = "button";
-    button.className = "hkw-filter";
+    button.className = "digital-buy";
     button.textContent = "Buy now";
-    button.addEventListener("click", () => startCheckout(product, button));
+    button.addEventListener("click", function () { startCheckout(product, button); });
     card.appendChild(button);
     return card;
   }
 
   async function startCheckout(product, button) {
     if (typeof isLoggedIn !== "function" || !isLoggedIn()) {
-      window.location.href = "login.html?redirect=" + encodeURIComponent("healthy-kids-world-store.html");
+      window.location.href = "login.html?redirect=" + encodeURIComponent("education.html");
       return;
     }
+
     button.disabled = true;
     button.textContent = "Opening secure checkout…";
     try {
@@ -43,48 +64,65 @@
         headers: {
           "Content-Type": "application/json",
           Authorization: "Bearer " + getToken(),
-          "Idempotency-Key": "hkw-" + product.id + "-" + crypto.randomUUID()
+          "Idempotency-Key": "digital-" + product.id + "-" + crypto.randomUUID()
         },
         body: JSON.stringify({
           type: "marketplace",
           items: [{ product_id: product.id, quantity: 1 }],
           success_path: "/my-learning.html?checkout=success",
-          cancel_path: "/healthy-kids-world-store.html?checkout=canceled"
+          cancel_path: "/education.html?checkout=canceled"
         })
       });
-      const data = await response.json().catch(() => ({}));
+      const data = await response.json().catch(function () { return {}; });
       if (!response.ok) throw new Error(data.detail || "Checkout could not be started.");
       if (!data.checkout_url) throw new Error("The payment provider did not return a checkout link.");
       window.location.assign(data.checkout_url);
     } catch (error) {
-      setStatus(error.message);
+      setStatus(error.message || "Checkout could not be started. Please try again.");
       button.disabled = false;
       button.textContent = "Try again";
     }
   }
 
-  async function init() {
+  async function loadProducts() {
     const params = new URLSearchParams(window.location.search);
-    if (params.get("checkout") === "canceled") setStatus("Checkout was canceled. No payment was taken.");
+    if (params.get("checkout") === "canceled") {
+      setStatus("Checkout was canceled. No payment was taken.");
+    }
     try {
       const response = await fetch(API_BASE + "/products?lang=en");
-      if (!response.ok) throw new Error("The product catalogue is temporarily unavailable.");
+      if (!response.ok) throw new Error("The product catalogue is temporarily unavailable. Please try again later.");
       const products = await response.json();
-      const digital = (Array.isArray(products) ? products : []).filter((product) =>
-        product.category === "healthy-kids-world" &&
-        ["digital_video", "digital_pdf", "digital_bundle"].includes(product.content_type)
-      );
-      productsBox.replaceChildren();
-      digital.forEach((product) => productsBox.appendChild(renderProduct(product)));
-      if (!digital.length) {
-        setStatus("No Healthy Kids World products are on sale yet. Resources will appear here after the files, AUD prices and checkout settings have been configured.");
+      const digital = (Array.isArray(products) ? products : []).filter(function (product) {
+        return product.category === "healthy-kids-world" &&
+          ["digital_video", "digital_pdf", "digital_bundle"].includes(product.content_type);
+      });
+
+      const pdfProducts = digital.filter(function (product) {
+        return product.content_type === "digital_pdf" || product.content_type === "digital_bundle";
+      });
+      const videoProducts = digital.filter(function (product) {
+        return product.content_type === "digital_video";
+      });
+
+      pdfBox.replaceChildren.apply(pdfBox, pdfProducts.map(createProductCard));
+      videoBox.replaceChildren.apply(videoBox, videoProducts.map(createProductCard));
+      pdfEmpty.hidden = pdfProducts.length > 0;
+      videoEmpty.hidden = videoProducts.length > 0;
+
+      if (digital.length) {
+        setStatus("Choose a product to continue to secure checkout. Sign-in is required so your digital purchase can be linked to your account.");
       } else {
-        setStatus("Select a resource to purchase. You will need to sign in so it can be added to your learning library.");
+        setStatus("The catalogue is ready for products. No PDF or video products are published for sale yet.");
       }
     } catch (error) {
-      setStatus(error.message);
+      pdfEmpty.hidden = false;
+      videoEmpty.hidden = false;
+      pdfEmpty.textContent = "The PDF catalogue is temporarily unavailable.";
+      videoEmpty.textContent = "The video catalogue is temporarily unavailable.";
+      setStatus(error.message || "The product catalogue is temporarily unavailable.");
     }
   }
 
-  document.addEventListener("DOMContentLoaded", init);
+  document.addEventListener("DOMContentLoaded", loadProducts);
 })();
