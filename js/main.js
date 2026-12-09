@@ -13,7 +13,14 @@ document.addEventListener("DOMContentLoaded", function () {
       <li class="dropdown"><a class="site-nav-dropdown-toggle" href="${base}education.html" aria-haspopup="true" aria-expanded="false" aria-controls="education-hub-menu">Education Hub <span class="nav-caret" aria-hidden="true">▾</span></a>
         <div class="dropdown-menu education-mega-menu" id="education-hub-menu" aria-label="Education Hub">
           <a href="${base}education.html">Overview</a>
-          <a href="${base}education.html#healthy-kids-world">Healthy Kids World</a>
+          <div class="education-menu-group">
+            <a class="education-menu-heading" href="${base}education.html#healthy-kids-world">Healthy Kids World</a>
+            <a class="education-menu-subitem" href="${base}education.html#hkw-food-preservation">Food Preservation &amp; Safety Control</a>
+            <a class="education-menu-subitem" href="${base}education.html#hkw-oral-healthcare">Oral Healthcare</a>
+            <a class="education-menu-subitem" href="${base}education.html#hkw-detoxification">Internal Detoxification</a>
+            <a class="education-menu-subitem" href="${base}education.html#hkw-nutrition">Nutrition</a>
+            <a class="education-menu-subitem" href="${base}education.html#hkw-fitness">Fitness</a>
+          </div>
           <a href="${base}education.html#human-biology">Human Biology</a>
           <a href="${base}education.html#food-safety">Food Safety</a>
           <a href="${base}education.html#science-learning">Science Learning</a>
