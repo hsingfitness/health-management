@@ -212,3 +212,20 @@ footer a:hover { text-decoration: underline; }
 }
 
 .contact-privacy-note { margin: 7px 0 14px; color: #6b7f8a; font-size: .84rem; line-height: 1.6; }
+
+/* Health Management / Education Hub shared navigation */
+.site-primary-nav .dropdown-menu{width:max-content;min-width:245px;max-width:min(320px,calc(100vw - 32px));padding:8px;border:1px solid #dce9e5;border-radius:14px;box-shadow:0 14px 34px rgba(18,55,48,.12)}
+.site-primary-nav .dropdown-menu a{display:block;padding:11px 14px;border-radius:9px;line-height:1.4;white-space:normal}
+.site-primary-nav .dropdown-menu a::after{display:none}
+.site-primary-nav .dropdown-menu a:hover,.site-primary-nav .dropdown-menu a:focus-visible{background:#edf7f3}
+.site-primary-nav .nav-caret{display:inline-block;margin-left:.35rem;font-size:.78em;transition:transform .18s ease}
+.site-primary-nav .dropdown.is-open>.site-nav-dropdown-toggle .nav-caret{transform:rotate(180deg)}
+.education-feature-section{padding:clamp(42px,6vw,76px) 0;background:linear-gradient(135deg,#f1f8f5,#f6f9ff)}
+.education-feature-section .section-heading{max-width:760px;margin:0 auto 28px;text-align:center}
+.education-feature-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.education-feature-card{display:flex;flex-direction:column;min-height:190px;padding:22px;border:1px solid #dce9e5;border-radius:18px;background:#fff;color:#183f37;box-shadow:0 8px 24px rgba(18,55,48,.05);text-decoration:none}
+.education-feature-card strong{margin:10px 0 6px;font-size:1.05rem}
+.education-feature-card span{color:#52615d;line-height:1.55;font-size:.92rem}
+.education-feature-card:hover{transform:translateY(-3px);box-shadow:0 12px 28px rgba(18,55,48,.1)}
+@media(max-width:1000px){.education-feature-grid{grid-template-columns:repeat(2,minmax(0,1fr))}nav.site-primary-nav .dropdown-menu{display:none;position:static;width:auto;min-width:0;max-width:none;margin:5px 0 8px;padding:6px 8px 6px 16px;border:0;border-left:2px solid #dce9e5;border-radius:0;box-shadow:none;background:#f8fbfa}nav.site-primary-nav .dropdown.is-open>.dropdown-menu{display:block}}
+@media(max-width:560px){.education-feature-grid{grid-template-columns:1fr}.education-feature-card{min-height:0}}
