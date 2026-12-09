@@ -218,8 +218,9 @@ footer a:hover { text-decoration: underline; }
 .site-primary-nav .dropdown-menu a{display:block;padding:11px 14px;border-radius:9px;line-height:1.4;white-space:normal}
 .site-primary-nav .dropdown-menu a::after{display:none}
 .site-primary-nav .dropdown-menu a:hover,.site-primary-nav .dropdown-menu a:focus-visible{background:#edf7f3}
-.site-primary-nav .nav-caret{display:inline-block;margin-left:.35rem;font-size:.78em;transition:transform .18s ease}
-.site-primary-nav .dropdown.is-open>.site-nav-dropdown-toggle .nav-caret{transform:rotate(180deg)}
+.site-primary-nav .nav-caret{display:inline-block;margin-left:.35rem;font-size:.78em;opacity:0;visibility:hidden;transition:opacity .18s ease,visibility .18s ease}
+.site-primary-nav .dropdown:hover>.site-nav-dropdown-toggle .nav-caret,.site-primary-nav .dropdown>.site-nav-dropdown-toggle:focus-visible .nav-caret{opacity:1;visibility:visible}
+@media(max-width:1000px){.site-primary-nav .nav-caret{opacity:1;visibility:visible}}
 .education-feature-section{padding:clamp(42px,6vw,76px) 0;background:linear-gradient(135deg,#f1f8f5,#f6f9ff)}
 .education-feature-section .section-heading{max-width:760px;margin:0 auto 28px;text-align:center}
 .education-feature-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
