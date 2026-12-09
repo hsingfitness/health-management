@@ -8,6 +8,8 @@ document.addEventListener("DOMContentLoaded", function () {
     nav.classList.add("site-primary-nav");nav.setAttribute("aria-label","Primary navigation");
     nav.innerHTML=`<ul>
       <li><a href="${base}index.html">Home</a></li>
+      <li><a href="${base}marketplace.html">Marketplace</a></li>
+      <li><a href="${base}health-services.html">Health Services</a></li>
       <li class="dropdown"><a class="site-nav-dropdown-toggle" href="${base}education.html" aria-haspopup="true" aria-expanded="false" aria-controls="education-hub-menu">Education Hub <span class="nav-caret" aria-hidden="true">▾</span></a>
         <div class="dropdown-menu education-mega-menu" id="education-hub-menu" aria-label="Education Hub">
           <a href="${base}education.html">Overview</a>
@@ -22,8 +24,6 @@ document.addEventListener("DOMContentLoaded", function () {
       <li><a href="${base}contact.html">Contact</a></li>
     </ul>`;
   }
-  const actions=document.querySelector("header .nav-actions");
-  if(actions){const cart=actions.querySelector(".btn-cart");if(cart)cart.remove();}
   const drop=document.querySelector("header nav .dropdown");
   const toggle=drop&&drop.querySelector(":scope > .site-nav-dropdown-toggle");
   const menu=drop&&drop.querySelector(":scope > .education-mega-menu");
