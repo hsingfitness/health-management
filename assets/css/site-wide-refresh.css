@@ -229,3 +229,23 @@ footer a:hover { text-decoration: underline; }
 .education-feature-card:hover{transform:translateY(-3px);box-shadow:0 12px 28px rgba(18,55,48,.1)}
 @media(max-width:1000px){.education-feature-grid{grid-template-columns:repeat(2,minmax(0,1fr))}nav.site-primary-nav .dropdown-menu{display:none;position:static;width:auto;min-width:0;max-width:none;margin:5px 0 8px;padding:6px 8px 6px 16px;border:0;border-left:2px solid #dce9e5;border-radius:0;box-shadow:none;background:#f8fbfa}nav.site-primary-nav .dropdown.is-open>.dropdown-menu{display:block}}
 @media(max-width:560px){.education-feature-grid{grid-template-columns:1fr}.education-feature-card{min-height:0}}
+
+/* Health Management education-first homepage */
+.hm-home-hero{padding:clamp(3.2rem,7vw,6rem) 0;background:linear-gradient(135deg,#eef8f4,#f4f8ff)}
+.hm-home-hero__grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(280px,.9fr);align-items:center;gap:clamp(24px,5vw,60px)}
+.hm-home-hero__copy h1{max-width:720px;margin:.7rem 0 1rem;font-size:clamp(2.5rem,5.5vw,4.6rem);line-height:1.04}
+.hm-home-hero__copy>p:not(.hub-eyebrow){max-width:700px;font-size:1.08rem;line-height:1.75}
+.hm-home-hero__visual img{display:block;width:100%;height:auto;max-height:460px;object-fit:contain}
+.hm-home-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
+.hm-home-formats{padding:clamp(42px,6vw,76px) 0;background:#fff}
+.hm-home-format-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.hm-home-format-grid article{padding:24px;border:1px solid #dce9e5;border-radius:18px;background:#fff}
+.hm-home-format-grid article>span{font-size:1.8rem}.hm-home-format-grid h3{margin:12px 0 8px}.hm-home-format-grid p{line-height:1.65}
+.hm-home-center{text-align:center;margin-top:28px}
+.hm-home-process{padding:clamp(42px,6vw,76px) 0;background:#f7faf9}
+.hm-home-steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;list-style:none;padding:0;margin:24px 0 0}
+.hm-home-steps li{display:flex;flex-direction:column;gap:9px;padding:20px;border:1px solid #dce9e5;border-radius:16px;background:#fff}
+.hm-home-steps strong{color:#087f70}.hm-home-steps span{color:#52615d;font-size:.92rem;line-height:1.6}
+.hm-home-disclaimer{padding:18px 0;background:#edf6f3}.hm-home-disclaimer p{margin:0;text-align:center;font-size:.9rem}
+@media(max-width:900px){.hm-home-hero__grid{grid-template-columns:1fr}.hm-home-hero__visual{max-width:560px;margin:0 auto}.hm-home-steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.hm-home-format-grid{grid-template-columns:1fr}.hm-home-steps{grid-template-columns:1fr}.hm-home-actions a{width:100%;justify-content:center}}
