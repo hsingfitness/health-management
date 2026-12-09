@@ -26,7 +26,6 @@ document.addEventListener("DOMContentLoaded", function () {
           <a href="${base}education.html#science-learning">Science Learning</a>
         </div>
       </li>
-      <li><a href="${base}my-learning.html">My Purchases</a></li>
       <li><a href="${base}about.html">About</a></li>
       <li><a href="${base}contact.html">Contact</a></li>
     </ul>`;
