@@ -21,8 +21,6 @@ document.addEventListener("DOMContentLoaded", function () {
             <a class="education-menu-subitem" href="${base}education.html#hkw-nutrition">Nutrition</a>
             <a class="education-menu-subitem" href="${base}education.html#hkw-fitness">Fitness</a>
           </div>
-          <a href="${base}education.html#human-biology">Human Biology</a>
-          <a href="${base}education.html#food-safety">Food Safety</a>
           <a href="${base}education.html#science-learning">Science Learning</a>
         </div>
       </li>
