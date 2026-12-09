@@ -1,305 +1,49 @@
-/* ===================================
-   health management
-   Main JavaScript
-=================================== */
-
-// Wait until page loads
+/* Health Management — shared site navigation */
 document.addEventListener("DOMContentLoaded", function () {
-    /* --------------------------------
-       Active Navigation Highlight
-    -------------------------------- */
-    const currentPath = window.location.pathname;
-    const currentPage = currentPath.split("/").pop() || "index.html";
-
-    // Replace legacy Education mega-menus with one direct Digital Store link.
-    // This keeps older pages consistent without retaining the learning-platform navigation.
-    document.querySelectorAll("nav li.dropdown").forEach(function (item) {
-        const trigger = item.querySelector(":scope > a[href*='education.html']");
-        const menu = item.querySelector(":scope > .education-mega-menu");
-        if (!trigger || !menu) return;
-
-        const listItem = document.createElement("li");
-        const storeLink = document.createElement("a");
-        storeLink.href = currentPath.includes("/fitness/") || currentPath.includes("/legal/")
-            ? "../education.html"
-            : "education.html";
-        storeLink.textContent = "Digital Store";
-        listItem.appendChild(storeLink);
-        item.replaceWith(listItem);
-    });
-
-    // Give the Education dropdown one clearly named destination for the members' learning area.
-    const educationMegaMenu = document.querySelector("nav .education-mega-menu");
-    if (educationMegaMenu) {
-        if (!educationMegaMenu.querySelector(".education-learning-resources-link")) {
-            const learningResourcesLink = document.createElement("a");
-            learningResourcesLink.className = "education-learning-resources-link";
-            learningResourcesLink.href = currentPath.includes("/fitness/")
-                ? "../education.html"
-                : "education.html";
-            learningResourcesLink.textContent = "Learning Resources";
-            if (currentPage === "education.html") {
-                learningResourcesLink.classList.add("active");
-                learningResourcesLink.setAttribute("aria-current", "page");
-            }
-            educationMegaMenu.insertBefore(learningResourcesLink, educationMegaMenu.firstChild);
-        }
-
-        // Reuse an existing Healthy Kids World link or create it once.
-        let kidsWorldLink = educationMegaMenu.querySelector(".education-kids-world-link") ||
-            educationMegaMenu.querySelector('a[href$="healthy-kids-world.html"]');
-        if (!kidsWorldLink) {
-            kidsWorldLink = document.createElement("a");
-            kidsWorldLink.href = currentPath.includes("/fitness/")
-                ? "../healthy-kids-world.html"
-                : "healthy-kids-world.html";
-            kidsWorldLink.textContent = "Healthy Kids World";
-            educationMegaMenu.appendChild(kidsWorldLink);
-        }
-        kidsWorldLink.classList.add("education-kids-world-link");
-        if (currentPage === "healthy-kids-world.html") {
-            kidsWorldLink.classList.add("active");
-            kidsWorldLink.setAttribute("aria-current", "page");
-        }
-
-        // Nest the five health-learning subjects under Healthy Kids World.
-        const kidsWorldLinkItem = educationMegaMenu.querySelector(".education-kids-world-link");
-        if (kidsWorldLinkItem && !kidsWorldLinkItem.parentElement.classList.contains("education-menu-category")) {
-            const category = document.createElement("div");
-            category.className = "education-menu-category education-kids-world-category";
-            const trigger = document.createElement("a");
-            trigger.href = "#";
-            trigger.textContent = "Healthy Kids World";
-            trigger.setAttribute("aria-haspopup", "true");
-            const submenu = document.createElement("div");
-            submenu.className = "education-submenu";
-            submenu.id = "healthy-kids-world-submenu";
-            const overviewLink = document.createElement("a");
-            overviewLink.href = currentPath.includes("/fitness/") ? "../healthy-kids-world.html" : "healthy-kids-world.html";
-            overviewLink.textContent = "Overview";
-            submenu.appendChild(overviewLink);
-            const subjects = [
-                ["Food Preservation & Safety Control", "healthy-kids-world-food-safety.html"],
-                ["Oral Healthcare", "healthy-kids-world-oral-healthcare.html"],
-                ["Body Systems", "healthy-kids-world-internal-detoxification.html"],
-                ["Fitness", "healthy-kids-world-fitness.html"],
-                ["Nutrition", "healthy-kids-world-nutrition.html"]
-            ];
-            subjects.forEach(([label, page]) => {
-                const link = document.createElement("a");
-                link.href = (currentPath.includes("/fitness/") ? "../" : "") + page;
-                link.textContent = label;
-                submenu.appendChild(link);
-            });
-            category.appendChild(trigger);
-            category.appendChild(submenu);
-            kidsWorldLinkItem.replaceWith(category);
-        }
-
-        // Remove the former top-level Education subject links; they now live under Healthy Kids World.
-        educationMegaMenu.querySelectorAll('a[href^="education.html#"]').forEach(function (link) {
-            link.remove();
-        });
-        const legacyFitness = educationMegaMenu.querySelector(".education-submenu-category");
-        if (legacyFitness) legacyFitness.remove();
-    }
-
-    const navLinks = document.querySelectorAll("nav a");
-
-    navLinks.forEach(function (link) {
-        const href = link.getAttribute("href");
-
-        if (!href || href === "#") {
-            return;
-        }
-
-        const linkPage = href.split("/").pop();
-
-        if (linkPage === currentPage) {
-            link.classList.add("active");
-            link.setAttribute("aria-current", "page");
-        }
-    });
-
-    if (["strength.html", "control.html", "power.html"].includes(currentPage)) {
-        const fitnessLink = document.querySelector(".dropdown > a");
-
-        if (fitnessLink) {
-            fitnessLink.classList.add("active");
-        }
-    }
-
-    /* --------------------------------
-       Education dropdown and Fitness flyout
-       Education opens the five direct subjects; Fitness opens a right-side submenu.
-    -------------------------------- */
-    const educationDropdown = document.querySelector("nav .dropdown");
-    const educationToggle = educationDropdown && educationDropdown.querySelector(":scope > a");
-    const educationMenu = educationDropdown && educationDropdown.querySelector(":scope > .education-mega-menu");
-
-    if (educationDropdown && educationToggle && educationMenu) {
-        educationMenu.id = educationMenu.id || "education-subject-menu";
-        educationToggle.setAttribute("role", "button");
-        educationToggle.setAttribute("aria-haspopup", "true");
-        educationToggle.setAttribute("aria-controls", educationMenu.id);
-        educationToggle.setAttribute("aria-expanded", "false");
-
-        const activateOnSpace = function (element) {
-            element.addEventListener("keydown", function (event) {
-                if (event.key === " ") {
-                    event.preventDefault();
-                    element.click();
-                }
-            });
-        };
-
-        activateOnSpace(educationToggle);
-
-        const closeFitnessFlyout = function () {
-            educationMenu.querySelectorAll(".education-menu-category.is-open, .education-submenu-category.is-open").forEach(function (item) {
-                item.classList.remove("is-open");
-                const trigger = item.querySelector(":scope > a");
-                if (trigger) trigger.setAttribute("aria-expanded", "false");
-            });
-        };
-
-        educationToggle.addEventListener("click", function (event) {
-            event.preventDefault();
-            const isOpen = educationDropdown.classList.toggle("is-open");
-            educationToggle.setAttribute("aria-expanded", String(isOpen));
-            if (!isOpen) closeFitnessFlyout();
-        });
-
-        educationMenu.querySelectorAll(".education-menu-category > a, .education-submenu-category > a").forEach(function (trigger, index) {
-            trigger.setAttribute("role", "button");
-            trigger.setAttribute("aria-haspopup", "true");
-            if (!trigger.nextElementSibling.id) {
-                trigger.nextElementSibling.id = "education-submenu-options-" + (index + 1);
-            }
-            trigger.setAttribute("aria-controls", trigger.nextElementSibling.id);
-            trigger.setAttribute("aria-expanded", "false");
-            activateOnSpace(trigger);
-            trigger.addEventListener("click", function (event) {
-                event.preventDefault();
-                const item = trigger.parentElement;
-                const willOpen = !item.classList.contains("is-open");
-                closeFitnessFlyout();
-                if (willOpen) {
-                    item.classList.add("is-open");
-                    trigger.setAttribute("aria-expanded", "true");
-                }
-            });
-        });
-
-        document.addEventListener("click", function (event) {
-            if (!educationDropdown.contains(event.target)) {
-                educationDropdown.classList.remove("is-open");
-                educationToggle.setAttribute("aria-expanded", "false");
-                closeFitnessFlyout();
-            }
-        });
-
-        document.addEventListener("keydown", function (event) {
-            if (event.key === "Escape" && educationDropdown.classList.contains("is-open")) {
-                educationDropdown.classList.remove("is-open");
-                educationToggle.setAttribute("aria-expanded", "false");
-                closeFitnessFlyout();
-                educationToggle.focus();
-            }
-        });
-    }
-
-    /* --------------------------------
-       Smooth Scrolling
-    -------------------------------- */
-    const scrollLinks = document.querySelectorAll('a[href^="#"]');
-
-    scrollLinks.forEach(function (link) {
-        link.addEventListener("click", function (event) {
-            const targetSelector = this.getAttribute("href");
-
-            if (!targetSelector || targetSelector === "#") {
-                return;
-            }
-
-            const target = document.querySelector(targetSelector);
-
-            if (target) {
-                event.preventDefault();
-                const reduceMotion = window.matchMedia &&
-                    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-                target.scrollIntoView({
-                    behavior: reduceMotion ? "auto" : "smooth"
-                });
-            }
-        });
-    });
-
-    /* --------------------------------
-       Fade-in Animation
-    -------------------------------- */
-    const sections = document.querySelectorAll("section");
-
-    if ("IntersectionObserver" in window) {
-        const observer = new IntersectionObserver(
-            function (entries) {
-                entries.forEach(function (entry) {
-                    if (entry.isIntersecting) {
-                        entry.target.classList.add("show");
-                    }
-                });
-            },
-            {
-                threshold: 0.15
-            }
-        );
-
-        sections.forEach(function (section) {
-            observer.observe(section);
-        });
-    }
-
-    /* --------------------------------
-       Mobile Nav Toggle
-    -------------------------------- */
-    const navToggle = document.querySelector(".nav-toggle");
-    const mainNav = document.querySelector("header nav");
-
-    if (navToggle && mainNav) {
-        // Connect the menu button to the navigation landmark for assistive technology.
-        mainNav.id = mainNav.id || "primary-navigation";
-        navToggle.setAttribute("aria-controls", mainNav.id);
-
-        navToggle.addEventListener("click", function () {
-            const isOpen = mainNav.classList.toggle("nav-open");
-            navToggle.setAttribute("aria-expanded", String(isOpen));
-        });
-
-        mainNav.querySelectorAll("a").forEach(function (link) {
-            link.addEventListener("click", function () {
-                // Keep the mobile navigation open while the user moves through menu levels.
-                if (link.matches("nav .dropdown > a") ||
-                    (link.parentElement && (link.parentElement.classList.contains("education-menu-category") || link.parentElement.classList.contains("education-submenu-category")))) {
-                    return;
-                }
-                mainNav.classList.remove("nav-open");
-                navToggle.setAttribute("aria-expanded", "false");
-            });
-        });
-
-        document.addEventListener("click", function (event) {
-            if (!mainNav.classList.contains("nav-open")) return;
-            if (mainNav.contains(event.target) || navToggle.contains(event.target)) return;
-            mainNav.classList.remove("nav-open");
-            navToggle.setAttribute("aria-expanded", "false");
-        });
-
-        document.addEventListener("keydown", function (event) {
-            if (event.key !== "Escape" || !mainNav.classList.contains("nav-open")) return;
-            mainNav.classList.remove("nav-open");
-            navToggle.setAttribute("aria-expanded", "false");
-            navToggle.focus();
-        });
-    }
-
+  const path=window.location.pathname, page=path.split("/").pop()||"index.html", base=/\/fitness\//.test(path)?"../":"";
+  const brand=document.querySelector("header .brand-name");
+  if(brand){brand.textContent="Health Management";brand.removeAttribute("data-i18n");}
+  const nav=document.querySelector("header nav");
+  if(nav){
+    nav.classList.add("site-primary-nav");nav.setAttribute("aria-label","Primary navigation");
+    nav.innerHTML=`<ul>
+      <li><a href="${base}index.html">Home</a></li>
+      <li class="dropdown"><a class="site-nav-dropdown-toggle" href="${base}education.html" aria-haspopup="true" aria-expanded="false" aria-controls="education-hub-menu">Education Hub <span class="nav-caret" aria-hidden="true">▾</span></a>
+        <div class="dropdown-menu education-mega-menu" id="education-hub-menu" aria-label="Education Hub">
+          <a href="${base}education.html">Overview</a>
+          <a href="${base}education.html#healthy-kids-world">Healthy Kids World</a>
+          <a href="${base}education.html#human-biology">Human Biology</a>
+          <a href="${base}education.html#food-safety">Food Safety</a>
+          <a href="${base}education.html#science-learning">Science Learning</a>
+        </div>
+      </li>
+      <li><a href="${base}my-learning.html">My Purchases</a></li>
+      <li><a href="${base}about.html">About</a></li>
+      <li><a href="${base}contact.html">Contact</a></li>
+    </ul>`;
+  }
+  const actions=document.querySelector("header .nav-actions");
+  if(actions){const cart=actions.querySelector(".btn-cart");if(cart)cart.remove();}
+  const drop=document.querySelector("header nav .dropdown");
+  const toggle=drop&&drop.querySelector(":scope > .site-nav-dropdown-toggle");
+  const menu=drop&&drop.querySelector(":scope > .education-mega-menu");
+  function closeDrop(){if(!drop||!toggle)return;drop.classList.remove("is-open");toggle.setAttribute("aria-expanded","false");}
+  if(drop&&toggle&&menu){
+    toggle.addEventListener("click",e=>{e.preventDefault();const open=drop.classList.toggle("is-open");toggle.setAttribute("aria-expanded",String(open));});
+    document.addEventListener("click",e=>{if(!drop.contains(e.target))closeDrop();});
+    document.addEventListener("keydown",e=>{if(e.key==="Escape"&&drop.classList.contains("is-open")){closeDrop();toggle.focus();}});
+  }
+  if(nav){
+    nav.querySelectorAll("a").forEach(a=>{const href=(a.getAttribute("href")||"").split("#")[0],linkPage=href.split("/").pop();if(linkPage===page){a.classList.add("active");a.setAttribute("aria-current","page");}});
+    if(page==="education.html"||page.indexOf("healthy-kids-world")===0){if(toggle)toggle.classList.add("active");}
+  }
+  document.querySelectorAll('a[href^="#"]').forEach(a=>a.addEventListener("click",e=>{const selector=a.getAttribute("href"),target=selector&&selector!=="#"&&document.querySelector(selector);if(!target)return;e.preventDefault();const reduced=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;target.scrollIntoView({behavior:reduced?"auto":"smooth"});}));
+  if("IntersectionObserver"in window){const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting)entry.target.classList.add("show");}),{threshold:.15});document.querySelectorAll("main section").forEach(section=>observer.observe(section));}
+  const navToggle=document.querySelector(".nav-toggle");
+  if(navToggle&&nav){nav.id=nav.id||"primary-navigation";navToggle.setAttribute("aria-controls",nav.id);
+    navToggle.addEventListener("click",()=>{const open=nav.classList.toggle("nav-open");navToggle.setAttribute("aria-expanded",String(open));});
+    nav.querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>{if(a.matches(".site-nav-dropdown-toggle"))return;nav.classList.remove("nav-open");navToggle.setAttribute("aria-expanded","false");closeDrop();}));
+    document.addEventListener("click",e=>{if(!nav.classList.contains("nav-open")||nav.contains(e.target)||navToggle.contains(e.target))return;nav.classList.remove("nav-open");navToggle.setAttribute("aria-expanded","false");closeDrop();});
+    document.addEventListener("keydown",e=>{if(e.key!=="Escape"||!nav.classList.contains("nav-open"))return;nav.classList.remove("nav-open");navToggle.setAttribute("aria-expanded","false");closeDrop();navToggle.focus();});
+  }
 });
