@@ -1717,5 +1717,4 @@ window.I18N = {
         "about.method2Body": "정보를 명확한 설명, 시각 자료 및 다양한 대상에 적합한 학습 형식으로 구성합니다.",
         "about.boundariesTitle": "서비스 범위 안내",
         "about.boundariesBody": "웹사이트는 일반적인 건강 및 교육 정보를 제공하며 의료 상담, 진단 또는 치료를 대체하지 않습니다.",
-    }
 };
