@@ -1680,7 +1680,7 @@ window.I18N = {
         "education.foundation.eyebrow": "학습 방법",
         "education.foundation.title": "서로 연결된 건강 프레임워크",
         "education.foundation.body": "과학을 배우고, 작동 원리를 이해하며, 실질적인 관리 방법을 적용하고, 결과를 검토합니다. 인체 생물학과 수면·회복은 여섯 학습 영역 전반에 통합됩니다.",
-    }
+    },
         // About page
         "about.eyebrow": "Health Management 소개",
         "about.heroTitle": "Health Management 소개",
@@ -1717,5 +1717,5 @@ window.I18N = {
         "about.method2Body": "정보를 명확한 설명, 시각 자료 및 다양한 대상에 적합한 학습 형식으로 구성합니다.",
         "about.boundariesTitle": "서비스 범위 안내",
         "about.boundariesBody": "웹사이트는 일반적인 건강 및 교육 정보를 제공하며 의료 상담, 진단 또는 치료를 대체하지 않습니다.",
-
+    }
 };
