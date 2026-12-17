@@ -28,7 +28,7 @@ The backend uses Supabase for account authentication and other website functions
 The current health assessment endpoint is `POST /api/reports/generate`. It requires the current explicit consent version and relays the payload to the authenticated super-admin WebSocket at `/api/reports/local-receiver`.
 
 - If the operator dashboard is offline, the API returns an error; it does not save the submission for later.
-- The API holds the pending acknowledgement in memory, with a 60-second timeout.
+- The API holds the pending acknowledgement in memory, with a 120-second timeout (`PENDING_ACK_TIMEOUT_SECONDS = 120`).
 - The admin browser encrypts the health submission and starts a local file download.
 - The browser acknowledgement confirms the encryption/download initiation flow, not that the operating system has definitely saved the file. The owner must verify the file exists.
 - The report-history endpoint returns HTTP 410; the website does not provide stored health-report history.
