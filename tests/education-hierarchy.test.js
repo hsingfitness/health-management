@@ -6,9 +6,11 @@ const path = require("node:path");
 test("Education route is a simple public digital product store", () => {
   const root = path.join(__dirname, "..");
   const html = fs.readFileSync(path.join(root, "education.html"), "utf8");
-  assert.match(html, /PDF Products/);
-  assert.match(html, /Video Products/);
-  assert.match(html, /About Healthy Kids World/);
+  assert.match(html, /PDF Books &amp; Learning Resources/);
+  assert.match(html, /Educational Videos/);
+  assert.match(html, /About the Education Hub/);
+  assert.match(html, /id="healthy-kids-world"/);
+  assert.match(html, /id="hkw-food-preservation"/);
   assert.match(html, /healthy-kids-store\.js/);
   assert.doesNotMatch(html, /education-access\.js|membership|quiz|learning progress|teacher lesson/i);
 });
