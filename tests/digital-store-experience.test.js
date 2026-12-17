@@ -24,7 +24,7 @@ test("digital store uses dedicated PDF cover and video thumbnail artwork", () =>
 test("product descriptions and AUD prices are rendered safely and consistently", () => {
   const script = read("js/healthy-kids-store.js");
   assert.match(script, /Intl\.NumberFormat\("en-AU",\s*\{\s*style:\s*"currency",\s*currency:\s*"AUD"\s*\}\)/);
-  assert.match(script, /description\.textContent = product\.description/);
+  assert.match(script, /description\.textContent\s*=\s*product\.description/);
   assert.match(script, /Number\.isFinite\(amount\)/);
   assert.doesNotMatch(script, /description\.innerHTML\s*=/);
   assert.match(script, /Secure checkout/);
