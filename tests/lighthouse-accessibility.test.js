@@ -22,20 +22,12 @@ test("cart drawer uses a valid dialog container", () => {
     assert.doesNotMatch(cart, /createElement\("aside"\)[\s\S]{0,180}setAttribute\("role", "dialog"\)/);
 });
 
-test("homepage hero feature headings follow the page heading hierarchy", () => {
+test("homepage hero and system diagram use a clear semantic heading hierarchy", () => {
     const html = read("index.html");
-    const css = read("assets/css/style.css");
-    const refreshCss = read("assets/css/home-visual-refresh.css");
-    const start = html.indexOf('<div class="hero-features">');
-    const end = html.indexOf("<!-- Right -->", start);
-    const features = html.slice(start, end);
-    assert.equal((features.match(/<h2\b/g) || []).length, 3);
-    assert.doesNotMatch(features, /<h4\b/);
-    assert.match(css, /\.feature h2\s*\{/);
-    assert.match(css, /\.feature h2,\s*\.feature p\s*\{/);
-    assert.match(refreshCss, /\.hero-features \.feature h2\s*\{/);
-    assert.match(refreshCss, /@media \(max-width: 480px\)[\s\S]*?\.hero-features \.feature h2\s*\{\s*font-size:\s*\.68rem;/);
-    assert.doesNotMatch(refreshCss, /\.hero-features \.feature h4/);
+    assert.equal((html.match(/<h1\b/g) || []).length, 1, "homepage should have one primary heading");
+    assert.match(html, /<section id="hero" class="health-hero">[\s\S]*?<h1>Same food\. Different effects\.<\/h1>/);
+    assert.match(html, /<h2 id="system-flow-heading">AI-Powered Health Monitoring and Analysis System<\/h2>/);
+    assert.match(html, /<section id="journey">[\s\S]*?<h2>Choose Your Health Journey<\/h2>/);
 });
 
 test("Health Services status text meets WCAG AA normal-text contrast", () => {
