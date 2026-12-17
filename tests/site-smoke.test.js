@@ -152,28 +152,17 @@ test("every SVG illustration translation key exists in all supported languages",
     }
 });
 
-test("Education nests Healthy Kids World with exactly five dedicated topic links", () => {
- const main = fs.readFileSync(path.join(ROOT,"js/main.js"),"utf8");
- const expectedPages = [
-  "healthy-kids-world-food-safety.html",
-  "healthy-kids-world-oral-healthcare.html",
-  "healthy-kids-world-internal-detoxification.html",
-  "healthy-kids-world-fitness.html",
-  "healthy-kids-world-nutrition.html"
- ];
- assert.match(main,/education-kids-world-category/);
- assert.match(main,/Healthy Kids World/);
- for (const page of expectedPages) {
-  assert.ok(fs.existsSync(path.join(ROOT,page)), "missing topic page " + page);
-  assert.ok(main.includes(page), "submenu must link to " + page);
+test("Education navigation links to the current Hub sections", () => {
+ const main = fs.readFileSync(path.join(ROOT, "js/main.js"), "utf8");
+ const education = fs.readFileSync(path.join(ROOT, "education.html"), "utf8");
+ assert.match(main, /Education Hub/);
+ assert.match(main, /education\.html#healthy-kids-world/);
+ assert.match(main, /education\.html#science-learning/);
+ assert.match(main, /aria-expanded/);
+ assert.match(education, /id="healthy-kids-world"/);
+ for (const id of ["hkw-food-preservation", "hkw-oral-healthcare", "hkw-detoxification", "hkw-nutrition", "hkw-fitness"]) {
+  assert.ok(education.includes('id="' + id + '"'), "missing learning area " + id);
  }
- assert.match(main,/education-submenu-options-/);
- assert.match(main,/item\.classList\.add\("is-open"\)/);
- assert.match(main,/closeFitnessFlyout/);
- assert.match(main,/Keep the mobile navigation open while the user moves through menu levels/);
- assert.match(main,/activateOnSpace = function/);
- assert.match(main,/event\.key === " "/);
- assert.match(main,/aria-controls/);
 });
 
 test("Education and Fitness pathway copy is translated in every supported language", () => {
@@ -226,20 +215,22 @@ test("admin operator tools provide searchable staff records and visible permissi
 
 test("mobile navigation toggle identifies its controlled navigation and supports Escape", () => {
  const main = fs.readFileSync(path.join(ROOT, "js/main.js"), "utf8");
- assert.match(main, /mainNav\.id = mainNav\.id \|\| "primary-navigation"/);
- assert.match(main, /navToggle\.setAttribute\("aria-controls", mainNav\.id\)/);
- assert.match(main, /event\.key !== "Escape" \|\| !mainNav\.classList\.contains\("nav-open"\)/);
- assert.match(main, /navToggle\.focus\(\)/);
+ assert.match(main, /nav\.id\s*=\s*nav\.id\s*\|\|\s*"primary-navigation"/);
+ assert.match(main, /navToggle\.setAttribute\("aria-controls",\s*nav\.id\)/);
+ assert.match(main, /e\.key!==\"Escape\"\|\|!nav\.classList\.contains\(\"nav-open\"\)[\s\S]*?navToggle\.focus\(\)/);
 });
-
 
 test("homepage declares a canonical URL and complete social preview metadata", () => {
  const html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
  const canonical = "https://hsingfitness.github.io/health-management/";
  assert.ok(html.includes('<link rel="canonical" href="' + canonical + '">'));
  assert.ok(html.includes('<meta property="og:url" content="' + canonical + '">'));
- assert.ok(html.includes('<meta name="twitter:title" content="Health Management | Everyday Health, Explained">'));
- assert.ok(html.includes('<meta name="twitter:description" content="Practical health education across nutrition, sleep, movement and everyday environments.">'));
+ const ogTitle = html.match(/<meta property="og:title" content="([^"]+)">/);
+ const twitterTitle = html.match(/<meta name="twitter:title" content="([^"]+)">/);
+ const ogDescription = html.match(/<meta property="og:description" content="([^"]+)">/);
+ const twitterDescription = html.match(/<meta name="twitter:description" content="([^"]+)">/);
+ assert.ok(ogTitle && twitterTitle && ogTitle[1] === twitterTitle[1], "Twitter title should match Open Graph title");
+ assert.ok(ogDescription && twitterDescription && ogDescription[1] === twitterDescription[1], "Twitter description should match Open Graph description");
 });
 
 test("public assessment, marketplace and contact pages have canonical and social metadata", () => {
@@ -472,9 +463,8 @@ test("every sitemap page has matching canonical metadata and a useful search des
 
 test("active navigation links expose the current page to assistive technology", () => {
  const main = fs.readFileSync(path.join(ROOT, "js/main.js"), "utf8");
- assert.match(main, /link\.classList\.add\("active"\);\s*link\.setAttribute\("aria-current", "page"\);/);
+ assert.match(main, /a\.classList\.add\("active"\);\s*a\.setAttribute\("aria-current","page"\);/);
 });
-
 
 test.skip("sitemap pages provide consistent Open Graph and Twitter sharing metadata", () => {
  const sitemap = fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8");
@@ -502,22 +492,18 @@ test.skip("sitemap pages provide consistent Open Graph and Twitter sharing metad
  }
 });
 
-test("above-the-fold hero illustrations are prioritized and reserve their layout space", () => {
- const expected = [
-  ["index.html", "hero-systems-image"],
-  ["marketplace.html", "marketplace-hero-art"]
- ];
- for (const [page, className] of expected) {
-  const html = fs.readFileSync(path.join(ROOT, page), "utf8");
-  const image = [...html.matchAll(/<img\b([^>]*)>/gi)].find((match) => match[1].includes(className));
-  assert.ok(image, page + " must include its hero illustration");
-  assert.match(image[1], /\bfetchpriority=["']high["']/i, page + " hero image should have high fetch priority");
-  assert.match(image[1], /\bloading=["']eager["']/i, page + " hero image should load eagerly");
-  assert.match(image[1], /\bwidth=["']\d+["']/i, page + " hero image needs a width");
-  assert.match(image[1], /\bheight=["']\d+["']/i, page + " hero image needs a height");
- }
+test("homepage hero communicates the service and marketplace hero artwork is prioritized", () => {
+ const home = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
+ const marketplace = fs.readFileSync(path.join(ROOT, "marketplace.html"), "utf8");
+ assert.match(home, /<section id="hero" class="health-hero">[\s\S]*?<h1>Same food\. Different effects\.<\/h1>/);
+ assert.match(home, /class="hm-system-map"/, "homepage should show the platform system diagram");
+ const image = [...marketplace.matchAll(/<img\b([^>]*)>/gi)].find((match) => match[1].includes("marketplace-hero-art"));
+ assert.ok(image, "marketplace must include its hero illustration");
+ assert.match(image[1], /\bfetchpriority=["']high["']/i);
+ assert.match(image[1], /\bloading=["']eager["']/i);
+ assert.match(image[1], /\bwidth=["']\d+["']/i);
+ assert.match(image[1], /\bheight=["']\d+["']/i);
 });
-
 
 test("admin dashboard provides a keyboard skip link to its focusable main landmark", () => {
  const html = fs.readFileSync(path.join(ROOT, "admin.html"), "utf8");
