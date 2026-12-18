@@ -1,11 +1,13 @@
 # Backup and recovery readiness audit
 
 **Audit date:** 2026-12-19  
-**Scope:** Read-only review of the Supabase off-site backup workflow and its recovery readiness. This document does not enable backups, access production secrets, resume Supabase, restore data, or change customer data or website content.
+**Scope:** Review of the Supabase off-site backup workflow and its recovery readiness. No customer data, website content, or production database records have been modified.
 
 ## Executive result
 
-**Status: NOT READY FOR PRODUCTION RECOVERY.** The repository contains an encrypted backup workflow, but the scheduled job is disabled by a repository-variable gate and no successful backup or isolated restore test has been verified. Treat the system as having no proven recoverable off-site backup until the checks below are completed.
+**Status: NOT YET RECOVERABLE.** The repository contains an encrypted backup workflow, but the scheduled job is disabled by a repository-variable gate and no successful backup or isolated restore test has been verified. Treat the system as having no proven recoverable off-site backup until the checks below are completed.
+
+During this follow-up, a restore/resume request was submitted for the existing Supabase project because it was INACTIVE. Supabase accepted the request, but the latest status remained **COMING_UP**. Database inspection and backup execution must wait until the project reports ACTIVE_HEALTHY.
 
 ## What the current workflow does
 
@@ -31,15 +33,14 @@ The workflow is designed to include database content and Storage object files. T
 - **Remote upload verification is limited:** the workflow uploads the archive and checksum but does not subsequently download the remote object and verify its checksum.
 - **Database and Storage are not captured atomically:** database dump and Storage object copying happen sequentially. Concurrent changes during the run could produce a point-in-time mismatch between metadata and object files.
 - **Restore prerequisites are not documented as an executable runbook:** target PostgreSQL/Supabase compatibility, extensions, roles/privileges, Storage bucket recreation, object reconciliation, and post-restore application checks need a tested procedure.
-- **Project availability blocks verification:** the Supabase project was previously reported as INACTIVE, preventing live backup and restore validation.
+- **Project is still starting:** the Supabase restore request was accepted, but the latest status was COMING_UP. No database operations have been attempted while it is not ready.
 
 ## Safe completion checklist
 
 ### A. Before enabling scheduled backups
 
-- [ ] Owner confirms the correct Supabase project and B2 bucket.
-- [ ] Supabase project is active and database connectivity is verified.
-- [ ] Required GitHub secrets/variables are present and reviewed without exposing their values.
+- [ ] Supabase project reports ACTIVE_HEALTHY and database connectivity is verified.
+- [ ] Required GitHub secrets/variables are present (check names/presence only; never expose values).
 - [ ] The age public recipient is confirmed to match a separately secured offline private identity.
 - [ ] B2 bucket is private; credentials are least-privilege and restricted to the intended bucket/prefix.
 - [ ] B2 lifecycle/retention and deletion protection are configured and documented.
@@ -60,7 +61,6 @@ The workflow is designed to include database content and Storage object files. T
 
 ## Recommended operational targets
 
-Agree these with the owner before implementation:
 - Backup frequency: every 6 hours (the workflow's current schedule).
 - Initial retention proposal: daily copies for 30 days and monthly copies for 12 months, subject to cost and privacy review.
 - Recovery point objective (RPO): at most 6 hours only after successful scheduled runs are proven.
@@ -68,6 +68,6 @@ Agree these with the owner before implementation:
 
 These are proposals, not current guarantees.
 
-## Explicit safety boundary
+## Safety boundary
 
-Do not enable `BACKUP_ENABLED`, change secrets, resume or modify the Supabase project, create paid infrastructure, delete or overwrite backups, or restore to production without explicit owner approval. The next safe step is a non-production end-to-end backup-and-restore drill using test data and a separately controlled recovery target.
+The existing project has been requested to resume, but no production data was changed. Do not enable scheduled backups until the project is healthy and the existing secrets, destination bucket, encryption key ownership, and retention settings are verified. Never restore over production. The next step is a non-production end-to-end backup-and-restore drill using test data and a separately controlled recovery target.
