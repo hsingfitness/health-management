@@ -136,6 +136,6 @@ Do not publish an RPO or RTO as a guarantee until repeated end-to-end drills dem
 
 ## 8. Important exclusions and limitations
 
-The current backup workflow archives the PostgreSQL database and Storage objects. It does not, by itself, prove recovery of every Supabase platform setting, Edge Function source, function secret, external service credential, DNS setting, Stripe configuration, or GitHub secret. Inventory and back up those items separately using their respective secure management systems.
+The current backup workflow archives the PostgreSQL database and Storage objects. The PR-branch version also downloads the uploaded encrypted archive and checksum sidecar from B2 and verifies the downloaded archive's SHA-256 checksum before reporting success. This is remote-transfer integrity verification; it does not prove that the archive can be decrypted or restored.
 
-The workflow currently uploads the encrypted archive and checksum but does not download the remote object to verify it after upload. It also does not perform a restore test. Those gaps remain open until the workflow and a disposable recovery drill demonstrate otherwise.
+The workflow does not, by itself, prove recovery of every Supabase platform setting, Edge Function source, function secret, external service credential, DNS setting, Stripe configuration, or GitHub secret. Inventory and back up those items separately using their respective secure management systems. No successful end-to-end backup or isolated restore drill has yet been demonstrated.
