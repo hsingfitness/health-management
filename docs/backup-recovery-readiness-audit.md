@@ -43,6 +43,7 @@ A step-by-step isolated recovery procedure is documented in [`docs/backup-restor
 - **RLS policy review required:** Supabase's security advisor reports 13 tables with RLS enabled but no policies. A direct read-only inventory of `pg_policies` returned no policies. This may intentionally block direct client access if the application uses a trusted backend/service role, but that access model must be checked before any policy is added or removed.
 - **Storage metadata:** the project currently has one private bucket, `hkw-private`; the read-only object count is zero. This is only a current metadata snapshot, not a historical backup guarantee.
 - **Schema inventory:** eight migrations are recorded. The project is healthy and PostgreSQL 17.6 is available, but no database dump or restore drill has yet been performed.
+- **Supabase platform inventory:** the current Edge Functions listing is empty (no deployed Edge Functions were returned). The current Supabase issue scan is complete; it reports 13 informational RLS-enabled/no-policy findings and no warning-or-critical findings. These RLS findings remain an access-model verification item; no policies were changed.
 
 ## Safe completion checklist
 
