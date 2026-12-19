@@ -91,13 +91,13 @@ A plain PostgreSQL restore is a database-level test. It does not by itself prove
 
 First recreate or confirm the Storage buckets in the isolated recovery project. Preserve each bucket's intended public/private setting and policies. The database archive includes Storage metadata; the archive's `storage/` directory contains the downloaded object files.
 
-The Supabase CLI supports recursive Storage copy. The following is the command shape for a recovery upload; validate it against the installed CLI version and a disposable test bucket before using it:
+The Supabase CLI supports recursive Storage copy. CLI v3 targets the local stack by default, so specify the recovery project explicitly with `--remote=<recovery-project-ref>`. Because this command writes objects to a hosted project, include `--yes` for unattended execution. The following is the command shape for a recovery upload; validate it against the installed CLI version and a disposable test bucket before using it:
 
 ```bash
 supabase storage cp \
   "./storage/<bucket>/" \
   "ss:///<bucket>" \
-  --recursive --experimental \
+  --recursive --experimental --yes \
   --remote="<recovery-project-ref>"
 ```
 
