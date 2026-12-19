@@ -14,9 +14,10 @@ test("main site navigation points to one simple Digital Store", () => {
 
 test("the Education route contains only PDF, video and basic About sections", () => {
   const html = fs.readFileSync(path.join(root, "education.html"), "utf8");
-  assert.match(html, /PDF Products/);
-  assert.match(html, /Video Products/);
-  assert.match(html, /About Healthy Kids World/);
+  assert.match(html, /PDF Books &amp; Learning Resources/);
+  assert.match(html, /Educational Videos/);
+  assert.match(html, /About the Education Hub/);
+  assert.match(html, /id="healthy-kids-world"/);
   assert.match(html, /js\/healthy-kids-store\.js/);
   assert.doesNotMatch(html, /quiz|learning progress|teacher lesson|membership|student account/i);
 });
@@ -45,7 +46,7 @@ test("empty catalogue shows clearly labelled, non-purchasable PDF and video demo
   assert.match(script, /createDemoCard\("pdf"\)/);
   assert.match(script, /createDemoCard\("video"\)/);
   assert.match(script, /Preview only · Not for sale/);
-  assert.match(script, /button\.disabled = true/);
+  assert.match(script, /button\.disabled\s*=\s*true/);
   assert.match(script, /no file is attached and no payment can be made/i);
   assert.match(html, /digital-card--demo/);
 });

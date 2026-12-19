@@ -17,14 +17,14 @@ test("digital store uses dedicated PDF cover and video thumbnail artwork", () =>
   assert.match(script, /hkw-video-thumbnail\.svg/);
   assert.match(script, /assets\/images\/products\//);
   assert.match(script, /cover\.onerror/);
-  assert.match(script, /loading = "lazy"/);
+  assert.match(script, /cover\.loading\s*=\s*"lazy"/);
   assert.match(store, /aspect-ratio:16\/10/);
 });
 
 test("product descriptions and AUD prices are rendered safely and consistently", () => {
   const script = read("js/healthy-kids-store.js");
-  assert.match(script, /Intl\.NumberFormat\("en-AU", \{ style: "currency", currency: "AUD" \}\)/);
-  assert.match(script, /description\.textContent = product\.description/);
+  assert.match(script, /Intl\.NumberFormat\("en-AU",\s*\{\s*style:\s*"currency",\s*currency:\s*"AUD"\s*\}\)/);
+  assert.match(script, /description\.textContent\s*=\s*product\.description/);
   assert.match(script, /Number\.isFinite\(amount\)/);
   assert.doesNotMatch(script, /description\.innerHTML\s*=/);
   assert.match(script, /Secure checkout/);
@@ -35,7 +35,7 @@ test("checkout requires HTTPS and purchase files are accessed through the authen
   const library = read("js/my-learning.js");
   const backend = read("backend/app/routers/digital.py");
   assert.match(store, /create-checkout-session/);
-  assert.match(store, /checkoutUrl\.protocol !== "https:"/);
+  assert.match(store, /checkoutUrl\.protocol\s*!==\s*"https:"/);
   assert.match(library, /Authorization: "Bearer " \+ token/);
   assert.match(library, /\/digital\/assets\//);
   assert.match(backend, /Depends\(get_current_user\)/);
