@@ -22,6 +22,10 @@ File reviewed: `.github/workflows/supabase-offsite-backup.yml`.
 
 The workflow is designed to include database content and Storage object files. The database dump also contains the database-side Storage metadata. The archive is encrypted before upload.
 
+## Recovery procedure
+
+A step-by-step isolated recovery procedure is documented in [`docs/backup-restore-runbook.md`](./backup-restore-runbook.md). It covers encrypted archive download and checksum verification, age decryption, archive inspection, disposable PostgreSQL restore, isolated Storage recovery, application checks, and drill evidence. It is a runbook, not proof that a restore has been executed successfully.
+
 ## Confirmed gaps and risks
 
 - **Scheduling is disabled:** the job-level condition requires `BACKUP_ENABLED=true`. Recent scheduled runs were skipped at this gate.
