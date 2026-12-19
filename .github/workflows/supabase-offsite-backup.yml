@@ -121,7 +121,12 @@ jobs:
             fi
           done < "$work/buckets.tsv"
 
+          expected_storage_objects="$(awk -F'|' '{ total += $2 } END { print total + 0 }' "$work/buckets.tsv")"
           storage_file_count="$(find "$work/storage" -type f | wc -l | tr -d ' ')"
+          if [[ "$storage_file_count" -ne "$expected_storage_objects" ]]; then
+            echo "::error::Storage copy count mismatch: expected $expected_storage_objects objects, copied $storage_file_count files."
+            exit 1
+          fi
           (cd "$work" && find storage -type f -print0 | sort -z | xargs -0 -r sha256sum > storage-files.sha256)
           bucket_manifest="$(cut -d '|' -f1 "$work/buckets.tsv" | jq -R . | jq -s .)"
           cat > "$work/manifest.json" <<EOF
@@ -141,8 +146,8 @@ jobs:
           age --recipient "$BACKUP_AGE_RECIPIENT" \
             --output "$RUNNER_TEMP/hkw-backup.tar.gz.age" \
             "$RUNNER_TEMP/hkw-backup.tar.gz"
-          sha256sum "$RUNNER_TEMP/hkw-backup.tar.gz.age" \
-            > "$RUNNER_TEMP/hkw-backup.tar.gz.age.sha256"
+          (cd "$RUNNER_TEMP" && sha256sum hkw-backup.tar.gz.age \
+            > hkw-backup.tar.gz.age.sha256)
 
       - name: Upload encrypted backup to private Backblaze B2
         env:
@@ -162,4 +167,16 @@ jobs:
           aws s3 cp "$RUNNER_TEMP/hkw-backup.tar.gz.age.sha256" \
             "$prefix/hkw-backup.tar.gz.age.sha256" \
             --endpoint-url "$B2_ENDPOINT" --no-progress
-          echo "Client-side encrypted database + Storage backup uploaded to Backblaze B2 at $prefix"
+
+          # Verify the actual remote objects by downloading them and checking
+          # the checksum from a clean directory before reporting success.
+          verify="$RUNNER_TEMP/remote-verification"
+          mkdir -p "$verify"
+          aws s3 cp "$prefix/hkw-backup.tar.gz.age" \
+            "$verify/hkw-backup.tar.gz.age" \
+            --endpoint-url "$B2_ENDPOINT" --no-progress
+          aws s3 cp "$prefix/hkw-backup.tar.gz.age.sha256" \
+            "$verify/hkw-backup.tar.gz.age.sha256" \
+            --endpoint-url "$B2_ENDPOINT" --no-progress
+          (cd "$verify" && sha256sum -c hkw-backup.tar.gz.age.sha256)
+          echo "Verified encrypted database + Storage backup uploaded to Backblaze B2 at $prefix"
