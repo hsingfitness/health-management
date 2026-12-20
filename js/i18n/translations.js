@@ -538,7 +538,6 @@ window.I18N = {
         "education.foundation.eyebrow": "学习方法",
         "education.foundation.title": "一个相互连接的健康框架",
         "education.foundation.body": "学习科学原理，理解作用机制，应用实际控制方法，并持续评估结果。人体生物学、睡眠与恢复将贯穿这六大学习领域。",
-    },
 
         // About page
         "about.eyebrow": "关于 Health Management",
@@ -576,6 +575,7 @@ window.I18N = {
         "about.method2Body": "我们将信息整理成清晰的解释、视觉材料和适合不同受众的实用学习形式。",
         "about.boundariesTitle": "重要服务范围",
         "about.boundariesBody": "网站内容提供一般健康与教育信息，不能替代医疗咨询、诊断或治疗。",
+    },
 
     ja: {
                         "assessment.keywordPrompt": "キーワードによる安全上の注意（医療リスク評価ではありません）",
@@ -1109,7 +1109,6 @@ window.I18N = {
         "education.foundation.eyebrow": "学習方法",
         "education.foundation.title": "つながりのある健康フレームワーク",
         "education.foundation.body": "科学を学び、仕組みを理解し、実践的な管理方法を適用し、結果を振り返ります。人体生物学と睡眠・回復は、6つの学習領域すべてに組み込まれています。",
-    },
 
         // About page
         "about.eyebrow": "Health Managementについて",
@@ -1147,6 +1146,7 @@ window.I18N = {
         "about.method2Body": "情報をわかりやすい説明、ビジュアル資料、対象者に合わせた学習形式に整理します。",
         "about.boundariesTitle": "サービスの範囲について",
         "about.boundariesBody": "本サイトは一般的な健康・教育情報を提供するもので、医療相談、診断、治療の代わりにはなりません。",
+    },
 
     ko: {
                         "assessment.keywordPrompt": "키워드 안전 안내(의료 위험 평가가 아닙니다)",
@@ -1680,7 +1680,7 @@ window.I18N = {
         "education.foundation.eyebrow": "학습 방법",
         "education.foundation.title": "서로 연결된 건강 프레임워크",
         "education.foundation.body": "과학을 배우고, 작동 원리를 이해하며, 실질적인 관리 방법을 적용하고, 결과를 검토합니다. 인체 생물학과 수면·회복은 여섯 학습 영역 전반에 통합됩니다.",
-    }
+
         // About page
         "about.eyebrow": "Health Management 소개",
         "about.heroTitle": "Health Management 소개",
@@ -1717,5 +1717,5 @@ window.I18N = {
         "about.method2Body": "정보를 명확한 설명, 시각 자료 및 다양한 대상에 적합한 학습 형식으로 구성합니다.",
         "about.boundariesTitle": "서비스 범위 안내",
         "about.boundariesBody": "웹사이트는 일반적인 건강 및 교육 정보를 제공하며 의료 상담, 진단 또는 치료를 대체하지 않습니다.",
-
+    }
 };

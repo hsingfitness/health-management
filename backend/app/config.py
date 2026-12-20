@@ -58,8 +58,13 @@ class Settings:
             problems.append("DATABASE_URL must point to the production PostgreSQL database")
         if len(self.JWT_SECRET) < 32 or self.JWT_SECRET.startswith("dev-secret"):
             problems.append("JWT_SECRET must be a unique random value of at least 32 characters")
-        if not self.FRONTEND_ORIGINS.strip() or self.FRONTEND_ORIGINS.strip() == "*":
-            problems.append("FRONTEND_ORIGINS must list the exact trusted frontend origin(s), not '*'")
+        configured_origins = [
+            origin.strip()
+            for origin in self.FRONTEND_ORIGINS.split(",")
+            if origin.strip()
+        ]
+        if not configured_origins or "*" in configured_origins:
+            problems.append("FRONTEND_ORIGINS must list exact trusted frontend origins and must not contain '*'")
         if self.FRONTEND_BASE_URL:
             parsed_base = urlsplit(self.FRONTEND_BASE_URL)
             if parsed_base.scheme != "https" or not parsed_base.netloc or parsed_base.query or parsed_base.fragment:

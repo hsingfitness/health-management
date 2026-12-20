@@ -44,6 +44,22 @@ def test_production_rejects_default_secret_and_wildcard_cors(monkeypatch):
         raise AssertionError("Production must reject insecure defaults")
 
 
+def test_production_rejects_wildcard_inside_origin_list(monkeypatch):
+    monkeypatch.setenv("APP_ENV", "production")
+    monkeypatch.setenv("DATABASE_URL", "postgresql://example")
+    monkeypatch.setenv("JWT_SECRET", "a" * 64)
+    monkeypatch.setenv(
+        "FRONTEND_ORIGINS",
+        "https://hsingfitness.github.io, *",
+    )
+    try:
+        Settings().validate()
+    except RuntimeError as exc:
+        assert "FRONTEND_ORIGINS" in str(exc)
+    else:
+        raise AssertionError("Production must reject wildcard entries in an origin list")
+
+
 def test_production_accepts_postgres_strong_secret_and_explicit_origin(monkeypatch):
     monkeypatch.setenv("APP_ENV", "production")
     monkeypatch.setenv("DATABASE_URL", "postgresql://example")

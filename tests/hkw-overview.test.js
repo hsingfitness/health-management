@@ -6,11 +6,13 @@ const path = require("node:path");
 const ROOT = path.resolve(__dirname, "..");
 const store = fs.readFileSync(path.join(ROOT, "education.html"), "utf8");
 
-test("Healthy Kids World is presented as a focused PDF and video shop", () => {
-  assert.match(store, /PDF Products/);
-  assert.match(store, /Video Products/);
-  assert.match(store, /About Healthy Kids World/);
-  assert.match(store, /contact\.html/);
+test("Healthy Kids World is one learning collection inside the wider Education Hub", () => {
+  assert.match(store, /id="healthy-kids-world"/);
+  assert.match(store, /Five practical learning areas/);
+  assert.match(store, /PDF Books &amp; Learning Resources/);
+  assert.match(store, /Educational Videos/);
+  assert.match(store, /About the Education Hub/);
+  assert.match(store, /js\/healthy-kids-store\.js/);
   assert.doesNotMatch(store, /quiz|teacher resources|student progress|completion certificate/i);
 });
 

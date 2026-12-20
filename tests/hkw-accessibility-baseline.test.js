@@ -22,6 +22,6 @@ test("legacy Healthy Kids World URLs redirect to the simplified digital store", 
     const html = fs.readFileSync(path.join(ROOT, file), "utf8");
     assert.match(html, /<meta name="robots" content="noindex,follow">/i, file + " should not be indexed as a separate product page");
     assert.match(html, /url=education\.html/i, file + " should redirect to the digital store");
-    assert.match(html, /href="education\.html"/i, file + " should provide a fallback store link");
+    assert.match(html, /href="education\.html(?:#[^"]*)?"/i, file + " should provide a fallback store link");
   });
 });
